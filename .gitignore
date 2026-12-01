@@ -1,0 +1,29 @@
+# Phụ thuộc & bản build
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Biến môi trường cục bộ (VITE_VOICE_TIER, khóa TURN dev...) — KHÔNG commit
+.env
+.env.*
+!.env.example
+
+# Báo hiệu Cloudflare (M1b)
+.wrangler/
+.dev.vars
+
+# Log & tạm
+*.log
+npm-debug.log*
+.replay/
+coverage/
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json

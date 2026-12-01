@@ -20,7 +20,7 @@
 
 | Hạng mục | Chốt | Ghi chú |
 |---|---|---|
-| Độ phân giải nội | **480 × 270** | Phóng ×4 = 1920×1080, ×2 = 960×540, ×3 = 1440×810 |
+| Độ phân giải nội | **480 × 270** | Phóng chẵn theo lớp UI: **×2 = 960×540**, **×4 = 1920×1080** (không dùng ×3 để giữ nguyên pixel chữ) |
 | Tile | **16 × 16** | Khớp đơn vị "ô" của concept (tầm nghe tính bằng ô 16 px) |
 | Tầm nhìn màn hình | 30 × ~17 ô | |
 | Nhân vật | **16 × 24**, gốc neo ở giữa đáy (8, 23) | Hitbox 10×6 ở chân (concept 2) |
@@ -40,15 +40,14 @@
 - Mỗi khu có 2–3 màn hình (concept 9), nên mỗi khu khoảng 60–90 × 17–34 ô. Bản đồ nhỏ, vẽ được bằng tay.
 
 **Camera:**
-- Bám nhân vật đang điều khiển, có vùng chết 48×32 px, nhìn trước 24 px theo hướng đi.
-- Không ra khỏi biên khu. Tọa độ camera luôn **làm tròn về số nguyên** để không rung pixel.
-- Khi đổi nhân vật (phím 1–4): lướt camera 250 ms. Chơi online: mỗi máy một camera riêng.
+- Bám nhân vật đang điều khiển, có vùng chết **32×24 px**, chuyển mượt **150 ms** khi đổi nhân vật (1–4) (đồng bộ GDD §5.1).
+- Không ra khỏi biên khu. Tọa độ camera luôn **làm tròn về số nguyên** để không rung pixel. Chơi online: mỗi máy một camera riêng.
 - Không zoom trong lúc chơi. Riêng hoạt cảnh có thể zoom ×2 bằng cách phóng nguyên lần.
 
-**Chữ tiếng Việt:**
-- Dấu chồng (ví dụ "ỗ", "ậ") **không đọc được** nếu chữ chỉ cao 5–6 px ở độ phân giải 480×270.
-- Đề xuất cho `tech-lead`: vẽ chữ giao diện trên **lớp UI riêng ở ×2 (960×540)**, bằng phông bitmap tự sinh. Ô chữ 6×12 ở ×2, có chỗ cho dấu chồng.
-- Tôi có thể sinh phông này bằng script khi có quyết định.
+**Chữ tiếng Việt (chốt B6 — phông `"Mực 18"`):**
+- Vẽ chữ giao diện trên **lớp UI riêng ở ×2 (960×540)** bằng phông bitmap tự sinh `public/assets/ui/font-vn-18.png` + `.json` (script `scripts/art/font-vn.mjs`, kiểm thử qua `scripts/art/font-test.mjs` — đủ 134 ký tự có dấu).
+- Chiều cao dòng **18 px ở lớp UI 960×540** (= **9 px** kích thước nội 480×270, khớp GDD §9). Khi phóng lên 1920×1080, lớp UI phóng đúng ×2 nên không méo pixel.
+- Chữ gắn thế giới (bong bóng thoại, `"…/?/!"`, tên trên ping) cũng vẽ lên lớp UI ×2 (quy đổi tọa độ thế giới × 2, làm tròn nguyên) để dấu chồng không bị mất nét.
 
 ---
 
@@ -82,7 +81,7 @@ Mã nguồn: `scripts/art/palette.mjs`. Mọi asset **chỉ** dùng các màu d�
 | 22 | khakiDark | `#6b6034` | Kaki lính tối, xà cạp |
 | 23 | khaki | `#a39456` | Kaki lính |
 | 24 | sash | `#2f4d96` | **Khố xanh**: dấu nhận diện lính. Không ai khác được mặc |
-| 25 | tetRed | `#e23b2b` | Đỏ Tết: pháo, câu đối, ngọn đèn V3, báo động, con dấu |
+| 25 | tetRed | `#e23b2b` | Đỏ Tết: pháo, câu đối, ngọn đèn khi **nguy thật**, báo động, con dấu |
 | 26 | maiGold | `#ffd35c` | Vàng mai, lửa, núm nón dấu |
 | 27 | flame | `#fff6d8` | Lõi lửa, chớp pháo, nón nhìn |
 | 28 | leafDark | `#3f6a4a` | Lá chuối tối (gói đồ cấm), rêu |
@@ -93,7 +92,7 @@ Mã nguồn: `scripts/art/palette.mjs`. Mọi asset **chỉ** dùng các màu d�
 
 ### 3.1. Luật dùng màu
 - **Đỏ Tết (#25) là gia vị**, không được làm nền:
-  - ngày 27: không dùng (trừ ngọn đèn V3 và báo động);
+  - ngày 27: không dùng (trừ ngọn đèn lúc nguy thật và báo động);
   - ngày 28–29: ≤ 3 điểm đỏ trên một màn hình;
   - đêm 30: dùng thoải mái.
 - **Khố xanh (#24) chỉ dành cho lính.** Thấy dải xanh ở bụng là thấy nguy.
@@ -155,7 +154,7 @@ Lớp UI (nón nhìn, vòng tiếng, vùng che tiếng, dấu góc, bong bóng) 
 | **Vòng tiếng (giọng V2/V3, tiếng động)** | Vòng **chấm** (3 px một chấm), elip 0.75 theo phối cảnh, sống 600 ms, mở rộng 0 → bán kính trong 150 ms | Paper. V3 thêm một vòng trong màu tetRed |
 | **Tai lính** | Bong bóng 9×12 hình cái tai, đuôi chỉ xuống đầu lính | Paper và ink. Hiện khi lính nằm trong vòng tiếng |
 | **Vùng che tiếng** (lò rèn, bếp, nhà ăn, pháo) | Elip **sọc chéo thưa** cộng **viền gợn sóng đứt nét** | tiYellow 35%. Sọc và gợn sóng giúp người mù màu vẫn nhận ra (đọc bằng hoa văn, không bằng màu) |
-| **Vùng hợp lệ / khả nghi** | Chỉ hiện trên bản đồ và minimap, không vẽ trên sàn | — |
+| **Khu hợp lệ / khả nghi / cấm** (GDD §9 "Chỉ báo khu") | Ô chữ cạnh đồng hồ trên HUD: **biểu tượng + chữ**, `"Khu của bạn: [Tên khu] · Hợp lệ / Khả nghi / Cấm"`. Biểu tượng `ui-zone-icons` (10×10, vẽ ×2): **tròn + dấu tích** = hợp lệ · **tam giác + "!"** = khả nghi · **bát giác + "X"** = cấm. Cũng hiện trên bản đồ (Tab). Không vẽ lên sàn | Nền ô: `paper` / `maiGold` / `tetRed` (chữ ink, riêng "Cấm" chữ paper). **An toàn cho người mù màu:** hình biểu tượng và chữ trạng thái mang nghĩa; màu chỉ là lớp thứ ba (đã thử ảnh xám + mô phỏng mù đỏ–lục trong `docs/preview/m1-hud.png`). Đổi trạng thái: ô nháy 2 lần (2 × 150 ms) |
 | **Đèn pha** | Vệt 24 × 160 px, hai mép chấm | flame 35% trên lớp sáng |
 | **Ping** | Hình thoi 4 khung, chữ tên người ping | ping cyan |
 | **Đèn "sẽ bị khám"** | Đèn bão nhỏ 8×10 trên đầu | maiGold |
@@ -198,10 +197,11 @@ Ba lớp nhận diện chồng nhau: **(1) đồ đội đầu, (2) khổ ngư�
   - **giấy dó** `paper` cho khung, viền **mực** ink 1 px;
   - mép giấy răng cưa nhẹ ở góc;
   - con dấu đỏ dùng cho xác nhận ("Sẵn sàng", lật phiếu).
-- **Đỏ Tết trên UI chỉ ở 4 chỗ:**
-  - ngọn đèn V3;
+- **Đỏ Tết trên UI chỉ ở 5 chỗ** (chỉ giữ mức hiếm để làm cảnh báo):
+  - ngọn đèn và vòng ngoài khi nói vượt trần **thật sự nguy** (không dùng cho trường hợp vượt trần hiển thị mà vẫn an toàn — trường hợp đó là vàng mai);
   - báo động / Cảnh giác 2;
-  - con dấu;
+  - thanh Nghi ngờ khi ≥ 70;
+  - con dấu & nhãn "Cấm" trên chỉ báo khu;
   - đồng hồ đêm 30.
 - **Đèn dầu mức giọng** (đèn Hoa Kỳ 12×18, đã có trong preview), cạnh chân dung:
 
@@ -210,20 +210,52 @@ Ba lớp nhận diện chồng nhau: **(1) đồ đội đầu, (2) khổ ngư�
 | V0 Im | Tắt, bóng đèn trong suốt |
 | V1 Thì thầm | Ngọn nhỏ 2 px |
 | V2 Nói thường | Ngọn vừa, lõi flame |
-| V3 To | Ngọn bùng đỏ chạm nóc bóng đèn |
+| V3 To | Ngọn bùng to chạm nóc bóng đèn (vàng như V1–V2) |
 
   - Mỗi mức V1–V3 có 2 khung lay lửa.
+  - **Màu ngọn không gắn với mức** (GDD §5.8.3, sửa đợt 3, C4): kích thước ngọn = mức; màu ngọn = trạng thái an toàn (thường / `maiGold` / `tetRed`). **Không mức nào mặc định đỏ**: V3 chỉ đỏ ở trạng thái 3 "Nguy thật" (khung 13–14).
   - **Đọc bằng chiều cao ngọn lửa**, không chỉ bằng màu.
+  - **Vòng ngoài 3 nấc trần an toàn** (`ui-lamp-ring`, khung 52×24, đặt chồng lên đèn, đèn nằm ở x = 18 trong khung): 3 cặp cung "sóng âm" hai bên đèn, từ trong ra ngoài = **V0 (im) · V1 (thì thầm) · V2 (nói thường)**. Số nấc sáng = `safeCeiling + 1`:
+    - `safeCeiling = 0` → 1 nấc trong sáng: chỉ im lặng là an toàn;
+    - `= 1` → 2 nấc: thì thầm được;
+    - `= 2` → 3 nấc: nói thường được (trần hiển thị tối đa là V2, GDD §5.8.3; không có nấc V3, trừ trạng thái 4 "pháo liền" bên dưới).
+    - `= 3` → 4 nấc: **chỉ khi bật `ceiling.maxShownStrongMask = 3`** (bản dev; ca kiểm thử "Trần an toàn" của GDD). Dùng khung 8: 4 cung liền `tiYellow`, cung V3 **không có tia pháo** (tia pháo chỉ dành cho trạng thái 4). Đã vẽ sẵn.
+    - Nấc **sáng** = cung liền 2 px `tiYellow` có viền ink. Nấc **tắt** = cung **chấm** 1 px `stone` (ô trống). Đọc bằng **số cung liền và độ dài cung**, không cần màu.
+  - **Bốn trạng thái của đèn + vòng** (ảnh duyệt `docs/preview/m1-hud.png`, có bản xám + mù đỏ–lục):
+
+| Trạng thái | Khi nào | Ngọn (`ui-oil-lamp`) | Vòng (`ui-lamp-ring`) | Đọc không cần màu |
+|---|---|---|---|---|
+| **1. Bình thường** | Mức nói ≤ trần | Ngọn theo mức V0–V3 (vàng; V3 = khung 3/6), lay 2 khung | Khung 0/1/2 = trần V0/V1/V2 (khung 8 = trần V3 nếu `maxShownStrongMask = 3`) (1/2/3 cung liền `tiYellow`) | Số cung liền |
+| **2. Vượt trần hiển thị nhưng vẫn an toàn** | Nói cao hơn trần đang hiện (vd. V3 khi trần bị chặn ở V2, hoặc V2 khi không người nghe nào thật sự nghe tới) | Ngọn theo mức thật, tô **vàng mai** (V3 vàng: khung 7–8), **không đỏ** | Khung 5: 3 cung **đứt đoạn** `maiGold` (xích ink) | Cung đứt đoạn = "cẩn thận", không phải "nguy" |
+| **3. Nguy thật** | Có người nghe (lính, gác, Cai Hứa, nghi phạm) nghe tới mức đang nói | Ngọn tô **`tetRed`** (V3 đỏ: 13–14; V2 đỏ: 9–10; V1 đỏ: 11–12) | Khung 3 (3 cung đỏ liền) ↔ khung 4 (tắt), nháy 2 × 150 ms rồi giữ khung 3 đến khi hạ giọng | Vòng nhấp nháy + ngọn bùng |
+| **4. Pháo nổ liền** (0:00–0:10 đêm 30, bảng chỉ dẫn "Pháo liền — nói được") | V3 được tính là an toàn | Ngọn theo mức thật, V3 tô vàng mai (7–8) | Khung 6 ↔ 7 (4 fps): 3 cung liền + **cung thứ 4 (V3)** sọc `fwPink`/`tetRed` + tia pháo `flame` lấp lánh | Có 4 cung + tia pháo (cung V3 sọc hồng/đỏ chỉ ở trạng thái này; cung V3 vàng trơn khung 8 chỉ khi `maxShownStrongMask = 3`) |
+
+  - Ưu tiên khi nhiều điều kiện cùng đúng: 3 (nguy) > 4 (pháo) > 2 (vàng) > 1.
+  - **Nhãn vùng che tiếng** (`ui-mask-badge`, vẽ sẵn ở tỉ lệ lớp UI, 60×22, **không phóng**): **`che −1`** / **`che −2`** chữ `tiYellow` trên nền `ink`, có ô sọc chéo bên trái (cùng hoa văn vùng che trên sàn). Đặt ngay bên phải vòng ngoài, chỉ hiện khi nhân vật đang đứng trong vùng che đang bật.
+  - **Tỉ lệ:** đèn và vòng là art nội (480×270) nên trên lớp UI 960×540 phải phóng **đúng ×2** (không ×1,6 hay số lẻ).
 - **Chân dung 48×48:**
   - khung giấy có dải màu khóa ở cạnh dưới;
   - **sáng lên** khi đồng đội đang nghe được bạn;
   - **viền gợn sóng màu ping** khi họ đang nói.
-- **Thanh Nghi ngờ** trên đầu nhân vật: 12×2 px, ink nền, đầy dần bằng maiGold, đến ≥ 70 thì chuyển sang tetRed.
+- **Thanh Nghi ngờ** trên đầu nhân vật: **16×2 px** (khớp GDD §5.3), ink nền, đầy dần bằng maiGold, đến ≥ 70 thì chuyển sang tetRed **và** có vạch ink 1 px ở mốc 70 + nháy chậm 1 Hz (để người mù đỏ–lục vẫn thấy mốc nguy, không chỉ dựa vào màu).
 - **Cảnh giác 0–2:** hai chiếc kẻng nhỏ ở góc, kẻng sáng là mức đang bật.
 - **Thanh "Che tiếng":** dải sọc chéo tiYellow (cùng hoa văn với vùng che tiếng trên sàn).
 - **Đồng hồ:** nén nhang cháy dần. Đêm 30 thì thay bằng tràng pháo đếm ngược.
 - **Thẻ bí mật:** mảnh giấy gấp đôi, lật mở ra. Chữ mực. Chỉ hiện trên máy người chơi đó.
 - **Hội ý:** phiếu giấy; lật phiếu thì đóng dấu đỏ.
+
+### 7.1. Phông chữ "Mực 18" (chốt B6)
+
+- **Một phương án duy nhất:** mọi chữ (HUD, thoại, bong bóng, "…/?/!", tên trên ping) vẽ trên **lớp UI 960×540** bằng phông bitmap `font-vn-18` (`public/assets/ui/font-vn-18.png` + `.json`, sinh bởi `scripts/art/font-vn.mjs`, trang thử `scripts/art/font-test.mjs`).
+- **Ô dòng 18 px** ở lớp UI = **9 px nội** (đúng ràng buộc GDD §9). Phân tầng trong ô 18 px:
+  - hàng 0–4: dấu tầng 2 của chữ hoa (thanh trên mũ/trăng: `Ễ, Ặ, Ẫ`);
+  - hàng 5–7: dấu tầng 1 chữ thường; chữ hoa cao 9 hàng (6–14), chữ thường x-height 7 hàng (8–14);
+  - hàng 16: dấu nặng; hàng 15–17: phần đuôi (`g, p, y`). Dấu nặng và đuôi không chạm dòng kề.
+- Chữ thường rộng 5 px, giãn 1 px, dấu cách 3 px → khoảng **50–60 ký tự / 320 px**. Câu thoại 80 ký tự vừa 2 dòng trong khung rộng ~440 px UI.
+- Trang thử `docs/preview/font-test*.png`: đủ **134 ký tự có dấu** (67 thường + 67 hoa) + câu mẫu HUD/thoại trên nền giấy và nền đêm. Đã kiểm tra ở 1:1 (960×540): đọc rõ `ễ, ặ, ộ, ữ, Ấ, Ẵ` và dấu nặng.
+- **Chữ gắn thế giới** (bong bóng, tên ping): quy tọa độ thế giới × 2 rồi làm tròn nguyên, vẽ trên lớp UI.
+- **Phóng:** chỉ ×1 trên lớp UI (lớp UI tự phóng ×2 lên 1920×1080). Không dùng ×3 / tỉ lệ lẻ.
+- Atlas màu trắng `#ffffff` (ngoại lệ duy nhất của bảng màu) để tô màu lúc chạy: ink trên giấy, paper trên đêm, `tiYellow`/màu khóa cho tên.
 
 ---
 
@@ -237,7 +269,7 @@ Hướng vẽ: **xuống, lên, ngang** (ngang lật gương cho trái/phải). 
 | | đi | 4 × 3 | 8 | Đầu nhún 1 px ở khung 2 và 4 |
 | | rón rén | 2 × 3 | 4 | Hạ thấp 1 px, tay co |
 | | chạy | dùng lại "đi" ở 12 fps, thêm bụi | — | |
-| | kỹ năng | 3 (chuẩn bị → làm → giữ) | 6 | Tí: huýt sáo (tay lên miệng) / chui (cúi). Hai Lò: đẩy, nhấc. Khải: nói (tay mở). Út: dũa (lặp 2 khung), mở khóa, leo |
+| | kỹ năng | 3 (chuẩn bị → làm → giữ); M1 vẽ 1 hướng (xem mục 11) | 6 | Tí: huýt sáo (tay lên miệng) / chui (cúi). Hai Lò: đẩy, nhấc. Khải: nói (tay mở). Út: dũa (lặp 2 khung), mở khóa, leo |
 | | tương tác / gõ tường | 2 | 6 | Gõ: khung "giơ tay" là khung chuẩn bị |
 | | bị bắt / bị dẫn đi | 2 | 4 | Tí: chỉ bị dẫn đi, mờ dần (concept 2.1) |
 | | nói (khi có giọng) | 2 khung miệng, chèn lên mặt | theo mức giọng | |
@@ -269,7 +301,7 @@ Hướng vẽ: **xuống, lên, ngang** (ngang lật gương cho trái/phải). 
 | Vật phẩm | 12 đồ + 5 vật cốt truyện + bánh tét + nồi nước lá, mỗi thứ có bản "gói lá / giấy báo" nếu là đồ cấm | 16×16 | ~26 icon |
 | Hiệu ứng | xem mục 8 | 8–48 px | ~15 sheet |
 | UI | đèn dầu V0–V3 (+lay), khung chân dung, mic 4 trạng thái, thanh Nghi ngờ, kẻng Cảnh giác, nhang/pháo đồng hồ, ô túi, khung thoại, thẻ bí mật, phiếu Hội ý, con dấu, bảng mã gõ, nút cảm ứng (cần ảo, Làm, Tài, Chữ, Mic) | | ~40 mảnh |
-| Phông chữ bitmap tiếng Việt | xem mục 2 | 6×12 ở ×2 | 1 |
+| Phông chữ bitmap tiếng Việt `"Mực 18"` | xem mục 7.1 | ô dòng 18 px ở lớp UI 960×540 (= 9 px nội) | 1 (đã có) |
 | Màn hình | tiêu đề, 4 kết thúc + "Sự thật", ghi chú lịch sử | 480×270 | ~6 tranh pixel |
 
 **Tổng ước lượng:**
@@ -316,4 +348,6 @@ Xem `docs/preview/style-sample.png` (×4) và `docs/preview/style-chars-x8.png` 
 | **Sàn đá** | Ban đêm vẫn hơi rối mắt sau lớp tối | Giảm mạch, hoặc thêm biến thể "sàn đất nện" cho sân |
 | **Tường** | Mới có mặt đứng, chưa có gờ trên, góc và tường bên (3/4) | Làm khi vẽ tileset chung |
 | **Vòng sáng đèn** | Ổn, nhưng viền bậc sáng hơi tròn đều | Thêm nhiễu 1 bậc |
-| **Chưa vẽ** | Hướng lên/ngang, hoạt ảnh, Cai Hứa, nghi phạm, chân dung | — |
+| **Sheet M1** (`scripts/art/m1-chars.mjs`) | Đã có 3 hướng × idle 2 / đi 4 cho 6 bộ; rón rén 2×3 + kỹ năng 3 cho Tí, Hai Lò, Út; lính "?" 2 + "!" 2; Tư Kéo nghiêng tai 2. Khung đi/rón rén sinh bằng phép biến đổi (nhấc chân, nhún thân) nên chuyển động còn cứng: tay chưa đánh | Vẽ tay khung đi cho 4 nhân vật chính ở M2; thêm tay đánh 1 px |
+| **Kỹ năng M1** | Tí "chui" và Hai Lò "đẩy" vẽ ở hướng ngang (hành động luôn diễn ra sang bên); Út "dũa" ở hướng xuống (đứng trước song). Tay đẩy của Hai Lò ở 1× hơi giống khối | Thêm khung "nhấc", "huýt sáo", "mở khóa", "leo" ở M2 |
+| **Chưa vẽ** | Cai Hứa, Bảy Thận, 2 nghi phạm còn lại, tù nền, chân dung 48×48, icon vật phẩm, đạo cụ động (lò rèn, bếp), hiệu ứng | — |

@@ -1,0 +1,20 @@
+{
+  "name": "vuot-nguc-giao-thua",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "assets": "node scripts/art/font-test.mjs && node scripts/art/generate-m1-assets.mjs",
+    "audio": "node scripts/audio/generate-audio.mjs"
+  },
+  "dependencies": {
+    "phaser": "^3.87.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5"
+  }
+}

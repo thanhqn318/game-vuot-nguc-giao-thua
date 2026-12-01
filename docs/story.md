@@ -259,7 +259,10 @@ Chỉ "nói" qua câu đố W4 trong chiếc bánh tét được trả lại. Hi
 | Nghe V1 (khựng lại) | *"…"* |
 | Nghe V2 (quay về phía tiếng) | *"Hử?"* · *"Ai đó?"* |
 | Nghe V3, lần đầu trong giai đoạn (chỉ "!") | *"Hử?!"* · *"Cười chi đó?"* |
-| Nghe V3 từ lần hai (Đi xem) | *"Đứa mô la đó? Tao tới coi."* |
+| Nghe V3 từ lần hai (Đi xem; chỉ lính tuần, Cai Hứa [M2]) | *"Đứa mô la đó? Tao tới coi."* |
+| Gác đứng nghe giọng tới mức Đi xem (quát, quay mặt 1500 ms, **không rời chỗ**); cũng dùng cho lính tuần đang trong hồi 20 s | *"Im!"* · *"Im coi! Tao nghe hết đó."* · *"Ồn chi rứa? Im!"* |
+| Thư ký nghe giọng tới mức Đi xem (như gác đứng, không rời bàn) | *"Im! Đang biên sổ."* · *"Suỵt! Văn phòng chớ chợ mô."* |
+| Nghi phạm nghe giọng tới mức Đi xem (tù, không quát; quay mặt 1500 ms) | *"Suỵt… nói nhỏ thôi."* · *"Ồn rứa, lính nghe chừ."* |
 | Đi xem, không thấy gì, về lộ trình | *"…Gió."* · *"Tai tao nghe lộn."* |
 | Đêm 30, nghe V2+ (chạy tới) | *"Ê! Đứng lại!"* · *"Ai nói đó? Đứng yên!"* |
 | Thấy ở nơi khả nghi | *"Mi làm chi ở đây? Về chỗ!"* |
@@ -272,8 +275,18 @@ Chỉ "nói" qua câu đố W4 trong chiếc bánh tét được trả lại. Hi
 | Bị Hai Lò vật ngã | (tiếng ngã, không thoại; bong bóng Hai Lò: *"Xin lỗi chú em."*) |
 | Báo động đêm 30 (Cảnh giác lên 2) | *"Kẻng! Kẻng! Ra bãi hết!"* |
 
-**3.8.a — "Tản ra!"** (GDD 5.8.3: Đi xem không thấy gì, ≥ 2 tù đứng trong 1 ô của nhau ngoài vùng che, ngoài giờ cơm;
-lính quát rồi **đứng canh tại chỗ 10 s**). Chọn câu theo "tâm trạng" của lính:
+**3.8.a — "Tản ra!"** (GDD 5.8.3: xét một lần khi hết 3 s nhìn quanh của một lần Đi xem không thấy gì;
+có **≥ 2 nhân vật chính** đứng **≤ 2 ô** của nhau, ít nhất một người trong 3 ô quanh điểm Đi xem **hoặc**
+trong nón nhìn của lính; không ai trong vùng che, không phải giờ cơm; không xét trong cảnh truyện, Hội ý,
+lúc phải im. Tù nền và nghi phạm **không** tính. Lính quát rồi **đứng canh tại chỗ 10 s**, nhìn vào tâm nhóm.)
+
+Ghi chú dùng:
+- Người quát thường là lính tuần hoặc Cai Hứa (Đi xem vì giọng). Gác đứng chỉ quát "Tản ra!" sau lần Đi xem vì
+  tiếng động N2/N3 hoặc Huýt sáo; nghe giọng thì gác đứng chỉ quát "Im!" (bảng 3.8), không có "Tản ra!".
+- Thư ký và nghi phạm không bao giờ quát "Tản ra!".
+- Một lần Đi xem chỉ một câu; đang đứng canh không quát thêm.
+
+Chọn câu theo "tâm trạng" của lính:
 
 | Tâm trạng (điều kiện gợi ý) | Câu |
 |---|---|

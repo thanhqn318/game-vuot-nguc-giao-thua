@@ -1,7 +1,7 @@
-# Vượt Ngục Giao Thừa — Nhà lao Cửa Lạch · GDD v1.1
+# Vượt Ngục Giao Thừa — Nhà lao Cửa Lạch · GDD v1.3
 
 > Người viết: `game-designer` · Ngày: 2026-12-01 · slug: `vuot-nguc-giao-thua`
-> **v1.1 = đã sửa theo `studio/reviews/gdd-vuot-nguc-giao-thua.md` (B1–B6 + một số mục không chặn).** Danh sách thay đổi kèm số mục: cuối tài liệu, mục **"Sửa sau duyệt v1"**.
+> **v1.1 = đã sửa theo `studio/reviews/gdd-vuot-nguc-giao-thua.md` (B1–B6 + một số mục không chặn). v1.2 = sửa đợt 2: rà lại B1–B6, vá "huýt sáo miễn phí", luật "Tản ra", số đo T1–T5, đánh dấu 3 đề xuất cắt. v1.3 = sửa đợt 3: C1–C4 của bản duyệt mục 8 + ghi chú art từ Producer.** Danh sách thay đổi kèm số mục: cuối tài liệu, mục **15**.
 > Nguồn: `studio/pitches/owner-vuot-nguc-final.md` (bản chốt khái niệm, đã áp phản biện giọng nói — mục 15.2) · `studio/reviews/owner-vuot-nguc.md` · `studio/reviews/owner-vuot-nguc-voice.md` · `studio/tech/voice-netcode-feasibility.md`.
 > **Tài liệu này là nguồn sự thật cho cả đội.** Chỗ nào khác với bản khái niệm thì theo GDD.
 > Tài liệu song song (không viết ở đây): `docs/story.md` (`narrative-writer`: thế giới, lời thoại, 3 nghi phạm Tư Kéo / Ông Đồ Lương / Năm Cười, manh mối, đố chữ, khuynh hướng AI, kết thúc, "Sự thật"), `docs/art-style.md` (`pixel-artist`), `docs/TECH.md` (`tech-lead`). GDD chỉ dẫn chiếu tới `story.md` (ghi "story §x"), không chép lời.
@@ -89,6 +89,7 @@ Chơi đơn: phần thì thầm thay bằng đổi nhân vật (phím 1–4).
 
 ### 3.2. Điện thoại [M2]
 - **Chơi đơn**: giao diện rút gọn. **Online**: chỉ làm máy khách (không làm chủ phòng), giọng tùy chọn, nhãn "thử nghiệm". iOS không cam kết ở v1.
+- **[Đề xuất cắt — chờ chủ dự án]** Điện thoại làm **máy khách online** ở M2 (critic mục 4: phải làm cùng lúc giao diện chạm, giọng trên di động, 4G/CGNAT). Đề xuất: M2 chỉ giữ điện thoại **chơi đơn**; máy khách online để sau v1. Chưa cắt; xem câu hỏi mở 14.4.
 - Cần ảo trái (kéo nhẹ < 50% = rón rén, kéo hết + giữ 300 ms = chạy) · nút **Làm** · nút **Tài** · biểu tượng túi (ghép bằng chạm–chạm, không kéo) · chân dung (chạm = đổi, giữ = Theo/Chờ) · chạm 2 lần vào thế giới = ping · nút đồng hồ · nút **Mic: chạm bật/tắt** · nút **Chữ**.
 - Không có vòng lệnh, không có câu nhanh dạng vòng (câu nhanh là danh sách khi giữ nút Chữ [M2]).
 
@@ -115,7 +116,7 @@ Cột **Tiếng**: số n = mức tiếng động hành động **Nn** ở bản
 | Nhân vật | Kỹ năng | Luật & số liệu | Tiếng |
 |---|---|---|---|
 | Tí | **Chui** | Qua ô thoáng, lỗ rào, khe ≤ 12 px. Chui mất 1000 ms. Chỉ Tí | 1 |
-| Tí | **Huýt sáo** (Q) | Mọi lính trong 6 ô quay mặt về điểm huýt 4000 ms; **lính gần nhất** trong 6 ô đi xem điểm huýt (60 px/s, nhìn 3000 ms). Hồi 8000 ms. Kéo được cả kẻ chỉ điểm. Không bị hồi "Đi xem do giọng" (5.8.3) chặn. Hơn mồi bằng giọng ở 3 chỗ: Tí đứng khuất vẫn huýt được, lính nhìn **điểm huýt** chứ không nhìn Tí, kéo được nghi phạm | 2 tại chỗ Tí (luôn gây phản ứng) |
+| Tí | **Huýt sáo** (Q) | Mọi lính trong 6 ô quay mặt về điểm huýt 4000 ms; **lính gần nhất** trong 6 ô đi xem điểm huýt (60 px/s, nhìn 3000 ms). Hồi 8000 ms. Kéo được cả kẻ chỉ điểm. Không bị hồi "Đi xem do giọng" (20 000 ms mỗi lính, 5.8.3) chặn. Hơn mồi bằng giọng ở 4 chỗ (bảng so sánh ở 5.8.3): **kéo được gác đứng rời chỗ** (giọng thì không), hồi 8 s thay vì 20 s, Tí đứng khuất vẫn huýt được, kéo được nghi phạm. *(Sửa đợt 3)* **Điểm huýt = ô Tí đứng lúc bấm Q** (không chọn điểm khác). Lính quay mặt và đi tới **ô đó**, không bám theo Tí; Tí có thời gian lính đi tới (60 px/s, tối đa 6 ô ≈ 1,6 s) để rời đi trước khi lính tới và quét ±90°. "Đứng khuất" nghĩa là Tí huýt từ chỗ ngoài nón nhìn (sau thùng, góc tường), vì Huýt sáo không cần lính thấy Tí. **Vật cản:** tầm 6 ô nhân hệ số của 5.1 như N2: **không qua tường đá**, qua song sắt/cửa sắt ×0,5 (3 ô), giờ ngủ ×1,5 | 2 tại chỗ Tí (luôn gây phản ứng) |
 | Hai Lò | **Bếp** | Hợp lệ ở bếp + kho bếp trong giờ lao động mọi ngày; hành lang văn phòng 10:00–11:00 (đưa trà) | — |
 | Hai Lò | **Nấu** | Ở bếp, 20 000 ms mỗi món (4.4). Trong lúc nấu, bếp là vùng che −1 | 1 |
 | Hai Lò | **Đẩy thùng** | Thùng 16×16, đẩy 32 px/s. Thùng nằm yên chỗ mới đến khi bị đẩy lại (**trạng thái kéo dài**). Chặn tầm nhìn như tường | 1 |
@@ -133,11 +134,20 @@ Cột **Tiếng**: số n = mức tiếng động hành động **Nn** ở bản
 
 **Hành động chung:** trao đồ cho nhân vật ≤ 16 px: 1000 ms · cất/lấy ở chỗ giấu: 1500 ms · bóc bánh tét: 2000 ms · nhặt đồ: 500 ms · ấn khuôn sáp: 3000 ms · Trò chuyện (7.1): cảnh thoại 8–12 s, cùng ở ≤ 32 px.
 
+**Trao đồ qua song sắt** *(sửa đợt 3, C1; dùng cho cả M1 và bản đầy đủ)*:
+- **Ở đâu:** mọi ô **song sắt / cửa sắt** (cửa sổ song buồng nam, cửa sắt buồng, ô phát cơm bếp ↔ nhà ăn, cổng song sân). Không qua tường đá, không qua cửa gỗ đóng.
+- **Điều kiện:** hai nhân vật đứng **hai bên** cùng một đoạn song, mỗi người có hitbox chân chạm mép ô song (≤ 8 px từ tâm hitbox chân tới mép ô), khoảng cách tâm–tâm **≤ 32 px**, tia Bresenham giữa hai người chỉ đi qua **1 đoạn song** (5.8.4). Luật ≤ 16 px của trao thường không áp dụng ở đây (song dày 1 ô nên không bao giờ đạt 16 px).
+- **Ai:** nhân vật bất kỳ trao cho nhân vật bất kỳ (người cầm hoặc AI; AI chỉ trao khi được ping "Làm ngay"). Người nhận không cần bấm gì. Không trao được khi một trong hai đang ở cảnh truyện, Hội ý, biệt giam hoặc đang làm hành động khác.
+- **Thời gian & tiếng:** giữ E **1500 ms** (chậm hơn trao thường 500 ms vì phải luồn tay qua song); tiếng **N1**. Thả nút = hủy, đồ vẫn ở người trao.
+- **Giới hạn:** chỉ đồ **không nặng** (không qua: `whetstone`, `grapple`, `herb_pot`); `banh_tet` qua được (1 ô, không nặng). Vật cốt truyện qua được. Người nhận phải còn ô túi trống (Tí: 1 ô), không thì nút xám, ghi "Túi đầy". Mỗi lần 1 đồ.
+- **Luật cấm:** trao đồ cấm qua song là "trao đồ cấm" ở danh sách bắt quả tang (5.3), như trao thường. Kẻ chỉ điểm thấy → báo cáo như thường.
+- Song đã bị nhấc (đêm 30) thì ô cửa sổ là lối đi; trao bình thường theo luật ≤ 16 px.
+
 ### 4.3. Mục tiêu bí mật (thẻ bí mật — chỉ hiện trên máy người cầm ban đầu)
 
 | Nhân vật | Thẻ | Luật | Cờ |
 |---|---|---|---|
-| Tí | **Thư cho mạ** (story §2.1) | Bắt đầu ván với vật *thư chưa viết*. Người viết: Khải, hoặc Tí nếu có `day_chu`. Đưa: (a) cho người nhà ở buổi thăm 9:00–10:00 ngày 28 (công khai, ai đứng ≤ 5 ô cũng thấy dòng "Tí đưa một lá thư"), hoặc (b) đêm 30 Tí chui lỗ rào phía chợ (đi vòng ~60 s). Lời thẻ: story §2.1 AI cầm Tí **không** tự làm | `nho_gui_tin` |
+| Tí | **Thư cho mạ** (story §2.1) | Bắt đầu ván với vật *thư chưa viết*. Người viết: Khải, hoặc Tí nếu có `day_chu`. Đưa: (a) cho người nhà ở buổi thăm 9:00–10:00 ngày 28 (công khai, ai đứng ≤ 5 ô cũng thấy dòng "Tí đưa một lá thư"), hoặc (b) đêm 30 Tí chui lỗ rào phía chợ (đi vòng ~60 s) **[Đề xuất cắt — chờ chủ dự án**, 5.5 Dự phòng; nếu cắt thì chỉ còn (a)**]**. Lời trên thẻ: story §2.1. Khi AI cầm Tí, AI **không** tự làm mục tiêu này | `nho_gui_tin` |
 | Hai Lò | **Lời đe dọa** | 17:30 ngày 28, cảnh riêng 25 s. Chọn **Khai** hoặc **Im lặng** (7.4). AI cầm: khai nếu `gan_bo[hai_lo] < 50` lúc đó | `bep_khai` |
 | Khải | **Dạy chữ** | Thẻ cho biết **ngăn** (ngăn dưới) của tủ văn phòng chứa Sổ Chạp phần 3 (P8) — chỉ Khải biết, chia sẻ hay không tùy người chơi. Hứa dạy Tí đọc: 3 lần Trò chuyện Khải↔Tí ở 3 ngày khác nhau | `day_chu` |
 | Út | **Dáng đi quen** | Lần đầu Út đứng ≤ 32 px kẻ chỉ điểm thật, **chỉ máy Út** hiện *"Cái dáng đi này…"* + tên người đó. Nói ra hay giữ lại tùy cô. Không có nhánh trả thù ở v1 | — (ghi nhật ký) |
@@ -169,14 +179,16 @@ Không cảnh bạo lực nào với Tí, kể cả ngoài khung hình (bị b�
 
 | Nguồn | Lính tuần | Gác đứng, thư ký, lính rơm | Cai Hứa | Nghi phạm (cả 3) | Mốc |
 |---|---|---|---|---|---|
-| N1 | — | 2 | 2 | — | M1 |
+| N1 | 2 | 2 | 2 | — | M1 |
 | N2 | 4 | 6 | 5 | — | M1 |
 | N3 | 10 | 10 | 10 | — | M1 |
 | V1 | 1 | 1 | 1,5 [M2] | 2 [M2] | M1 (M1: Cai Hứa, nghi phạm dùng cột lính tuần) |
 | V2 | 3 | 3 | 4 [M2] | 4 [M2] | như trên |
 | V3 | 8 | 8 | 10 [M2] | 8 [M2] | như trên |
 
-Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày 27–29, và đêm 30 từ 23:55 đến 0:00) · song sắt/cửa sắt trên đường thẳng ×0,5 · cửa gỗ ×0,75 [M2] · tường đá (đếm theo **bức tường**, 5.8.4): **N1, N2, V1, V2 không qua; N3, V3 ×0,25 qua đúng 1 bức; ≥ 2 bức thì không qua**. Vùng che (5.8.5) hạ mức **giọng** tại chỗ người nói; tiếng động hành động không bị vùng che hạ, trừ hai trường hợp: pháo (tràng lẻ, pháo liền) che N3 của dũa (6.3), và lò rèn giờ búa che tiếng rèn (5.3). Huýt sáo dùng tầm riêng 6 ô ở 4.2, không theo cột N2.
+Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày 27–29, và đêm 30 từ 23:55 đến 0:00) · song sắt/cửa sắt trên đường thẳng ×0,5 · cửa gỗ ×0,75 [M2] · tường đá (đếm theo **bức tường**, 5.8.4): **N1, N2, V1, V2 không qua; N3, V3 ×0,25 qua đúng 1 bức; ≥ 2 bức thì không qua**. Vùng che (5.8.5) hạ mức **giọng** tại chỗ người nói; tiếng động hành động không bị vùng che hạ, trừ hai trường hợp: pháo (tràng lẻ, pháo liền) che N3 của dũa (6.3), và lò rèn giờ búa che tiếng rèn (5.3). Huýt sáo dùng tầm riêng 6 ô ở 4.2 thay cho cột N2, nhưng **chịu hệ số vật cản như N2** (không qua tường đá; song ×0,5; giờ ngủ ×1,5) *(sửa đợt 3)*.
+- *(Sửa đợt 2)* Lính tuần nghe N1 trong 2 ô (bản v1.1 ghi "—", trái với thứ tự độ to V1 < N1 ở trên và làm Rón rén vô nghĩa khi đi ngang lính tuần ban đêm). Ban ngày ở nơi hợp lệ vẫn 0 phản ứng (luật dưới), nên không thành "con quay".
+- **Giọng với gác đứng/thư ký:** họ **không bao giờ rời chỗ vì giọng** (5.8.3, "Giới hạn mồi bằng giọng"). Cột gác đứng ở các hàng V chỉ dùng cho phản ứng tại chỗ.
 
 **Tiếng động hành động nào gây phản ứng** (giọng có luật riêng ở 5.8.3):
 - Chỉ tiếng của **nhân vật chính** (người cầm hoặc AI). Tiếng của 13 tù nền, nghi phạm, lính: **không bao giờ** gây phản ứng.
@@ -317,7 +329,7 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 - **Luật chống kẹt cho dũa ("dũa cùn"):** dũa là đồ duy nhất mà mọi đường ra đều cần. Nếu lúc hoạt cảnh ngày 30 nhóm không còn `file` nào (túi, chỗ giấu, bánh tét), hoạt cảnh có thêm dòng *"Út mài lại một cái dũa từ sắt vụn."* và Út vào đêm 30 với **`file_dull`** (dũa cùn): dũa song **45 000 ms** mỗi thanh thay vì 30 000. Bảng kế hoạch lúc 21:00 ngày 29 ghi rõ: *"Không còn dũa. Đêm 30 sẽ dùng dũa cùn (chậm hơn)."* Cái giá là thời gian dưới pháo, không phải kẹt ván. M1 dùng cùng luật (mục 13).
 - **Con dấu khoai:** Út phải đã **xem tờ yết thị có dấu** ở bảng tin sân trong (giữ E 2000 ms, trạng thái `seen_stamp` của Út), rồi ở giờ cơm ngày 28 hoặc 29 tương tác bát khoai luộc trên bàn ăn, giữ E 4000 ms. Không tiêu đồ nào.
 
-**Vật cốt truyện:** `ledger_1`, `ledger_2`, `ledger_3` (Sổ Chạp phần 1–3) · `letter` (Thư cho mạ: chưa viết / đã viết) · `medicine` (gói thuốc của Bảy Thận).
+**Vật cốt truyện:** `ledger_1`, `ledger_2`, `ledger_3` (Sổ Chạp phần 1–3) · `letter` (Thư cho mạ: chưa viết / đã viết) · `medicine` (gói thuốc của Bảy Thận) · `p5_note` (thư mật P5 do Khải soạn, 5000 ms; bỏ vào bánh tét khi Hai Lò nấu).
 
 **5 công thức**
 
@@ -431,7 +443,7 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 | # | Thời điểm & chỗ | Phương án → hậu quả | Khuynh hướng AI mặc định |
 |---|---|---|---|
 | **H1** | 11:00 ngày 27, bàn góc nhà ăn (che −1). "Trong các anh có tai mắt. Làm gì?" | **a) Thử bằng tin giả** → `thu_tin_gia` · **b) Giấu kín** → từ sau H1 đến hết ngày 28 kẻ chỉ điểm **không báo cáo** (Nghe lỏm vẫn chạy) · **c) Nhờ bác sĩ Marchand** → `tin_bac_si`, Khải Nghi ngờ +20 | Tí a · Hai Lò c · Khải a · Út b |
-| **H3** | 19:00 ngày 28, hàng 13 người ở sân (cách 1 ô; vị trí theo seed: hai nhân vật người chơi không đứng kề nhau quá 1 cặp; ≥ 3 người chơi thì có ≥ 1 cặp cách ≥ 4 ô; 8 s đầu mỗi người đổi chỗ 1 lần với ô kề). Cai Hứa đi dọc hàng 40 px/s cầm bọc thuốc lào lậu: "Không ai nhận thì cả buồng mất cơm Tết." | **a) Một người nhận** (người chọn a có `gan_bo` cao nhất; chơi đơn: nhân vật chính) → biệt giam lao động sáng 29, +15 gắn bó · **b) Vạch mặt [1 trong 3]** (cần ≥ 1 manh mối) → đúng: `chi_diem_lo`; sai: Cảnh giác +1, người đề xuất −15 · **c) Im lặng** → Cảnh giác +1, cả nhóm −5 | Tí c · Hai Lò a · Khải b nếu có ≥ 1 manh mối, không thì c · Út a |
+| **H3** | 19:00 ngày 28, hàng 13 người ở sân (cách 1 ô; vị trí theo seed sao cho **mọi cặp** nhân vật người chơi cách nhau ≥ 3 ô; 8 s đầu mỗi người đổi chỗ 1 lần với ô kề, nên hai người cùng đổi về phía nhau thì gần nhất còn 1 ô). Cai Hứa đi dọc hàng 40 px/s cầm bọc thuốc lào lậu: "Không ai nhận thì cả buồng mất cơm Tết." | **a) Một người nhận** (trong số nhân vật đã bỏ phiếu a: chơi đơn ưu tiên nhân vật chính **nếu nhân vật chính đã chọn a**; còn lại người có `gan_bo` cao nhất; hòa: luật phá hòa) → biệt giam lao động sáng 29, +15 gắn bó · **b) Vạch mặt [1 trong 3]** (cần ≥ 1 manh mối của nhóm; nếu nhiều người chọn b chỉ các nghi phạm khác nhau thì chọn nghi phạm có nhiều phiếu b nhất; hòa: theo người bỏ phiếu b có `gan_bo` cao nhất, rồi bốc que diêm) → đúng: `chi_diem_lo`; sai: Cảnh giác +1, mọi người bỏ phiếu b −15 · **c) Im lặng** → Cảnh giác +1, cả nhóm −5 | Tí c · Hai Lò a · Khải b nếu có ≥ 1 manh mối (chọn nghi phạm manh mối chỉ tới), không thì c · Út a |
 | **H5** | 23:55 đêm 30, **chỉ khi** có nhân vật chưa ở trong 3 ô của cửa sổ buồng nam (trong hoặc ngoài song) và chưa bị bắt. Không có pháo (sau 23:50): phải thì thầm. Người ở xa bỏ phiếu mù | **a) Chờ** → `cho_nhau`: các nhân vật ở điểm hẹn **không tương tác được với song** đến khi người muộn vào vòng 3 ô hoặc đã 60 s thực sau H5 · **b) Đi trước** → không khóa; người muộn tự đi | Tí a · Hai Lò a · Khải b · Út a |
 
 - Nếu bẫy tin giả đã làm lộ hắn trước H3, phương án b hiện "Đã rõ" và chắc chắn đúng.
@@ -446,7 +458,7 @@ Ba phần: **(i) luật một trang**, **(ii) bảng tham số** (`voice.ts`), *
 2. **[M1]** Game đo **độ to thật** của giọng bạn ra 4 mức: **V0 Im · V1 Thì thầm · V2 Nói thường · V3 To**. Đèn dầu cạnh chân dung cho thấy mức hiện tại. Chỉ con số 0–3 này được gửi cho chủ phòng; không ghi âm.
 3. **[M1]** **Trước khi nói, nhìn đèn dầu:** vòng ngoài sáng tới nấc nào thì nói tới mức đó an toàn ngay chỗ này. Vùng che tiếng có viền nhìn thấy được và nhãn "che −1/−2". Giữ H để xem "tai" của lính.
 4. **[M1]** **Giọng là tiếng động.** Lính nghe thì khựng, quay mặt về phía bạn, nghe đủ lâu thì đi tới xem. **Chỉ bị phạt nếu lính thấy điều sai** (bạn ở chỗ khả nghi, đang làm việc cấm). Tiếng cười to lần đầu mỗi giai đoạn chỉ làm lính giật mình "!". **Giọng không bao giờ tăng Cảnh giác.**
-5. **[M1]** **Lúc phải im:** điểm danh và khám người. Nói thường bị +15, nói to +25 Nghi ngờ.
+5. **[M1]** **Lúc phải im:** điểm danh, khám người, và H3 khi Cai Hứa nghe được. Nói thường bị +15, nói to +25 Nghi ngờ.
 6. **[M1]** Lò rèn giờ búa, nhà ăn giờ cơm, pháo đêm 30 che tiếng. **[M2]** Bếp đỏ lửa, pháo thưa.
 7. **[M1]** **Pháo nổ liền 0:00–0:10 đêm 30:** lính không nghe được giọng nào — lần đầu cả nhóm được hét, và phải hét mới nghe nhau qua tiếng nổ.
 8. **[M1]** **Cảnh riêng cắt mic:** khi Hai Lò bị gọi lên văn phòng, mic người đó tắt và họ không nghe ai.
@@ -472,7 +484,9 @@ Ba phần: **(i) luật một trang**, **(ii) bảng tham số** (`voice.ts`), *
 | V0 | dưới ngưỡng giọng | tắt |
 | V1 | ngưỡng giọng → (W + N)/2 | ngọn nhỏ |
 | V2 | (W + N)/2 → N + 8 | ngọn vừa |
-| V3 | ≥ N + 8 dB | ngọn bùng đỏ |
+| V3 | ≥ N + 8 dB | ngọn bùng |
+
+*(Sửa đợt 3, C4)* Kích thước ngọn chỉ báo **mức**; **màu** ngọn chỉ báo **an toàn** theo công thức trần ở cuối 5.8.3 (thường / `maiGold` / `tetRed`). Không mức nào mặc định là đỏ.
 
 Lên mức khi giữ ≥ 200 ms (V3: ≥ 400 ms); xuống sau 600 ms. **Không có ngưỡng dBFS tuyệt đối.** Khi máy này đang phát giọng đồng đội ≥ −12 dB: ngưỡng V2, V3 +6 dB (hết phát 300 ms thì trả).
 
@@ -494,12 +508,70 @@ Hệ số: giờ ngủ ×1,5 · cửa gỗ ×0,75 [M2] · song sắt/cửa sắt
 | V2 | "?", quay mặt 1000 ms (ân hạn). Cùng lính nghe cùng người cộng dồn ≥ 3000 ms trong 10 000 ms → **Đi xem** |
 | V3 | Lần V3 **đầu tiên của mỗi người trong mỗi giai đoạn**: chỉ "!" + quay mặt 1500 ms. Từ lần thứ hai: "!" + **Đi xem** ngay |
 
-- **Đi xem:** rời lộ trình, đi 60 px/s tới vị trí người nói lúc nghe, nhìn quanh 3000 ms (nón quét ±90°), về lộ trình. Thấy điều sai → phạt theo 5.3. Không thấy gì → 0; nếu ≥ 2 tù đứng trong 1 ô của nhau ngoài vùng che và ngoài giờ cơm: quát "Tản ra!" và **đứng canh tại chỗ 10 000 ms**.
+- **Đi xem:** rời lộ trình, đi 60 px/s tới vị trí người nói lúc nghe, nhìn quanh 3000 ms (nón quét ±90°), về lộ trình. Thấy điều sai → phạt theo 5.3. Không thấy gì → 0, rồi xét "Tản ra".
+- **"Tản ra!" — điều kiện chính xác** (xét một lần, lúc hết 3000 ms nhìn quanh của một lần Đi xem không thấy điều sai):
+  - Có **≥ 2 nhân vật chính** (người cầm hoặc AI) đứng **≤ 2 ô** của nhau (khoảng cách tâm hitbox chân, mục 0; cùng giá trị `prox.fullTiles`, vì trong 2 ô hai người nghe nhau 0 dB). **Tù nền và nghi phạm không tính**, kể cả khi đứng sát.
+  - Ít nhất một người trong cặp đó ở trong **3 ô** quanh điểm Đi xem **hoặc** trong nón nhìn của lính.
+  - Người trong cặp **không** đứng trong vùng che (5.8.5) đang bật, và **không** phải giờ cơm. Cảnh truyện, Hội ý, lúc phải im: không xét.
+  - Đủ cả ba → lính quát "Tản ra!" (lời: story §3.8.a) và **đứng canh tại chỗ 10 000 ms** (`react.disperseHoldMs`), nón nhìn hướng vào tâm nhóm. Trong 10 s đó lính nhìn và nghe bình thường (thấy điều sai → phạt). Không cộng Nghi ngờ (trừ khi bật luật tùy chọn 5.8.17).
+  - Một lính chỉ quát một lần mỗi lần Đi xem; đang đứng canh thì không Đi xem lần mới.
+- **Giới hạn "mồi bằng giọng"** (vá lỗ "huýt sáo miễn phí", critic 3.2; luôn bật):
+  1. **Chỉ lính tuần (và Cai Hứa [M2]) Đi xem vì giọng.** Gác đứng, thư ký, nghi phạm nghe giọng chỉ phản ứng tại chỗ: V1 như bảng; V2 "?" + quay mặt 1000 ms; V3 "!" + quay mặt 1500 ms. Chỗ mà lính tuần sẽ Đi xem (V2 cộng dồn đủ, V3 lần 2+), gác đứng thay bằng quát *"Im!"* + quay mặt về người nói 1500 ms, **không rời chỗ**. Gác đứng vẫn rời chỗ (≤ 6 ô) vì tiếng động N2/N3 (5.1) và vì Huýt sáo.
+  2. **Hồi "Đi xem do giọng" theo từng lính: 20 000 ms** (`react.voiceInvestigateCooldownMs`), tính từ lúc lính về lại lộ trình (hoặc hết đứng canh) sau một lần Đi xem do giọng **không thấy điều sai**. Trong thời gian hồi, giọng của bất kỳ ai tới lính đó chỉ gây phản ứng tại chỗ như gác đứng ở ý 1. Hồi này **không** áp dụng cho: Huýt sáo, tiếng động hành động, đêm 30 (luật đuổi riêng), lúc phải im. Bộ đếm "V3 đầu tiên" vẫn tính riêng từng người như cũ.
+  3. **Lý do.** P1, P2, P3, P8 đều xoay quanh **gác đứng** (gác kho, gác bàn rèn, gác hành lang VP). Nếu một tiếng hét V3 (8 ô, không hồi, không tốn gì ở khu hợp lệ) kéo được gác hành lang thì nồi nước lá ở P3/P8 và Huýt sáo của Tí đều thừa, mất trụ 1 "Mỗi người một mảnh". Ngược lại, mồi **lính tuần** bằng giọng là chiến thuật hợp tác hay ("tao làm mồi", critic 3.3) nên giữ, nhưng thưa và lộ hơn Tí. Không dùng Nghi ngờ làm cái giá (giữ nguyên tắc "giọng không phạt trực tiếp", V4 "cười là vui").
+
+  | | Huýt sáo (chỉ Tí) | Mồi bằng giọng (ai cũng) |
+  |---|---|---|
+  | Kéo gác đứng rời chỗ | Có (≤ 6 ô) | **Không** |
+  | Tần suất trên một lính | 1 lần / 8 s | V3 đầu tiên mỗi giai đoạn chỉ "!"; sau đó tối đa 1 lần / 20 s |
+  | Lính nhìn vào | Điểm huýt (Tí đứng khuất được) | Chính chỗ người nói (người nói phải đứng lộ, ở khu hợp lệ) |
+  | Kéo nghi phạm (chặn báo cáo 20 s) | Có | Không |
+  | Cái giá | Hồi 8 s | Người mồi bị nhìn 3 s, có thể bị "Tản ra!" + đứng canh 10 s; nếu bật luật tùy chọn "đứng canh người nói" thì bị canh 10 s |
+  | Mở "cửa sổ" ở điểm canh của gác đứng | Có (gác rời chỗ) | **Không** (khóe mắt, ý 5 dưới) |
+
+  4. **Hồi quay mặt vì giọng** *(sửa đợt 3, C3; luôn bật)*. Áp dụng cho **mọi** người nghe giọng có phản ứng tại chỗ: gác đứng, thư ký, nghi phạm, lính rơm, và lính tuần khi phản ứng tại chỗ (V1, V2 ân hạn, V3 lần đầu, trong hồi 20 s). Sau mỗi lần một người nghe **khựng hoặc quay mặt vì giọng** (V1, V2, V3, "Im!"), người đó vào hồi **8000 ms** (`react.postTurnCooldownMs`), tính từ lúc **hết** quay mặt. Trong thời gian hồi, giọng của **bất kỳ ai** tới người đó chỉ hiện bong bóng ("…" / "?" / "!"), **không khựng, nón nhìn không xoay**; gác đứng tiếp tục lịch xoay 90° mỗi 4000 ms như không có gì. Hết quay mặt, nón trở về đúng hướng mà lịch xoay đang ở.
+     - **Vẫn chạy trong hồi:** bộ đếm V2 "3000 ms trong 10 000 ms" và đếm "V3 lần 2" của lính tuần (nên Đi xem vẫn xảy ra đúng luật, và Đi xem không bị hồi 8 s chặn); phạt "lúc phải im" (+15/+25); luật đuổi đêm 30; quát "Im!" của gác đứng (chỉ bong bóng, không quay).
+     - **Không bị hồi này chặn:** Huýt sáo, tiếng động hành động N1–N3.
+  5. **Khóe mắt của gác đứng** *(sửa đợt 3, C3)*. Mỗi gác đứng có một **điểm canh** (`guardPoint` trong `enemies.ts`: ô thoáng kho xưởng ở P1, bàn rèn ở P2, ô thoáng VP ở P3/P8, cửa trạm xá). Trong lúc gác **quay mặt vì giọng**, gác vẫn thấy mọi **việc cấm** bắt đầu trong **2 ô quanh điểm canh**, nếu có đường nhìn thẳng từ gác tới đó (thùng, hơi nồi nước lá, tường vẫn chặn). Lý do: hồi 8 s vẫn để lại một lần quay 1500 ms mỗi 9,5 s, đủ cho Tí chui (1000 ms). Không có khóe mắt thì một lời thì thầm miễn phí vẫn thay được nồi nước lá ở P3 và Ăn nói của Khải ở P2. Có khóe mắt, quay mặt vì giọng chỉ còn tác dụng thật là **nhìn người nói** (người nói ở chỗ khả nghi thì bị thấy). Khải Ăn nói ("không nhìn, không nghe") và Huýt sáo (gác rời chỗ) **không** bị khóe mắt.
 - **Giờ ngủ trong buồng:** lính đi tới cửa buồng, rọi đèn 3000 ms; thấy điều sai (đang ghép đồ, chỗ giấu đang mở, nhân vật ở ngoài buồng) → phạt.
-- **Đêm 30:** nghe V2+ → **chạy 85 px/s tới chính nhân vật người nói**, bám vị trí hiện tại 5000 ms; chạm mới bắt. Luật "V3 đầu tiên chỉ !" không áp dụng.
+- **Đêm 30:** **lính tuần (và Cai Hứa)** nghe V2+ → **chạy 85 px/s tới chính nhân vật người nói**, bám vị trí hiện tại 5000 ms; chạm mới bắt. Luật "V3 đầu tiên chỉ !" không áp dụng. *(Sửa đợt 3)* Gác đứng đêm 30 vẫn theo giới hạn 1 (không rời chỗ vì giọng): quát "Im!" + quay mặt. Người nói ở chỗ lính không tới được (trên mái, trong buồng khóa; lính không leo, không qua cửa khóa, 6.1) → lính chạy tới ô đi được gần nhất, nhìn hết 5000 ms rồi về; không bắt, không Cảnh giác.
 - **Cai Hứa:** như lính; Nghi ngờ do thấy ×1,5.
-- **Điểm danh/khám người:** V1: 0 · V2: "Im!" +15 · V3: +25; tối đa 1 lần mỗi 5000 ms mỗi người.
-- Cảnh truyện, cảnh riêng, lúc lật phiếu: giọng không tính.
+- **Điểm danh/khám người/H3:** điểm danh và khám người áp dụng luật "lúc phải im" mọi chỗ: V1: 0 · V2: "Im!" +15 · V3: +25 (tối đa 1 lần mỗi 5000 ms mỗi người, không nhân ×1,5). **H3:** là buổi khám buồng nên **khi Cai Hứa ở trong tầm nghe** (M1 dùng bảng lính cho Cai Hứa) cũng áp dụng luật "lúc phải im" (+15 V2 / +25 V3, tối đa 1 lần mỗi 5000 ms mỗi người).
+- Cảnh truyện, cảnh riêng, lúc lật phiếu (2 s): giọng không tính.
+
+**Công thức trần an toàn (`safeCeiling`, chủ phòng tính, gửi chủ phòng → máy khách 5 Hz + khi đổi):**
+- Ký hiệu: `che(s)` = mức hạ của vùng che mạnh nhất tại chỗ người nói `s` (5.8.5, 0 nếu không có). `Leff(L) = max(V0, L − che(s))`. `an_toàn(L)` đúng khi với **mọi** người nghe `h` đang có mặt (lính tuần, gác đứng, thư ký, Cai Hứa, **mọi nghi phạm có mặt**; M1: theo bảng lính): `Leff(L) = V0` **hoặc** `khoảng_cách(s, h) > tầm_h(Leff(L)) × hệ_số(giờ ngủ, song, cửa, tường) + ceiling.marginTiles`.
+- *(Sửa đợt 3, C4: tách trần thật và trần hiển thị.)* Hai bước:
+  1. **Trần thật** `safeRaw = max L ∈ {V0, V1, V2, V3}` thỏa `an_toàn(L)` (xét **cả V3**), theo các trường hợp dưới.
+  2. **Trần hiển thị** `safeShown = min(safeRaw, capShown)`. `capShown` lấy **khóa đầu tiên khớp** theo thứ tự (khóa riêng thắng khóa chung, không lấy min giữa các khóa):
+     1. Pháo nổ liền 0:00–0:10 đêm 30 → `ceiling.maxShownFireworks` (3).
+     2. Người nói đứng trong vùng che mạnh nhất `che(s) ≥ 2` → `ceiling.maxShownStrongMask` (mặc định 2). Khóa này **thay** `ceiling.maxShown`, không bị nó kẹp lại; đặt 3 là mở V3 ở lò rèn.
+     3. Mọi lúc khác → `ceiling.maxShown` (2).
+  - Chủ phòng gửi **cả hai** giá trị trong 1 byte (`safeRaw` 2 bit + `safeShown` 2 bit), vẫn đúng tiêu chí 19.
+  - **Trạng thái đèn** (khớp 4 trạng thái ở art-style §7 và `docs/preview/m1-hud.png`). Máy khách tính mỗi khung từ `L` = mức hiện tại của **chính người nói** (máy mình), `safeRaw`, `safeShown` (nhận từ chủ phòng) và cờ `fireworks` (pháo nổ liền đang chạy). Xét **từ trên xuống, trạng thái đầu tiên đúng thắng** (nguy > pháo > vàng > thường):
+    | # | Trạng thái | Điều kiện chính xác | Ngọn | Vòng ngoài |
+    |---|---|---|---|---|
+    | 3 | **Nguy thật** | `L > safeRaw` | `tetRed` | 3 cung đỏ, nháy 2 × 150 ms rồi giữ |
+    | 4 | **Pháo nổ liền** | `fireworks` (khi đó `safeRaw = safeShown = V3`, nên không bao giờ rơi vào 3) | theo mức; V3 tô `maiGold` | 3 cung + cung V3, nhãn "Pháo liền — nói được" |
+    | 2 | **Vượt trần hiển thị nhưng vẫn an toàn** (`maiGold`) | `safeShown < L ≤ safeRaw` | `maiGold` | 3 cung đứt đoạn `maiGold` |
+    | 1 | **Bình thường** | `L ≤ safeShown` | màu thường | sáng tới `safeShown` |
+  - **"Vẫn an toàn" nghĩa là đúng `an_toàn(L)` ở trên:** với mọi người nghe đang có mặt, `Leff(L) = V0` hoặc khoảng cách > tầm × hệ số + `ceiling.marginTiles`. Nói cách khác, **không người nghe nào sẽ phản ứng** với mức `L` ở chỗ này; ngoại lệ duy nhất là "…" của V1 ở khu hợp lệ ban ngày, được tính là vô hại. Hai hệ quả code cần biết: (i) do biên 0,5 ô, đỏ có thể bật sớm khi lính còn cách tầm thật ≤ 0,5 ô (thận trọng, chấp nhận); (ii) ở khu hợp lệ ban ngày V1 luôn tính an toàn (5.8.3 trên), nên thì thầm cạnh lính không đỏ dù lính hiện "…". Với giá trị mặc định, trạng thái 2 chỉ xảy ra khi `capShown` kẹp (`safeRaw = V3 > safeShown = V2`, ví dụ cười to ở lò rèn giờ búa).
+  - Vì vậy đỏ **chỉ** hiện khi sẽ có phản ứng thật (giữ lời hứa lý do 4 bên dưới).
+- Các trường hợp tính `safeRaw`:
+  - **Khu hợp lệ, ngoài lúc phải im, ban ngày:** V1 chỉ làm lính khựng vô hại, nên **V1 luôn tính là an toàn** (trần ≥ V1). Xét `L = V2`, rồi `L = V3`.
+  - **Nơi khả nghi/cấm, hoặc ban đêm (giờ ngủ, đêm 30 ngoài pháo liền):** xét từ `L = V1` tới `V3`; có thể ra V0.
+  - **Điểm danh, khám người:** luật "lúc phải im" áp dụng mọi chỗ bất kể khoảng cách → `safeRaw = V1` cố định (V2 là bị phạt thật → đỏ).
+  - **H3:** chỉ xét người nghe là Cai Hứa (M1: bảng lính) và lính có mặt; V1 luôn an toàn; `L = V2`, `V3` an toàn khi mọi người nghe đó ngoài tầm theo công thức.
+  - **Pháo nổ liền 0:00–0:10 đêm 30:** `safeRaw = V3` (lính không nghe giọng), `capShown = 3` → `safeShown = V3`, nhãn "Pháo liền — nói được". Với giá trị mặc định, **đây là trường hợp duy nhất trần hiển thị = V3**.
+  - Tên `safeCeiling` ở các mục khác (tiêu chí 13, 19, 33) = `safeShown` khi nói về vòng ngoài đèn.
+- `ceiling.marginTiles = 0,5` ô: biên an toàn cho lính đang đi tới (lính tuần 40 px/s = 2,5 ô/s; trần cập nhật mỗi 200 ms, lên mức V3 cần 400 ms).
+- **Nhà ăn & nghi phạm (trả lời critic B4):** nghi phạm [M2] nghe V2 trong 4 ô; nhà ăn che −1 → `Leff(V2) = V1` → tầm nghi phạm 2 ô (+0,5 biên). Vậy trong nhà ăn trần vẫn là V2 khi mọi nghi phạm cách > 2,5 ô; "nhà ăn che −1" giữ ý nghĩa. Level designer kiểm lại bằng bản đồ M2 (chỗ ngồi nghi phạm không phủ kín bàn ăn).
+- **Chặn trần hiển thị ở V2 ngoài pháo liền (`safeShown ∈ {0, 1, 2}`; `safeRaw` vẫn tới V3) — quyết định giữ (sửa đợt 2, critic đồng ý ở bản duyệt 8.2), lý do:**
+  1. Theo đúng công thức, ở lò rèn giờ búa (che −2) V3 hạ thành V1, lính cách 2 ô **có thể** cho trần V3. Ta vẫn chặn ở V2 vì **V3 là mức duy nhất có hậu quả bậc thang** (lần 2 mỗi giai đoạn → Đi xem ngay, 8 ô): sai số của trần (lính đi vào vùng, vùng che tắt lúc 14:00, người khác nhập vùng) làm một lần báo "V3 an toàn" sai đắt hơn nhiều so với báo "V2 an toàn" sai.
+  2. Người chơi **không mất gì** khi trần dừng ở V2: hai người trong 2 ô đã nghe nhau 0 dB ở V2; V3 chỉ cần khi ở xa, mà ở xa thì nên dùng gõ tường, ping, hoặc lại gần (trụ 2: "ai đứng đủ gần").
+  3. **Giữ "hét" cho đúng một khoảnh khắc**: pháo nổ liền là lần đầu cả nhóm được hét (luật 7, tiêu chí vui (g), V8). Nếu đèn đã "cho phép hét" ở lò rèn mỗi ngày, đỉnh đó mất độ hiếm.
+  4. Chặn ở hiển thị **không** đổi luật: nói V3 trong vùng che vẫn chỉ bị nghe theo `Leff`, nên ai lỡ cười to ở lò rèn vẫn an toàn như công thức nói. Đèn chỉ "khuyên thận trọng", không nói dối theo hướng nguy hiểm. *(Sửa đợt 3)* Lúc đó ngọn hiện **`maiGold`** (vượt mức khuyên, vẫn an toàn), **không đỏ**, để người chơi không học rằng "đỏ cũng chẳng sao".
+  5. Đổi lại nếu số liệu M1 cho thấy người chơi **không tin đèn** (phỏng vấn T5 / V3 "oan" do đèn báo thấp quá): đặt `ceiling.maxShownStrongMask = 3` (trần hiển thị tối đa khi đứng trong vùng che −2; mặc định 2). Vì `safeRaw` đã tính tới V3 và khóa này thắng `ceiling.maxShown` (thứ tự ở trên), **chỉ đổi dữ liệu, không đổi code**.
 
 #### 5.8.4. Người chơi nghe nhau
 | Khoảng cách | Âm lượng |
@@ -515,6 +587,9 @@ Hệ số: giờ ngủ ×1,5 · cửa gỗ ×0,75 [M2] · song sắt/cửa sắt
 | Tường đá | −30 dB | 400 Hz (tiếng ù) | [M1] |
 | Cửa gỗ | −6 dB | 3000 Hz | [M2] |
 | ≥ 2 tường đá hoặc tổng ≥ 36 dB | câm | — | [M1] |
+
+- **Cách đếm "tường đá" (B5, dùng chung cho giọng, tiếng động 5.1, ping):** dò tia Bresenham từ ô người nói tới ô người nghe. Một **bức tường** = một đoạn **các ô tường đá liên tiếp** trên tia; dày 1 ô hay 3 ô đều tính **1 bức**. Hai đoạn tường cách nhau bởi ≥ 1 ô không phải tường → 2 bức. Song sắt/cửa đếm theo cùng cách (mỗi đoạn liên tiếp = 1). TECH.md theo luật này, **không** dùng "×0,5 mỗi ô" của bản nghiên cứu.
+- Để hành vi dễ đoán, `level-designer` vẫn vẽ mọi tường ngăn giữa hai phòng (nhất là góc gõ buồng nam ↔ hầm) **dày đúng 1 ô va chạm**; phần tường cao 2 ô ở góc 3/4 chỉ là hình vẽ (7.1).
 
 - Lệch trái/phải theo dx, tối đa 60%. Cập nhật 15 Hz, đổi mượt 100 ms. Bước qua mép cửa có thể nhảy tới 30 dB — chấp nhận, mượt 100 ms.
 - Chuẩn hóa: hệ số đưa N người nói về −26 dBFS, kẹp ±12 dB. V1 +6 dB phía người nghe.
@@ -614,6 +689,14 @@ Tùy chọn **"Chỉ báo âm thanh trực quan"**: sóng 1–3 vạch trên đ�
 | | `ears.sleepMul` · `ears.woodMul` · `ears.barsMul` · `ears.stoneV3Mul` | 1,5 · 0,75 · 0,5 · 0,25 |
 | Phản ứng | `react.v1PauseMs` · `react.turnMs` · `react.v2GraceMs` · `react.v2AccumMs` / `windowMs` | 1000 · 1500 · 1000 · 3000 / 10 000 |
 | | `react.investigateSpeed` · `react.lookMs` · `react.disperseHoldMs` · `react.firstV3AlertOnly` | 60 px/s · 3000 · 10 000 · true |
+| Mồi bằng giọng | `react.postInvestigatesVoice` · `react.voiceInvestigateCooldownMs` | false (gác đứng, thư ký, nghi phạm không rời chỗ vì giọng) · 20 000 (mỗi lính) |
+| | `react.postTurnCooldownMs` · `react.peripheralTiles` *(sửa đợt 3)* | 8000 (mỗi người nghe, tính từ lúc hết quay mặt) · 2 (khóe mắt quanh `guardPoint`) |
+| Trần an toàn | `ceiling.marginTiles` · `ceiling.maxShown` · `ceiling.maxShownStrongMask` · `ceiling.maxShownFireworks` | 0,5 · 2 · 2 · 3. `safeRaw` tính trên V0–V3; `capShown` = khóa đầu tiên khớp theo thứ tự Fireworks → StrongMask (`che ≥ 2`) → maxShown (5.8.3) |
+| Đèn dầu *(sửa đợt 3)* | `lamp.colorOk` · `lamp.colorOverShown` · `lamp.colorUnsafe` | màu thường (art-style) · `maiGold` · `tetRed` |
+| Tản ra | `disperse.tiles` · `disperse.minMain` · `disperse.mainOnly` · `disperse.nearInvestigateTiles` | 2 (= `prox.fullTiles`) · 2 · true (tù nền, nghi phạm không tính) · 3 |
+| Luật tùy chọn (5.8.17) | `rules.disperseIsOrder` · `disperse.orderWindowMs` · `disperse.orderMinTiles` · `disperse.orderPenalty` | **false** · 3000 · > 2 ô · +15 Nghi ngờ |
+| | `rules.watchSpeaker` · `watch.holdMs` | **false** · 10 000 |
+| Số đo (5.8.17) | `metrics.nearGuardTiles` · `metrics.ninDropMs` · `metrics.ninHoldMs` · `metrics.lureWindowMs` · `metrics.lureAloneTiles` | 3 · 1500 · 1000 · 10 000 · 2 |
 | | `night30.chaseSpeed` · `night30.trackMs` | 85 px/s · 5000 |
 | Lúc phải im | `rollcall.v2` · `rollcall.v3` · `rollcall.cooldownMs` | +15 · +25 · 5000 |
 | Pháo liền (nghe) | `fw.nearTiles` · `fw.v1Db` · `fw.v2Db` | 3 · −24 · −12 |
@@ -648,12 +731,37 @@ Không ghi âm, không lưu, không gửi giọng tới máy chủ nào; không 
 - Tệp WAV sinh bằng script trong dự án: im lặng 60 s; quạt (ồn hồng −45 dBFS); gõ phím (xung 30–60 ms, 8/s); "thì thầm" / "nói" / "cười" tổng hợp (ồn lọc 300–3400 Hz, điều biên 4–6 Hz, mức W / N / N + 12 dB); "hét tối đa" (−1 dBFS). *Giọng tổng hợp có qua VAD không: cần kiểm chứng; nếu không, chủ dự án thu một bộ tệp thật một lần.*
 - Hai tab / Playwright, mỗi tab một tệp → kiểm tự động các tiêu chí đo được (mục 13).
 
+#### 5.8.17. "Tản ra" có đủ căng không: số đo T1–T5 & hai luật tùy chọn (mặc định TẮT)
+
+**Hai luật tùy chọn** (khóa trong `voice.ts`, mặc định `false`; chỉ bật theo quy tắc quyết định dưới, **không** bật thử tùy hứng):
+- **`rules.disperseIsOrder` — "Tản ra là mệnh lệnh".** Sau khi lính quát "Tản ra!", trong **3000 ms** mọi nhân vật chính bị quát phải cách mọi nhân vật chính khác trong nhóm **> 2 ô**. Ai chưa tản ra lúc hết 3000 ms (và đang trong nón nhìn hoặc trong 3 ô của lính) bị tính là **"lính thấy điều sai"**: **+15 Nghi ngờ**, một lần mỗi lần quát. Không tăng Cảnh giác. Không áp dụng cho nhân vật đang trong cảnh truyện.
+- **`rules.watchSpeaker` — "đứng canh người nói".** Khi lính tuần Đi xem **vì giọng** mà không thấy điều sai, lính đứng canh **10 000 ms** với nón nhìn **bám theo người nói** (cập nhật mỗi tick), dù có "Tản ra" hay không. Nếu cùng lúc có "Tản ra" thì chỉ một lần đứng canh 10 s, nón bám người nói. Hồi 20 s (5.8.3) tính từ lúc hết đứng canh.
+
+**Log chủ phòng** (cục bộ, không gửi đi; bật trong mọi bản thử M1a/M1b): mỗi sự kiện ghi `tick`, `phase`, `lượt`, chế độ (Lính nghe được / Thư thả), id lính, id người nói, mức V, khoảng cách tới lính, cờ "trong vùng che". Các sự kiện: `voice_investigate_start/end`, `disperse_shout`, `disperse_hold_end`, `forbidden_action_start`, mức V mỗi 200 ms của mỗi người.
+
+**Số đo.** "Lượt" = một lần chơi ngày 28 của một nhóm (mỗi nhóm chơi 3 lượt, 13). T1–T4 chỉ tính trên các lượt bật **Lính nghe được**; "lượt đầu / lượt cuối" = lượt Lính nghe được đầu tiên / cuối cùng của nhóm. Một số đo **trượt** khi trượt ở **≥ 2/3 số nhóm**.
+
+| # | Đo gì | Cách tính chính xác từ log | Trượt khi |
+|---|---|---|---|
+| T1 | Phớt lờ "Tản ra" | Với mỗi `disperse_shout`: trong 10 000 ms đứng canh, có nhân vật chính nào nói ≥ V2 khi đang trong `metrics.nearGuardTiles` = 3 ô của lính đó không. Tỷ lệ = số lần "có" / số lần quát | ≥ 50% ở lượt cuối |
+| T2 | Độ dốc nói gần lính | Thời gian nói ≥ V2 khi có lính (bất kỳ) trong 3 ô ÷ tổng thời gian có lính trong 3 ô, tính cho mỗi người rồi lấy trung bình nhóm. So lượt cuối với lượt đầu | Lượt cuối ≥ 1,5 × lượt đầu |
+| T3 | Số lần "nín" | Một lần "nín" = người nói đang ≥ V2, rồi trong `metrics.ninDropMs` = 1500 ms sau khi (một lính vào 3 ô **hoặc** lính phát "?"/"!" về phía họ) mức tụt xuống ≤ V1 và giữ ≤ V1 ít nhất `metrics.ninHoldMs` = 1000 ms. Đếm mỗi người mỗi lượt | < 3 lần ở lượt cuối (ở ít nhất 1 trong 2 người) |
+| T4 | Mồi bằng giọng | Một lần "mồi" = `voice_investigate_start` mà lúc đó người nói **không** có nhân vật chính nào khác trong `metrics.lureAloneTiles` = 2 ô, **và** trong `metrics.lureWindowMs` = 10 000 ms sau đó có `forbidden_action_start` của nhân vật chính khác. Đếm mỗi lượt | > 2 lần trong một lượt (ở bất kỳ lượt nào) |
+| T5 | Cảm nhận | Phỏng vấn sau lượt cuối: "Khi lính quát 'Tản ra', bạn thấy: lo / buồn cười / chẳng sao?" (mỗi người một câu; nhóm "chẳng sao" khi cả hai chọn "chẳng sao") | ≥ 2/3 nhóm "chẳng sao" |
+
+**Quy tắc bật luật** (designer quyết sau mỗi vòng thử, ghi vào nhật ký thay đổi `voice.ts`):
+1. **V4 (cười là vui) trượt → không bật gì.** Lúc đó game đang phạt quá nặng, xử lý theo quy tắc V3/V4 ở 13.
+2. **T4 trượt** (V4 đạt) → bật `rules.watchSpeaker` trước (vá chỗ khai thác, nhẹ nhất).
+3. **T1, T2 hoặc T3 trượt** (V4 đạt) → bật `rules.disperseIsOrder`. T5 trượt một mình (T1–T3 đạt) → không bật, chỉ ghi nhận (lời nói khác hành vi; hành vi thắng). Nếu cùng vòng T4 cũng trượt: bật `watchSpeaker` ở vòng này, `disperseIsOrder` chỉ bật ở vòng sau nếu đo lại vẫn trượt.
+4. **Mỗi vòng thử chỉ đổi một biến.** Không bật luật tùy chọn trong cùng vòng đang A/B "Lính nghe được / Thư thả"; vòng có luật mới thì mọi lượt đều bật Lính nghe được.
+5. Bật luật rồi mà V4 tụt xuống trượt → tắt lại luật vừa bật.
+
 ### 5.9. Online, chơi đơn, AI
 
 #### 5.9.1. Mô hình
 - Phòng bằng **mã 5 ký tự** (bảng 31 ký tự, bỏ 0/O/1/I), tối đa 4 người, chủ phòng **duyệt** người vào. Không ghép trận công khai.
 - **Chủ phòng giữ trạng thái**: mô phỏng 20 Hz; máy khách gửi lệnh có số tick; ảnh chụp trạng thái 15 Hz; dữ liệu đi hình sao qua chủ phòng; giọng đi lưới đầy đủ (4 người = 6 kết nối). TURN từ M1. Chi tiết: TECH.md.
-- Chủ phòng phải là máy tính. Điện thoại chỉ làm máy khách [M2].
+- Chủ phòng phải là máy tính. Điện thoại chỉ làm máy khách [M2] (**[Đề xuất cắt — chờ chủ dự án]**, 3.2).
 - Chơi đơn dùng chung đường "lệnh → mô phỏng" với kết nối giả trong bộ nhớ.
 - Không pha nào đòi phản xạ < 200 ms. Lệnh tới chủ phòng ≤ 150 ms là chơi tốt.
 
@@ -698,11 +806,11 @@ Chủ phòng chỉ gửi cho mỗi máy phần riêng của người đó: thẻ
 
 | id | Đối thủ | Tuần / đuổi (px/s) | Nón nhìn | Nghe tiếng động | Khi chạm / thấy | Có từ |
 |---|---|---|---|---|---|---|
-| `guard_patrol` | Lính khố xanh tuần | 40 / 85 | 72 px, 70° (đêm 48 px) | Mức ≥ 2 trong 64 px; mức 3 trong 160 px | Ngày: phạt theo 5.3. Đêm 30: bắt. Mất dấu 5000 ms thì bỏ đuổi | M1 |
-| `guard_post` | Gác đứng (gác kho, hành lang, bàn rèn, trạm xá, phòng thăm) | đứng; xoay 90° mỗi 4000 ms | 96 px, 50° | Mức ≥ 1 trong 96 px | Như lính tuần; rời chỗ tối đa 6 ô khi đi xem | M1 |
-| `clerk` | Thư ký văn phòng | đứng ở bàn | 64 px, 90°; nhìn bàn 80% thời gian, ngẩng lên 1000 ms mỗi 5000 ms | Mức ≥ 1 trong 64 px | Thấy trong văn phòng → nơi cấm (+40) | M2 (M1: văn phòng trống cố định) |
+| `guard_patrol` | Lính khố xanh tuần | 40 / 85 | 72 px, 70° (đêm 48 px) | Theo bảng người nghe 5.1, cột "Lính tuần" (N1 2 ô, N2 4, N3 10). Đi xem vì giọng, có hồi 20 s (5.8.3) | Ngày: phạt theo 5.3. Đêm 30: bắt. Mất dấu 5000 ms thì bỏ đuổi | M1 |
+| `guard_post` | Gác đứng (gác kho, hành lang, bàn rèn, trạm xá, phòng thăm) | đứng; xoay 90° mỗi 4000 ms | 96 px, 50° | Theo 5.1, cột "Gác đứng" (N1 2 ô, N2 6, N3 10). **Không rời chỗ vì giọng** (5.8.3); quay mặt vì giọng có hồi 8000 ms và giữ **khóe mắt** 2 ô quanh `guardPoint` (5.8.3 ý 4–5) | Như lính tuần; rời chỗ tối đa 6 ô khi đi xem vì N2/N3 hoặc Huýt sáo | M1 |
+| `clerk` | Thư ký văn phòng | đứng ở bàn | 64 px, 90°; nhìn bàn 80% thời gian, ngẩng lên 1000 ms mỗi 5000 ms | Theo 5.1, cột "Gác đứng" (cùng bảng). Không rời chỗ vì giọng | Thấy trong văn phòng → nơi cấm (+40) | M2 (M1: văn phòng trống cố định) |
 | `searchlight` | Đèn pha tháp canh (đêm 30) | quét 30°/s (Cảnh giác 2: 40°/s) | vệt 24 × 160 px | — | Cảnh giác +1 (tối đa 1 lần mỗi 10 s); lính tuần gần nhất chạy tới chỗ bị chiếu | M2 (M1 không có) |
-| `cai_hua` | Cai Hứa (đêm 30; ban ngày chỉ cảnh truyện và H3) | 45 / 90 | 96 px, 70°; đèn bán kính 40 px | Mức ≥ 1 trong 80 px | Bắt ngay. Khải giữ chân tối đa 6000 ms. Không bị Vật ngã | M2 (M1: chỉ ở H3) |
+| `cai_hua` | Cai Hứa (đêm 30; ban ngày chỉ cảnh truyện và H3) | 45 / 90 | 96 px, 70°; đèn bán kính 40 px | Theo 5.1, cột "Cai Hứa" (N1 2 ô, N2 5, N3 10; giọng [M2]) | Bắt ngay. Khải giữ chân tối đa 6000 ms. Không bị Vật ngã | M2 (M1: chỉ ở H3) |
 | `suspect` ×3 | Nghi phạm (một là kẻ chỉ điểm) | 40 / — | 72 px, 70° (chỉ để "thấy" việc cấm) | — | Không bắt; kẻ thật báo cáo sau 20 s | M1: 1 nghi phạm cố định |
 | `bay_than` | Bảy Thận (lính tuần sân 28–29; gác cổng phụ đêm 30) | như lính tuần | như lính tuần | như lính tuần | Như lính; đêm 30 ở cổng phụ: có `giup_bay_than` + giấy thông hành → ngoảnh mặt | M2 |
 | `scarecrow` | Lính rơm (phòng chờ) | đứng | — | Giọng theo bảng lính | Không phạt | M1 |
@@ -737,7 +845,7 @@ Chủ phòng chỉ gửi cho mỗi máy phần riêng của người đó: thẻ
 - **Bị bắt:** lính/Cai Hứa chạm → rời đêm 30, vật cốt truyện mang theo mất.
 - **Hai đường ra** (chọn bằng cách đi): **mái** (cần chìa xưởng + dây móc) hoặc **cổng phụ** (cần `giup_bay_than` + `fake_pass`; Khải hoặc người mang giấy trình 3000 ms). Ai đi qua ngưỡng ra đầu tiên (đỉnh mái xưởng / cổng phụ) quyết định `duong_ra`.
 - **Phục kích (KT5):** nếu `bep_khai && !bep_thu_nhan`, Cai Hứa đứng ở chân tường biển từ 0:00. `duong_ra == mai` → nhân vật đầu tiên xuống dây móc kích hoạt cảnh phục kích → mọi người bị bắt → KT5. `duong_ra == cong_phu` → không phục kích; ai sau đó vẫn đi mái sẽ gặp Cai Hứa đứng đó (bị bắt từng người nếu bị chạm).
-- **Thư cho mạ (đêm 30):** Tí chui lỗ rào phía chợ ở góc sân sau → đi vòng 60 s → đưa thư → quay lại bãi lạch.
+- **Thư cho mạ (đêm 30):** Tí chui lỗ rào phía chợ ở góc sân sau → đi vòng 60 s → đưa thư → quay lại bãi lạch. **[Đề xuất cắt — chờ chủ dự án]** (cùng đề xuất cắt lỗ rào ở 5.5; nếu cắt, thư chỉ còn đường buổi thăm ngày 28).
 
 ---
 
@@ -750,7 +858,7 @@ Chủ phòng chỉ gửi cho mỗi máy phần riêng của người đó: thẻ
 | **K1** | Buồng nam, hành lang buồng, sân trong, sân sau, hầm biệt giam, phòng thăm ở cổng chính, bảng tin | 60 × 34 ô | 27–30 | Hầm chung tường với góc gõ buồng nam. Ô thoáng buồng nam → sân sau (Tí). Cửa sổ song buồng nam nhìn ra mái thấp |
 | **K2** | Xưởng rèn (lò rèn, bàn rèn, đống sắt, kho xưởng), nhà ăn, buồng nữ | 60 × 34 ô | 27–30 | Xưởng ↔ nhà ăn: cửa rộng mở ban ngày (≤ 12 ô qua cửa → nghe được). Buồng nữ có mái nối sang mái buồng nam (Út) |
 | **K3** | Bếp, kho bếp, hành lang VP, văn phòng (3 tủ), trạm xá | 45 × 34 ô | 27–29 | Bếp ↔ nhà ăn qua ô phát cơm (song sắt). Ô thoáng trên cửa văn phòng (Tí) |
-| **K4** | Mái xưởng, tường biển, tháp canh, bãi lạch (miếu nhỏ + 6 gốc cây = 6 điểm giấu thúng), cổng phụ, lỗ rào phía chợ | 90 × 34 ô | Chỉ đêm 30 | Mái xưởng qua thang trong xưởng (chìa xưởng) |
+| **K4** | Mái xưởng, tường biển, tháp canh, bãi lạch (miếu nhỏ + 6 gốc cây = 6 điểm giấu thúng), cổng phụ, lỗ rào phía chợ **[Đề xuất cắt — chờ chủ dự án]** | 90 × 34 ô | Chỉ đêm 30 | Mái xưởng qua thang trong xưởng (chìa xưởng) |
 
 Phòng chờ: bản đồ riêng nhỏ (1 buồng + sân, ~30 × 17 ô).
 
@@ -760,6 +868,9 @@ Phòng chờ: bản đồ riêng nhỏ (1 buồng + sân, ~30 × 17 ô).
 - **Bãi lạch (W4):** 1 **miếu nhỏ** + **6 gốc cây** là 6 điểm chọn, trong đó ≥ 4 cây phi lao và ≥ 3 cây **cụt ngọn** nhìn rõ ở 16 px; cây phi lao cụt ngọn thứ 3 tính từ miếu nằm **phía khuất đèn pha** (thúng thật). *Phi lao trên bãi cát miền Trung 193x: cần kiểm chứng; nếu sai đổi cây theo story §10.6, giữ nguyên luật đếm.*
 - **W1:** hình con cá khắc trên tường buồng nam, miệng quay một hướng rõ; viên gạch đúng ở hàng sát nền, thứ 3 theo hướng miệng cá (story §10.1).
 - Xưởng ↔ nhà ăn qua cửa ≤ 12 ô (ván 2 người nghe được nhau).
+- **Tường đá (B5):** mọi tường ngăn giữa hai phòng dày đúng **1 ô va chạm**; game đếm tường theo **bức** (đoạn ô tường liên tiếp trên tia), luật ở 5.8.4.
+- **Lộ trình tăng cường Cảnh giác 1–2** (`R_T1_*`, `R_T2_*`, bảng 5.3): vẽ sẵn cho từng giai đoạn.
+- **Dấu hiệu 2 (`sign_wall_seen`):** điểm dừng của lính ở chân tường biển phải **nhìn thấy được và ping được từ một khu hợp lệ ban ngày** (ví dụ từ sân trong qua cổng song), nếu không cờ gần như không bao giờ bật (critic 2.1).
 
 ### 7.2. Tiến trình theo ngày
 
@@ -767,7 +878,7 @@ Phòng chờ: bản đồ riêng nhỏ (1 buồng + sân, ~30 × 17 ô).
 |---|---|---|---|
 | Mở đầu | Bị giải vào lao, tiếng gõ đầu tiên | — | 1,5 phút |
 | **Ngày 27** (hướng dẫn) | Thì thầm (Ông Cả Sóng), P1, P2, **H1**, Ông Cả bị giải xuống hầm, W1, W2 | Đổi nhân vật, yểm trợ kéo dài, gõ tường 4 từ, Hội ý | 8–10 phút |
-| **Ngày 28** | Buổi thăm P5, P3, P4, P9/P7 (nếu đi đêm), Hai Lò bị gọi, **H3**, W3 | Nồi nước lá, bánh tét, giờ búa, đường đêm A/B, kẻ chỉ điểm | 9–11 phút |
+| **Ngày 28** | Buổi thăm P5, P3, P4, P9/P7 (nếu đi đêm), Hai Lò bị gọi, **H3**, W3 | Nồi nước lá, bánh tét, giờ búa, đường đêm A/B (B: **[Đề xuất cắt — chờ chủ dự án]**), kẻ chỉ điểm | 9–11 phút |
 | **Ngày 29** | W4, P6, P7, P8, P9, P10, đối chất | Văn phòng, cổng phụ | 9–11 phút |
 | Ngày 30 | Hoạt cảnh | — | 0,7 phút |
 | **Đêm 30** | Dũa theo pháo, H5, đường ra, thúng | Pháo, đèn pha, Cai Hứa | ~10 phút |
@@ -787,7 +898,7 @@ Màu Tết 3 bậc: xám đá (27) → điểm đỏ, vàng (28–29) → đỏ 
 | `giup_bay_than` | bool | P9: `medicine` trao cho Bảy Thận trước 21:00 ngày 29 | Cổng phụ, dự phòng P5, cảnh kết | Mở đường cổng phụ; Bảy Thận ở cảnh kết |
 | `bep_khai` 🔒 | bool | Cảnh riêng 17:30 ngày 28: người cầm Hai Lò chọn Khai; AI: `gan_bo[hai_lo] < 50` | 2 dấu hiệu ngày 29, đối chất, đêm 30, **KT5**, "Sự thật" | Cai Hứa phục ở chân tường biển |
 | `bep_thu_nhan` | bool | Đối chất 19:00 ngày 29, `bep_khai` = true, Hai Lò chọn Thú nhận (AI luôn thú nhận) | Đêm 30, **KT5** | Hai Lò báo Cai Hứa giờ giả 1:00 → không phục kích |
-| `nho_gui_tin` 🔒 | bool | Thư (đã viết) đến tay o Lài ở buổi thăm 28 hoặc mạ Tí (đêm 30, lỗ rào chợ) | Cảnh kết | Mạ Tí trên ghe ở bến (kết có người lên thúng) |
+| `nho_gui_tin` 🔒 | bool | Thư (đã viết) đến tay o Lài ở buổi thăm 28 hoặc mạ Tí (đêm 30, lỗ rào chợ — **[Đề xuất cắt — chờ chủ dự án]**) | Cảnh kết | Mạ Tí trên ghe ở bến (kết có người lên thúng) |
 | `day_chu` 🔒 | bool | Trò chuyện Khải↔Tí ở 3 ngày khác nhau (27, 28, 29) | Thư cho mạ, cảnh kết KT1 | Tí tự viết thư; trong KT1 Tí đọc to những cái tên |
 | `lo_ke_hoach` | bool | Thanh Nghe lỏm đạt 100 (1 lần/ván) | Tối cùng ngày, đêm 30, "Sự thật" | Tịch thu 1 đồ cấm tối đó; kẻ chỉ điểm báo sớm 23:40 nếu `!chi_diem_lo`. Không đổi Cảnh giác |
 | `cho_nhau` | bool | H5 = a | Đêm 30, câu thoại kết | Khóa tương tác song đến khi người muộn tới (≤ 60 s) |
@@ -805,7 +916,7 @@ Màu Tết 3 bậc: xám đá (27) → điểm đỏ, vàng (28–29) → đỏ 
 - **28, 17:30, cảnh riêng 25 s:** Cai Hứa nói nhỏ, nhắc tên vợ, hai con. Không nhạc. Online: mic người cầm Hai Lò cắt tại máy, họ không nghe ai. Chọn **Khai** / **Im lặng**. Lời khai luôn là đường mái.
 - **Khai → 2 dấu hiệu công khai ngày 29:** (1) 11:00 bát Hai Lò có thêm khúc cá, ông không ăn (tương tác bát: "Ông để nguyên, không đụng đũa."); (2) từ 12:00 lính tuần sân sau thêm điểm dừng ở chân tường biển.
 - **Im lặng →** sáng 29 Hai Lò +30 Nghi ngờ; tối 29 một câu thoại nặng nề.
-- **Đối chất 19:00–21:00 ngày 29** (lời: story §7.3.a). Hành động "Hỏi chuyện chú Hai Lò" ở buồng nam (ai cũng bấm được, Hai Lò phải đang ở buồng nam, mở cảnh chung; lính hành lang đi ngang mỗi 20 s → khung thoại tạm dừng, phải thì thầm; Út dự được nếu ở cửa sổ song qua đường B). Một lần mỗi ván. **Điều kiện mở, chính xác:**
+- **Đối chất 19:00–21:00 ngày 29** (lời: story §7.3.a). Hành động "Hỏi chuyện chú Hai Lò" ở buồng nam (ai cũng bấm được, Hai Lò phải đang ở buồng nam, mở cảnh chung; lính hành lang đi ngang mỗi 20 s → khung thoại tạm dừng, phải thì thầm; Út dự được nếu ở cửa sổ song qua đường B — **[Đề xuất cắt — chờ chủ dự án]**; nếu cắt đường B thì Út không dự đối chất, nhánh "Út từ cửa sổ" của story §7.3.a bỏ). Một lần mỗi ván. **Điều kiện mở, chính xác:**
   - **Nhánh A** (Hai Lò đã khai): `bep_khai && (gan_bo[hai_lo] ≥ 60 || (sign_fish_seen && sign_wall_seen))`. `sign_fish_seen` = có nhân vật bất kỳ tương tác với bát cá hoặc ping vào nó trong giờ cơm 29; `sign_wall_seen` = có nhân vật tương tác với lính đứng ở chân tường biển hoặc ping vào lính đó từ 12:00 ngày 29. Lựa chọn: **Thú nhận** (`bep_thu_nhan`, −20) hoặc **Chối**; AI luôn Thú nhận.
   - **Nhánh B** (Hai Lò không khai): `!bep_khai && gan_bo[hai_lo] ≥ 60`. Khi không khai thì không có dấu hiệu nào, nên nhánh B **chỉ** mở bằng gắn bó. Khung mở dùng câu thay thế ("Chiều qua hắn gọi anh lên. Hắn hỏi chi?", story §7.3.a ghi chú). Kết quả: Hai Lò −10.
   - Hai cờ dấu hiệu là trạng thái tiến độ, không tính vào 12 cờ.
@@ -846,16 +957,17 @@ Kẻ chỉ điểm đổi mỗi ván; đổi nhân vật chính / đổi vai gi�
 
 ## 9. UI / HUD
 
-Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style chốt).
-- **Ràng buộc cho `tech-lead` và `pixel-artist`:** dấu tiếng Việt chồng tầng (ễ, ặ, ỗ, Ấ…) cần **chiều cao dòng ≥ 9 px** ở độ phân giải nội 480×270 (chữ thường không dấu ≥ 5 px, cộng dấu chồng hai tầng phía trên và dấu nặng phía dưới không đè dòng kề). Mọi giới hạn độ dài chữ trong story (khung thoại ≤ 2 dòng, ≤ 80 ký tự; bong bóng đêm 30 ≤ 40 ký tự) giả định mức này. Phông và kích thước phải được kiểm bằng một trang thử chứa đủ 134 ký tự có dấu trước M1.
+Khung thế giới 480×270. **Mọi chữ** (HUD, khung thoại, bong bóng chữ, tên trên ping, bàn gõ, Hội ý) vẽ trên **lớp UI 960×540** bằng phông `"Mực 18"` (`font-vn-18`, art-style chốt): dòng cao **18 px trên lớp UI = 9 px nội**. Chữ gắn với thế giới (bong bóng, tên ping) đặt theo tọa độ thế giới × 2 trên lớp UI. Biểu tượng "…/?/!", tai, ping là **sprite ở lớp thế giới**, không phải chữ. Phóng cả hai lớp theo bội chẵn (×2, ×4); không ×3 (mục 0).
+- **Ràng buộc cho `tech-lead` và `pixel-artist`:** dấu tiếng Việt chồng tầng (ễ, ặ, ỗ, Ấ…) cần **chiều cao dòng ≥ 9 px** ở độ phân giải nội 480×270 (= 18 px lớp UI; chữ thường không dấu ≥ 5 px nội, cộng dấu chồng hai tầng phía trên và dấu nặng phía dưới không đè dòng kề). Mọi giới hạn độ dài chữ trong story (khung thoại ≤ 2 dòng, ≤ 80 ký tự; bong bóng đêm 30 ≤ 40 ký tự) giả định mức này. Trang thử 134 ký tự có dấu là **tiêu chí của T-001** (không để tới M1).
 
 | Phần tử | Vị trí | Nội dung | Mốc |
 |---|---|---|---|
 | Đồng hồ & ngày | Trên giữa | "28 tháng Chạp · 10:40 · Lao động sáng"; mũi tên + đếm ngược 15 s trước kẻng | M1 |
-| Cảnh giác | Cạnh đồng hồ | 2 ô chuông (rỗng/đầy) | M1 |
+| **Chỉ báo khu** | Cạnh đồng hồ | "Khu của bạn: [Tên khu] · Hợp lệ / Khả nghi / Cấm". **Biểu tượng + chữ + màu** (hình mang nghĩa, màu là lớp thứ ba, an toàn cho người mù màu): **tròn + dấu tích** = Hợp lệ (nền `paper`) · **tam giác + "!"** = Khả nghi (nền `maiGold`) · **bát giác + "X"** = Cấm (nền `tetRed`). Đổi trạng thái: ô nháy 2 × 150 ms. Cùng biểu tượng trên bản đồ (Tab) | M1 |
+| Cảnh giác | Cạnh đồng hồ | 2 ô kẻng nhỏ (rỗng/đầy) | M1 |
 | Thanh Che tiếng | Dưới đồng hồ (chỉ đêm 30 và khi đang dũa) | Sáng khi có tiếng che; tiếng diêm xòe báo trước 2 s | M1 |
 | Chân dung 4 nhân vật | Góc dưới trái | 48×48 (thu nhỏ 24×24 khi không điều khiển), số phím, biểu tượng người cầm/AI, trạng thái Theo/Chờ, sáng khi đồng đội nghe được bạn, viền gợn khi đang nói | M1 |
-| **Đèn dầu giọng** | Cạnh chân dung đang điều khiển | Ngọn V0–V3 + **vòng ngoài 3 nấc trần an toàn** + nhãn "che −n" | M1 (online) |
+| **Đèn dầu giọng** | Cạnh chân dung đang điều khiển | Ngọn V0–V3 (cỡ = mức) + **vòng ngoài sáng tới `safeShown`** + nhãn "che −n". 4 trạng thái, ưu tiên **nguy (`tetRed`) > pháo liền ("Pháo liền — nói được", có cung V3) > vượt mức khuyên (`maiGold`) > thường**; điều kiện chính xác ở 5.8.3 | M1 (online) |
 | Biểu tượng mic | Cạnh tên mỗi người chơi | tắt / bật / đang nói / Không mic | M1 (online) |
 | Thanh Nghi ngờ | Trên đầu nhân vật | 16×2 px, hiện khi > 0 | M1 |
 | Đèn khám | Trên đầu nhân vật | Hiện 60 s trước 17:00 | M1 |
@@ -896,8 +1008,8 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 ## 11. Yêu cầu âm thanh & art có tính cơ chế (chi tiết phong cách ở `docs/art-style.md`)
 
 - **Âm thanh (script):** kẻng (điểm danh, cơm, báo động); 4 âm sắc gõ; dũa; pháo lẻ (4 s), pháo liền nhiều lớp, pháo thưa; tiếng diêm xòe báo trước; nền che tiếng (búa rèn, bát đũa, lửa bếp); "cạch" ping; "xột xoạt" nghe lỏm; kẻng ngắn thử vọng; sóng lạch; nhạc sáo tổng hợp ăn nhịp tiếng gõ.
-- **Art (script):** hệ ghép thân/đầu/áo ~14 bộ sprite (4 hướng × đi 4 khung + rón rén 2 + kỹ năng 2); chân dung 48×48 × 3 biểu cảm; đèn dầu 4 ngọn + vòng 3 nấc; biểu tượng tai, "…/?/!"; viền vùng che (tàn lửa, hơi, bát đũa, khói); bọc lá chuối/giấy báo; bảng màu ~24 màu, 3 bậc Tết; ban đêm lớp tối + vòng sáng đèn.
-
+- **Hướng sprite (sửa đợt 3, khớp art-style):** sprite nhân vật có **3 hướng vẽ: xuống, lên, ngang** (hướng ngang lật gương cho trái/phải), không phải 4 hướng vẽ riêng. Di chuyển vẫn 8 hướng (3.1): hướng chéo dùng sprite ngang. **Hoạt ảnh kỹ năng ở M1 chỉ vẽ 1 hướng:** Tí "chui" và Hai Lò "đẩy" ở hướng ngang, Út "dũa" ở hướng xuống (đứng trước song); dùng kỹ năng theo hướng khác thì nhân vật quay về hướng đã vẽ trong lúc làm. Các kỹ năng còn lại (Hai Lò "nhấc", Tí "huýt sáo", Út "mở khóa", "leo") **ở M1 dùng khung idle + thanh tiến độ**, có art riêng ở **M2**. Không ảnh hưởng luật.
+- **Art (script):** hệ ghép thân/đầu/áo ~14 bộ sprite (3 hướng xuống/lên/ngang + lật gương: idle 2 + đi 4 + rón rén 2 + kỹ năng 3 khung); chân dung 48×48 × 3 biểu cảm; đèn dầu 4 ngọn × 3 màu (thường / `maiGold` / `tetRed`) + vòng ngoài trạng thái {0, 1, 2, 3} (3 = pháo liền, hoặc lò rèn nếu mở `maxShownStrongMask`) + nhãn `che −n` + nhãn "Pháo liền — nói được" (sửa đợt 3, C4; `pixel-artist` cập nhật art-style); biểu tượng tai, "…/?/!"; viền vùng che (tàn lửa, hơi, bát đũa, khói); bọc lá chuối/giấy báo; bảng màu **32 màu**, 3 bậc Tết; ban đêm lớp tối + vòng sáng đèn.
 ---
 
 ## 12. Phạm vi — Không làm trong v1
@@ -906,7 +1018,8 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 - KT6 "Lửa và tro", nhánh trả thù của Út.
 - Ngày 25–26; chuyển trại; chó gác; đường cống; khu giặt, khu vườn.
 - Biến thể vị trí đồ theo seed; phương án Hội ý ẩn lần 2+; Sổ tay đầy đủ (lý lịch, câu đố đã giải).
-- 12 đồ, 5 công thức, 3 món đã cắt (concept mục 13); tiền tệ, đổi chác, chỉ tiêu lao động.
+- Mọi đồ, công thức, món nấu **ngoài** bộ giữ lại cho v1 (12 đồ, 5 công thức, 2 món ở 5.4); danh sách đã cắt: concept mục 13. Tiền tệ, đổi chác, chỉ tiêu lao động.
+- **Chờ chủ dự án quyết (đề xuất cắt của critic, mục 4):** đường B ban đêm ngày 28–29 (5.5) · lỗ rào phía chợ (5.5, 6.3, 7.1) · điện thoại làm máy khách online ở M2 (3.2, 13 M2). Đến khi có quyết định, cả ba vẫn nằm trong phạm vi nhưng **không ai bắt đầu làm** trước M2.
 - Hội ý H2, H4 dạng bỏ phiếu.
 - Nhiều người một máy, chia màn hình, Steam Remote Play, ghép trận công khai, chuyển chủ phòng liền mạch.
 - Điện thoại làm chủ phòng; cam kết iOS.
@@ -917,39 +1030,89 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 
 ## 13. Mốc M1–M3
 
-### M1 — Lát cắt dọc "Ngày 28 Tết"
-**Nội dung:** K1 + K2 + hành lang VP và văn phòng của K3. Tí, Hai Lò, Út đủ kỹ năng; Khải chỉ AI Theo lịch + phiếu bầu. Trạng thái đầu = đã xong ngày 27 (có dũa trong chỗ giấu, 4 từ gõ). Một ngày 28 đầy đủ (~8 phút) có nút "Đợi". P3, P4, W3. Cảnh riêng Hai Lò. H3 rút gọn (a, c), xếp hàng, Cai Hứa đi dọc hàng. Một nghi phạm cố định làm kẻ chỉ điểm (thử Nghe lỏm, `lo_ke_hoach`). Lính tuần + gác đứng. Kết lát cắt: 90 s đêm 30 rút gọn (dũa 1 thanh, pháo lẻ + 60 s pháo liền), "Sự thật" mini, kênh ngoài lề mở lại. Online 2 máy: phòng bằng mã, AI thế chỗ khi rớt, mượn nhân vật, ping, tạm nghỉ. Art & âm thanh thật cho kẻng, gõ 3 âm sắc, pháo, dũa, búa rèn, bát đũa.
-**Giọng:** **M1a = bậc B** (mic đo mức, giọng qua Discord) → **M1b = bậc A** với tập con [M1] ở 5.8. Bộ thử mic giả. **Producer chốt lịch người thật trước khi M1 bắt đầu.**
+### M1 — Lát cắt dọc "Ngày 28 Tết" (chia 2 cổng: M1a → M1b)
+- **M1a (nền tảng + giọng bậc B):** chơi đơn + online 2 máy + giọng bậc B (mic đo mức + Discord). Kết thúc M1a bằng đợt critic chấm tiêu chí vui `(a), (c), (d), (e), V1, V2, T1–T5`. Nếu `(a)` hoặc `V1` trượt ở M1a → **không làm M1b**, quay lại sửa thiết kế.
+- **M1b (giọng bậc A):** bật voice proximity WebRTC trong game theo bảng `[M1]` ở 5.8, đo đủ V1–V10 và T1–T5 trước khi mở M2.
+
+**Nội dung M1:** K1 + K2 + K3 trừ trạm xá (bếp và kho bếp cần cho P3/P5: nồi nước lá, sáp, bánh tét; hành lang VP và văn phòng cho P3; trạm xá đóng, không có giờ khám trạm xá; **không** có đêm 28 — sau tối 28 chuyển thẳng sang Đêm 30 rút gọn). Tí, Hai Lò, Út đủ kỹ năng; Khải chỉ AI theo lịch + phiếu bầu. *(Sửa đợt 3)* **Mượn Khải ở M1 online:** di chuyển (đi, rón rén, chạy), giọng/chữ/ping, **hành động chung** (4.2: nhặt, trao, trao qua song, cất/lấy, bóc bánh tét, Trò chuyện) và bỏ phiếu H3. **Không** có kỹ năng nào của Khải (Ăn nói, Giải thích giúp, Đọc & viết, Gợi ý, Thuyết phục): nút Q xám, ghi "Chưa có trong bản thử". Một ngày 28 đầy đủ (~8 phút, có buổi thăm 9:00–10:00 làm P5, P3, P4, W3, nút "Đợi"). Cảnh riêng Hai Lò 17:30. H3 rút gọn (a, c; bỏ b vì M1 chỉ có 1 nghi phạm; khuynh hướng AI Khải "b" quy về c), xếp hàng, Cai Hứa đi dọc hàng (áp dụng luật "lúc phải im" theo bảng lính). *(Sửa đợt 3)* **Hậu quả H3 trong M1** (M1 không có ngày 29, nên "biệt giam lao động sáng 29" và các thay đổi gắn bó không có tác dụng; thay bằng hậu quả ở đêm M1 để a và c đều có giá):
+  - **a) Một người nhận** → người nhận tội **bị giữ ở hầm tới 23:50**: vắng mặt giây 0–35 của `night30_m1` (cả 2 tràng lẻ), xuất hiện ở vị trí đầu đêm của mình lúc giây 35. Trong 35 s đó gác hành lang `g_m1_hl` đứng **sát cửa buồng nam** (0 ô thay vì 2), nên người trong buồng phải im. Nếu người nhận là Út: mất 8 s tràng lẻ, chỉ còn pháo liền (dũa thường 34/50 s, dũa cùn 44/50 s: vẫn kịp nhưng hết chỗ sai). Nếu là Tí hoặc Hai Lò: giá nhỏ hơn, chủ yếu là mất người trong buồng 30 s đầu. Critic lưu ý khi chấm (d).
+  - **c) Im lặng** → Cảnh giác +1 → đêm M1 bắt đầu ở **mức 1**: thêm `g_m1_t1`, và **một** lần dũa lệch nhịp là báo động (kết thúc "Báo động"). Đầu đêm, HUD hiện 4 s: *"Cảnh giác 1 — dũa lệch nhịp pháo một lần là lộ."*
+  - Vậy a đổi **thời gian và người**, c đổi **biên sai**. Không phương án nào luôn trội.
+
+1 nghi phạm cố định (Tư Kéo) làm kẻ chỉ điểm — manh mối 1 xuất hiện dưới bát giờ cơm 11:00 để thử đọc manh mối + Nghe lỏm (`lo_ke_hoach`). Lính tuần + gác đứng. Kết lát cắt: **90 s đêm 30 rút gọn** (`night30_m1`), "Sự thật" mini, kênh ngoài lề mở lại. Online 2 máy: phòng bằng mã, AI thế chỗ khi rớt, mượn nhân vật, ping, tạm nghỉ. Art & âm thanh thật cho kẻng, gõ 3 âm sắc, pháo, dũa, búa rèn, bát đũa.
+
+**Bảng trạng thái đầu `m1_start` (đặt trong `src/data/m1Start.ts`):**
+- `gan_bo`: `{ ti_sao: 45, hai_lo: 45, thay_khai: 45, ut_ren: 45 }` (đủ 1 lần Trò chuyện với Hai Lò là lên 50 để người chơi kiểm được cả Hai Lò Khai lẫn Im lặng).
+- `H1`: đã chọn **b** (giấu kín), nhưng **M1 bỏ qua hiệu ứng tắt báo cáo của H1=b** để kẻ chỉ điểm vẫn báo cáo và Nghe lỏm vẫn chạy được trong ngày 28.
+- `wordsLearned`: **6 từ** — 4 từ W2 (`Có`, `Không`, `Đi`, `Đợi`) + 2 từ Hai Lò dạy tối 27 (`Bếp`, `Đồ`). Hai người chơi online đều có sẵn 6 từ này lúc vào M1.
+- `flags`: `ledger_1 = true` (đã giải W1), `ong_ca_in_cellar = true`, `canh_giac = 0`.
+- `suspicion`: `{ ti_sao: 0, hai_lo: 0, thay_khai: 5, ut_ren: 0 }`.
+- `bags`: rỗng; `stash.buong_nam = ['file']`; kho bếp có `wax` (1/ngày, cho P3), đống sắt ở xưởng có `scrap_iron` (1/ngày, cho P4).
+- `story_items`: Hai Lò mang sẵn `p5_note` (Khải đã soạn tối 27), vì M1 Khải chỉ là AI theo lịch và không viết được trước 9:00. P5 trong M1 = Hai Lò nấu bánh tét có thư → bất kỳ ai đưa ở buổi thăm.
+- `night`: song cửa sổ buồng nam M1 chỉ còn **1 thanh** phải dũa (thanh kia coi như đã dũa từ trước, không hiện thanh tiến độ).
+- `suspects`: chỉ đặt 1 nghi phạm (`tu_keo`) tuần nhà ăn/sân; trần an toàn M1 tính với nghi phạm này.
+- **Online 2 máy lúc vào ván:** người 1 (chủ phòng) cầm `ut_ren`, người 2 cầm `ti_sao`; `hai_lo` và `thay_khai` do AI giữ và mượn được. Phân khu theo luật ván 2 người (5.2.1): ngày 28 Tí (Sân/Xưởng) và Út (Xưởng/Xưởng) → **cả hai ở Xưởng cả hai buổi**; Sân vẫn hợp lệ cho Tí buổi sáng. **Chơi đơn M1:** nhân vật chính chọn trong Tí, Hai Lò, Út (Khải không chọn được).
+- **Đêm 30 rút gọn (`night30_m1`, 90 s thực).** Bắt đầu: Út đã ở **ngoài** cửa sổ song buồng nam (trên mái thấp), Tí, Hai Lò và Khải (AI, Chờ) ở trong buồng; `canh_giac = min(canh_giac, 1)`.
+  - **Dũa tới tay Út (sửa đợt 3, C1), xét lúc bắt đầu đêm, theo thứ tự:**
+    1. Có `file` ở bất kỳ đâu nhóm giữ được (túi Tí/Hai Lò/Khải, chỗ giấu buồng nam hoặc buồng nữ, trong `banh_tet` của nhóm) → **chuyển ngay vào túi Út** (lấy ra khỏi bánh tét nếu cần), dòng HUD *"Chú Hai Lò đã chuyền cái dũa qua song từ chập tối."* Nếu túi Út đầy, đồ ở ô thứ hai của Út chuyển về chỗ giấu buồng nữ (không mất).
+    2. Không còn `file` nào → Út cầm `file_dull` (luật dũa cùn 5.4, kiểm lúc bắt đầu đêm thay cho hoạt cảnh ngày 30).
+    - Đây là lưới an toàn riêng cho M1 (M1 không có tối 29 để người chơi tự chuyền). Luật **trao đồ qua song** (4.2) vẫn bật trong đêm M1: ví dụ Tí chuyền `workshop_key` ra cho Út qua song.
+  - **Đối thủ trong `night30_m1` (sửa đợt 3, C2).** Chỉ tải **K1** (mái thấp thuộc K1, 7.1); không K2, K3, K4. Không đèn pha, không Cai Hứa, không nghi phạm (Tư Kéo ngủ trong buồng, không có AI). Lấy theo cột Đêm 30 của bảng 6.2 cho K1:
+    | id | Loại | Vị trí / lộ trình | Ghi chú |
+    |---|---|---|---|
+    | `g_m1_san` | `guard_patrol` | Lộ trình `R_dem30_m1_san`: vòng sân trong, 40 px/s, một vòng ~40 s; điểm gần cửa sổ buồng nam nhất cách ô cửa sổ **6 ô** (không tường giữa), điểm xa nhất ~14 ô | Nghe N3 dũa trong 10 ô và V2+ (luật đuổi đêm 30). Là "lính gần nhất" đi xem khi dũa ngoài tiếng che |
+    | `g_m1_hl` | `guard_post` | Đứng ở hành lang buồng, trước cửa sắt buồng nam, cách cửa 2 ô; xoay 90° mỗi 4000 ms dọc hành lang; `guardPoint` = cửa sắt buồng nam | Không rời chỗ vì giọng (5.8.3). Giọng trong buồng tới gác qua cửa sắt ×0,5 |
+    | `g_m1_t1` | `guard_patrol` (T1) | **Chỉ khi** `canh_giac = 1` lúc bắt đầu: lộ trình `R_T1_dem30` = vòng sân trong ngược chiều `g_m1_san`, lệch nửa vòng, có mặt ngay từ giây 0 (không chờ 5 s), tốc +10% | Như `g_m1_san` |
+    - **Không ai nhìn thấy mái thấp:** `level-designer` đặt mái thấp sao cho mọi ô mái cách mọi ô đi được của lính **≥ 4 ô** (> tầm nhìn đêm 48 px) hoặc bị tường che. Lính không leo. Vì vậy ở đêm M1, Út trên mái chỉ bị đe dọa qua **tiếng** (dũa lệch nhịp → Cảnh giác +1 theo 6.3; giọng V2+ → lính tuần chạy tới ô đi được gần nhất dưới mái, nhìn 5000 ms, không bắt được, 5.8.3). Nguy cơ thật của đêm M1 là **báo động** (Cảnh giác lên 2).
+    - Lính tuần **không** vào buồng (cửa khóa). Tí/Hai Lò nói V2+ trong buồng: lính tuần chạy tới ô hành lang gần nhất, gác hành lang quát "Im!"; không bắt.
+  - `0–30 s` (23:40–23:50, **3 s/phút** truyện): tràng pháo lẻ 1 ở giây `6–10`, tràng 2 ở giây `18–22`, mỗi tràng báo trước 2 s (giây 4, giây 16). Dũa trong tràng pháo được tính cộng dồn.
+  - `30–35 s` (23:50–23:55, 1 s/phút): cúng Giao thừa, `"Lặng."`, không điều khiển. Giây 35 đồng hồ nhảy 23:55 → 0:00 (M1 bỏ H5 và 5 phút chờ).
+  - `35–85 s` (0:00–0:10, 5 s/phút): **pháo nổ liền 50 s** (che N3 và giọng như 6.3) — Út dũa nốt thanh song (tổng `30 000 ms`, hoặc **`40 000 ms`** với `file_dull` ở M1, khóa `night30.m1FileDullMs`; bản đầy đủ giữ 45 000 ms), Hai Lò nhấc (`3000 ms`), ra qua cửa sổ lên mái.
+  - `85–90 s` (0:10–0:15, 1 s/phút): pháo thưa, không có K4. Lát cắt **thành công** khi thanh song đã được nhấc và ≥ 1 nhân vật **ở trong buồng** (Tí hoặc Hai Lò) đã qua cửa sổ. Qua cửa sổ đã nhấc song: ai cũng đi được, 1000 ms, không cần Leo (Leo chỉ áp dụng cho điểm bám; luật này dùng cả cho đêm 30 bản đầy đủ). Giây 90 (hoặc sớm hơn khi cả Tí và Hai Lò đã qua cửa sổ) → màn **"Sự thật" mini** (lựa chọn của Hai Lò, trạng thái P3/P4/P5/W3/dũa, thành công hay không). *(Sửa đợt 3, ghi cho critic khi chấm (a))* P3, P4, W3 **không đổi gì** trong đêm M1 (không có K4, không cần chìa xưởng hay lộ trình gác); chúng chỉ hiện trong "Sự thật" mini. Chấp nhận cho lát cắt.
+  - Ngân sách che tiếng *(sửa đợt 3)*: 8 s tràng lẻ + 50 s pháo liền = 58 s. Trường hợp gắt nhất (dũa cùn, bỏ lỡ cả hai tràng lẻ, chỉ dùng pháo liền): 40 s dũa + 3 s nhấc + 1 s qua cửa sổ = **44 s trong 50 s → dư 6 s** cho đổi nhân vật/đi tới song (v1.2: 49/50 s, gần như không dư). Dũa thường: 34/50 s, dư 16 s. Lý do hạ 45 → 40 s chỉ ở M1: bản đầy đủ có 17 tràng lẻ (340 s) nên 45 s không gắt; M1 chỉ có 2 tràng. Nếu M1a đo thấy vẫn gắt (> 1/3 người chơi đơn hết giờ khi dùng dũa cùn) → hạ tiếp `night30.m1FileDullMs` xuống 35 000. Dũa ngoài tiếng che theo luật 6.3; **báo động** (Cảnh giác lên 2) → chuyển ngay sang "Sự thật" mini, ghi "Báo động".
+- **Luật chống kẹt M1 (không bao giờ kẹt cứng):**
+  - Mất dũa ở ngày 28 (do `lo_ke_hoach` hoặc khám 19:00): áp dụng đúng luật **"dũa cùn"** (`file_dull`, ở M1 `40 000 ms`, vừa trong 50 s pháo liền với 6 s dư, chưa kể 8 s tràng lẻ).
+  - Lỡ khung P3 (10:00–11:00): đêm 30 rút gọn vẫn chạy tới giây 90 và kết thúc bằng màn **"Sự thật" mini** kèm danh sách mảnh còn thiếu (`wax_mold` / `workshop_key`), không treo ván.
+
+**Giọng:** **M1a = bậc B** → **M1b = bậc A** với tập con [M1] ở 5.8. Bộ thử mic giả. **Producer chốt lịch người thật trước khi M1b bắt đầu.**
 
 **Tiêu chí hoàn thành (QA):**
-1. Chơi đơn 5:30 → hết đêm 30 rút gọn không kẹt. P3, P4, W3 giải được chỉ bằng đổi nhân vật.
+1. Chơi đơn 5:30 → hết đêm 30 rút gọn không kẹt (kể cả khi cố tình mất dũa hoặc bỏ lỡ P3). P3, P4, W3 giải được chỉ bằng đổi nhân vật (dùng kịch bản lời giải ghi sẵn).
 2. Online 2 máy: tạo phòng, vào bằng mã, mỗi máy camera riêng; hai nhân vật ở hai khu cùng lúc không lỗi hiển thị.
-3. Cảnh riêng Hai Lò không hiện trên máy kia; máy kia thấy dòng công khai đúng 25 s dù chọn gì.
+3. Cảnh riêng Hai Lò không hiện trên máy kia; máy kia thấy dòng công khai đúng 25 s dù chọn gì; lựa chọn hiện đúng ở "Sự thật" mini.
 4. Rút mạng máy khách 10 s → nhân vật về AI; vào lại → lấy lại nhân vật và thẻ bí mật.
 5. "Đợi" chỉ tua khi cả hai Sẵn sàng.
 6. Khám 17:00 chọn đúng người Nghi ngờ cao nhất (≥ 30); đèn báo hiện trước 60 s.
 7. Dũa ngoài pháo > 300 ms → Cảnh giác +1, chỉ máy người dũa hiện thông báo riêng. Dũa trong pháo → không tăng.
-8. Một ngày đo 7,5–9 phút thực khi chơi bình thường.
+8. (8a) Đồng hồ từng giai đoạn khớp `schedule.ts` ±1 s (tự động); (8b) người thử chơi bình thường đo 7,5–9 phút (người thật).
 9. Hiệu chỉnh 3 bước ≤ 20 s; bỏ qua dùng mặc định; kéo độ nhạy +4 dB → F/W/N +4 dB.
-10. Khu hợp lệ, cách lính 1 ô, thì thầm 5 s → "…", lính quay mặt, Nghi ngờ +0. Cách 2 ô → không phản ứng.
-11. Cách 2 ô nói thường: 1 s đầu "?"; tổng 3 s trong 10 s → lính đi xem 3 s; khu hợp lệ không làm gì → +0; khu khả nghi → +15 rồi +10/s.
-12. V3 lần đầu trong giai đoạn → chỉ "!"; lần hai → đi xem. Không lần nào giọng tăng Cảnh giác.
-13. Trần an toàn: cách lính 2 ô chỗ trống → vòng sáng tới V1; vào vùng lò rèn giờ búa → tới V2 + "che −2"; nói vượt trần → ngọn đỏ ngay.
-14. Hai buồng cách 1 tường đá: người nghe đoán đúng ≤ 1/5 từ nhưng nghe tiếng ù; cách 2 tường: câm.
+10. Khu hợp lệ (HUD hiện đúng "Hợp lệ"), cách lính 1 ô, thì thầm 5 s → "…", lính quay mặt, Nghi ngờ +0. Cách 2 ô → không phản ứng.
+11. Khu khả nghi/hợp lệ (HUD đổi màu đúng), cách **lính tuần** 2 ô nói thường: 1 s đầu "?"; tổng 3 s trong 10 s → lính đi xem 3 s; khu hợp lệ không làm gì → +0; khu khả nghi → +15 rồi +10/s.
+12. V3 lần đầu trong giai đoạn → chỉ "!"; lần hai → lính tuần đi xem. Không lần nào giọng tăng Cảnh giác.
+13. Trần an toàn *(sửa đợt 3)*: cách lính 2 ô chỗ trống → vòng sáng tới V1; nói V2 ở đó → ngọn `tetRed` trong ≤ 200 ms và lính phản ứng. Vào vùng lò rèn giờ búa (lính cách 2 ô) → vòng sáng **tối đa V2** + "che −2"; nói V3 ở đó → ngọn **`maiGold`** (không đỏ) và lính **không** phản ứng (dev log: `safeRaw = 3`, `safeShown = 2`). Đặt `ceiling.maxShownStrongMask = 3` trong bản dev → cùng chỗ đó vòng sáng tới V3, nói V3 → ngọn màu thường; không đổi code.
+14. Hai buồng cách 1 tường đá: đo được suy hao ≥ 30 dB và lọc 400 Hz (tự động), người nghe đoán đúng ≤ 1/5 từ (người thật); cách 2 tường: câm.
 15. Vùng lò rèn giờ búa, nói thường 10 s, lính cách 2 ô → không phản ứng.
 16. Báo nhầm: quạt/TV nền −45 dBFS, im 60 s → 0 lần V1; gõ phím 60 s → V1 ≤ 2 lần, 0 lần V2.
-17. Từ chối mic → Không mic, chơi hết lát cắt bằng chữ thì thầm + ping; chữ thì thầm cạnh lính → "…" như V1.
+17. Từ chối mic → Không mic, chơi hết lát cắt bằng chữ thì thầm (tầm 2 ô) + ping (không xuyên tường đá); chữ thì thầm cạnh lính → "…" như V1.
 18. Cảnh riêng: người cầm Hai Lò đếm 1–25, máy kia không nghe số nào; không có gói âm thanh nào rời máy họ trong 25 s.
-19. Không gói âm thanh nào tới máy chủ báo hiệu; kênh `rel` tới chủ phòng chỉ chở mức 0–3 (1 byte) và trần an toàn (1 byte).
+19. Không gói âm thanh nào tới máy chủ báo hiệu; kênh `rel` chở mức 0–3 (1 byte) **từ máy khách tới chủ phòng** và trần an toàn (1 byte) **từ chủ phòng tới máy khách**.
 20. Loa ngoài cả 2 máy: bước kẻng phát hiện vọng, bắt buộc Nhấn để nói; 5 phút chơi → ≤ 1 lần lên mức do vọng.
 21. Trễ miệng–tai ≤ 400 ms mạng nhà, vẫn đạt khi ép TURN.
 22. Pháo liền: V3 cạnh lính → không phản ứng; cách 10 ô trên mái vẫn nghe V3. Đêm 30 ngoài pháo: V2 cách lính 3 ô → lính chạy tới nhân vật người nói và bám theo.
 23. Giới hạn: tệp "hét tối đa" từ máy A → đỉnh đầu ra giọng ở máy B ≤ −3 dBFS.
 24. Bấm M → mức tính thêm 1000 ms; không bật lại trong giai đoạn; giai đoạn sau bật được.
 25. Ván 2 người: lịch đặt hai nhân vật chung khu cả 2 buổi; log "% thời gian nghe được nhau" có ghi.
-26. Bậc B (tắt cờ giọng): chạy hết lát cắt, lính vẫn nghe mức mic, ping hiện cho mọi người.
-27. Tiêu chí 10, 11, 12, 15, 16, 18, 19, 22, 23, 24 chạy tự động bằng bộ thử mic giả.
+26. Bậc B (M1a, tắt cờ giọng): chạy hết lát cắt, lính vẫn nghe mức mic, ping hiện cho mọi người.
+27. Tiêu chí tự động bằng bộ thử mic giả + móc gỡ rối dev (`T-001` cung cấp): 10, 11, 12, 13, 15, 16, 18, 19, 22, 23, 24, 30, 31, 32, 33, 34.
 28. `npm run build` qua.
+29. **Bổ sung M1 (theo duyệt GDD):** H3 áp dụng luật im trước mặt Cai Hứa + lật phiếu 2 s · Nghe lỏm tăng đúng tốc độ, > 50 hiện "xột xoạt", `lo_ke_hoach` tịch thu đúng ưu tiên không tăng Cảnh giác · Thư thả bỏ qua giọng nhưng vẫn nghe tiếng động hành động · Phòng chờ có lính rơm, nút "Đã rời gọi ngoài", kênh ngoài lề đóng/mở đúng lúc · Luật "Tản ra" + đứng canh 10 s kích hoạt đúng điều kiện (xem 30).
+30. **"Tản ra" (5.8.3):** sau một lần Đi xem không thấy gì, (a) Tí và Út đứng cách nhau 1,8 ô ở sân, ngoài vùng che → lính quát và đứng canh 10 000 ms; (b) cách nhau 2,3 ô → không quát; (c) Tí đứng sát 2 tù nền, không nhân vật chính nào khác trong 2 ô → không quát; (d) cùng tình huống (a) nhưng trong giờ cơm hoặc trong vùng lò rèn giờ búa → không quát.
+31. **Mồi bằng giọng (5.8.3):** (a) V3 lần 2 cạnh gác hành lang VP → gác quát "Im!", quay mặt 1500 ms, **không rời chỗ**; (b) V3 lần 2 cạnh lính tuần → Đi xem; không thấy gì → trong 20 000 ms sau khi lính về lộ trình, V3 của bất kỳ ai tới lính đó chỉ gây "!" + quay mặt; (c) trong thời gian hồi đó Tí huýt sáo → lính vẫn đi xem điểm huýt.
+32. **Luật tùy chọn:** với `voice.ts` mặc định, `rules.disperseIsOrder = false` và `rules.watchSpeaker = false`; bật từng khóa trong bản dev → hành vi đúng 5.8.17 (đứng sát sau 3 s quát → +15; nón lính bám người nói 10 s). Log chủ phòng có đủ trường ở 5.8.17.
+33. **Trần an toàn:** điểm danh → trần V1 bất kể khoảng cách (nói V2 → `tetRed` + "Im!" +15); pháo liền đêm 30 → trần V3 + nhãn "Pháo liền — nói được", nói V3 cạnh lính → ngọn không đỏ (trạng thái pháo liền); mọi lúc khác với `voice.ts` mặc định trần hiển thị ≤ V2.
+34. **Hồi quay mặt vì giọng (5.8.3 ý 4–5, sửa đợt 3):** (a) Hai Lò ở hành lang VP 10:00–11:00 (HUD "Hợp lệ"), cách gác hành lang 1 ô, thì thầm liên tục 20 s → gác quay mặt về Hai Lò **tối đa 3 lần**, hai lần quay liên tiếp cách nhau **≥ 9500 ms** (1500 ms quay + 8000 ms hồi); giữa các lần chỉ hiện "…", nón theo lịch xoay 90°/4000 ms. (b) Lặp lại (a), trong một lần gác đang quay về Hai Lò, Tí bắt đầu chui ô thoáng VP → bị thấy (khóe mắt, +30 bắt quả tang). (c) Cùng tình huống, Hai Lò đặt nồi nước lá chặn đường nhìn → Tí chui không bị thấy. (d) Trong thời gian hồi 8 s, Tí huýt sáo trong 6 ô → gác vẫn quay/đi xem điểm huýt.
+35. **Trao qua song (4.2, sửa đợt 3):** Tí trong buồng nam, Út ngoài cửa sổ song, đứng sát song hai bên → trao `file` 1500 ms thành công; trao `whetstone` (nặng) → nút xám; túi Út đầy → nút xám "Túi đầy"; thả E giữa chừng → đồ còn ở Tí. Lính tuần thấy lúc trao đồ cấm → +30.
+36. **Đêm M1 (sửa đợt 3):** (a) `file` để ở chỗ giấu buồng nam lúc hết ngày 28 → giây 0 đêm M1 `file` ở túi Út; (b) không còn `file` nào → Út có `file_dull`, dũa 40 000 ms; dũa cùn chỉ trong pháo liền vẫn thành công nếu Hai Lò nhấc ngay; (c) Cảnh giác 0 lúc vào đêm → đúng 2 lính (`g_m1_san`, `g_m1_hl`); Cảnh giác 1 → thêm `g_m1_t1` từ giây 0 và hiện dòng cảnh báo; (d) Út đứng trên mái suốt 90 s, không dũa lệch nhịp → không lính nào thấy Út; (e) H3 = a với Út nhận → Út xuất hiện ở mái lúc giây 35.
 
 **Tiêu chí vui (critic chấm, người thật):** (a) người chơi đơn muốn chơi tiếp ngày 29 · (b) hai người nói chuyện liên tục khi gần, tự hẹn ở chỗ che tiếng khi tách, cười khi một người bị bắt · (c) ≥ 1 khoảnh khắc "à ra thế" từ gõ tường · (d) người cầm Hai Lò thấy nặng lòng · (e) ≥ 1 lần tự hạ giọng không cần nhắc · (f) tiếng cười bị lính nghe thấy là chuyện vui, không thấy bị phạt oan · (g) nhắc tới đoạn hét trong pháo liền · (h) không ai đòi quay lại Discord.
 
@@ -971,7 +1134,7 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 **Quy tắc quyết định:** (a) trượt → làm lại nhịp ngày trước khi thêm nội dung. V1 hoặc V5 trượt → không thêm nội dung giọng; sửa phản hồi / tầm nghe / lịch phân khu rồi thử lại. V3, V4, (e), (f) hoặc (h) trượt → lần lượt: (1) ân hạn 2 s, V3 = N + 10 dB, "V3 chỉ !" cho 2 lần đầu mỗi giai đoạn; (2) thêm chỗ che tiếng; (3) Thư thả mặc định; (4) lùi bậc B. Không bỏ cơ chế khi chưa thử đủ 4 bước.
 
 ### M2 — Nội dung
-**Nội dung:** đủ ngày 27–29 + đêm 30; 4 khu; 10 câu đố + 4 đố chữ/gõ; Khải đủ kỹ năng; kẻ chỉ điểm xoay vòng 3 × 2 manh mối; H1, H3 đủ 3 phương án, H5; đèn pha, Cai Hứa, thư ký, Bảy Thận, cổng phụ; 4 kết thúc + "Sự thật" đủ; online 3–4 người; điện thoại (chơi đơn rút gọn + máy khách online thử nghiệm). Giọng: bảng Cai Hứa & nghi phạm, cửa gỗ, bếp & pháo thưa, chữ nói, 8 câu nhanh, đề nghị Không mic, chỉ báo trực quan, preset "Cả phòng dùng chữ", phòng chờ có lò rèn; bước thì thầm và luật "chụm đầu" chỉ nếu số liệu M1 cần.
+**Nội dung:** đủ ngày 27–29 + đêm 30; 4 khu; 10 câu đố + 4 đố chữ/gõ; Khải đủ kỹ năng; kẻ chỉ điểm xoay vòng 3 × 2 manh mối; H1, H3 đủ 3 phương án, H5; đèn pha, Cai Hứa, thư ký, Bảy Thận, cổng phụ; 4 kết thúc + "Sự thật" đủ; online 3–4 người; điện thoại (chơi đơn rút gọn + máy khách online thử nghiệm — phần máy khách online: **[Đề xuất cắt — chờ chủ dự án]**, 3.2). Giọng: bảng Cai Hứa & nghi phạm, cửa gỗ, bếp & pháo thưa, chữ nói, 8 câu nhanh, đề nghị Không mic, chỉ báo trực quan, preset "Cả phòng dùng chữ", phòng chờ có lò rèn; bước thì thầm và luật "chụm đầu" chỉ nếu số liệu M1 cần.
 **Tiêu chí hoàn thành:**
 1. Chơi đơn trọn ván 40–55 phút, đạt được cả 4 kết thúc bằng các đường đã thiết kế (QA có kịch bản cho từng kết thúc).
 2. Mỗi câu đố hợp tác giải được bằng đổi nhân vật; mỗi nguyên liệu có bản dự phòng (thử: bị tịch thu → làm lại được).
@@ -980,7 +1143,7 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 5. Đêm 30: 17 tràng pháo đúng lịch; báo động nhảy 0:14 + 60 s; phục kích chỉ ở `duong_ra == mai`.
 6. Online 4 người: 2 người rớt và vào lại, chủ phòng rời → "Làm chủ phòng" tải điểm lưu giai đoạn, mất ≤ 140 s.
 7. Ván 4 người thật: người biệt giam gõ được với góc gõ buồng nam và nghe tiếng ù.
-8. Điện thoại Android Chrome: chơi đơn hết ngày 27; vào phòng online làm máy khách, mic chạm bật/tắt.
+8. Điện thoại Android Chrome: chơi đơn hết ngày 27; vào phòng online làm máy khách, mic chạm bật/tắt (vế online: **[Đề xuất cắt — chờ chủ dự án]**; nếu cắt, tiêu chí chỉ còn vế chơi đơn).
 9. `npm run build` qua; 60 fps trên laptop yếu tham chiếu (TECH chốt máy).
 
 ### M3 — Hoàn thiện
@@ -1000,9 +1163,127 @@ Khung 480×270. Phông pixel tiếng Việt có dấu đầy đủ (art-style ch
 1. **(Producer)** Lịch người thật cho bài thử giọng M1: ai, khi nào — phải chốt trước M1.
 2. **(tech-lead)** Cú pháp cờ mic giả Chrome hiện hành; giọng tổng hợp có qua VAD không; có giữ được mã phòng khi đổi chủ phòng không; nơi lưu (localStorage hay IndexedDB).
 3. **(tech-lead)** Kết quả spike giọng (AEC qua Web Audio, `autoGainControl: false`, lọc ồn nuốt thì thầm, chi phí dò tường) → quyết định M1b có làm được bậc A không.
-4. **(chủ dự án)** Điện thoại là máy khách online chính thức của v1 hay chỉ "thử nghiệm"? Có mốc cứng ra mắt trước Tết không?
+4. **(chủ dự án)** Ba đề xuất cắt của critic (mục 4 bản duyệt), đánh dấu **[Đề xuất cắt — chờ chủ dự án]** trong tài liệu: (a) đường B ban đêm ngày 28–29; (b) lỗ rào phía chợ; (c) điện thoại làm máy khách online ở M2 (designer ủng hộ cả ba). Cần quyết **trước M2**. Kèm: có mốc cứng ra mắt trước Tết không?
 5. **(chủ dự án)** Tài khoản Cloudflare/VPS: ai đứng tên, ai trả phí (ước 0–6 USD/tháng).
 6. **(chủ dự án)** Kênh bán và mô hình "chỉ chủ phòng mua"; bản web miễn phí dừng sau H3 ngày 28.
-7. **(narrative-writer)** `story.md` đã có phần lớn. Còn: câu thứ 2 cho câu đố gõ ở hầm (GDD cần 2 câu); lời quát "Tản ra!" và câu lính khi rọi đèn vào buồng; câu mẫu hiệu chỉnh mic; lời lính rơm ở phòng chờ. **Sửa cho khớp GDD:** story §8 ghi H5 "giữa hai tràng" — GDD chốt H5 lúc 23:55 **không có pháo** (tràng lẻ cuối kết thúc trước 23:50). Kiểm chứng còn mở: xem story §13.
-8. **(level-designer)** Các ghi chú bắt buộc ở 7.1.
-9. **(design-critic)** Luật "Tản ra! + đứng canh 10 s" (thay cho cộng Nghi ngờ khi thì thầm cạnh lính) có đủ căng không, hay cần thêm hình phạt nhẹ? Đề xuất của designer: đo ở M1 (V2, V4) rồi mới quyết.
+7. **(narrative-writer)** Chỉ còn một việc nhỏ: story §3.8.a ghi điều kiện "Tản ra" là "≥ 2 tù đứng trong 1 ô của nhau"; sửa theo 5.8.3 mới (≥ 2 **nhân vật chính** trong **≤ 2 ô**). Nếu chủ dự án cắt đường B: bỏ nhánh "Út từ cửa sổ" ở story §7.3.a. Kiểm chứng lịch sử còn mở: story §14.
+8. **(level-designer)** Các ghi chú bắt buộc ở 7.1, kèm bản đồ K1–K3 cho M1 và lộ trình tăng cường Cảnh giác 1–2. *(Sửa đợt 3)* Thêm cho đêm M1: lộ trình `R_dem30_m1_san` (điểm gần cửa sổ buồng nam 6 ô), vị trí `g_m1_hl` (cách cửa sắt buồng nam 2 ô), mái thấp cách mọi ô đi được của lính ≥ 4 ô; `guardPoint` của từng gác đứng (5.8.3 ý 5).
+9. **(game-designer, mở, phải xong trước M2; critic 8.5)** Sáu mục không chặn còn lại:
+   - (a) Tỷ lệ KT5 mong muốn khi chơi đơn lần đầu.
+   - (b) 7.3: `so_phan_so` ghi "tính lúc 0:15", đổi thành "tính lúc kết" (khớp 7.5).
+   - (c) Ghi rõ báo động trước nửa đêm ≈ KT4 là chủ ý.
+   - (d) Đưa thư ở buổi thăm: lính thấy có phạt không; ai đưa được.
+   - (e) Hai Lò ở hành lang VP: "mọi ngày" (4.2) hay "28–29" (5.2.2); chốt một.
+   - (f) Ghi chú H1 khi chơi đơn (AI không bao giờ "theo bạn").
+10. **(pixel-artist, sửa đợt 3)** Đèn dầu: GDD 5.8.3 nay khớp 4 trạng thái của art-style §7 (nguy > pháo liền > vàng mai > thường). Còn một dòng art-style cần sửa cho khớp: bảng "Mức" ghi V3 = "Ngọn bùng đỏ"; theo GDD, V3 chỉ đỏ ở trạng thái nguy, còn lại theo màu trạng thái. Vòng ngoài cần đủ 4 giá trị `safeShown` {0, 1, 2, 3}; giá trị 3 ngoài pháo liền chỉ xuất hiện nếu bật `ceiling.maxShownStrongMask = 3`, khi đó dùng cung V3 **không** có tia pháo.
+
+**Đã đóng (sửa đợt 2):**
+- ~~Lời còn thiếu trong story~~ (câu đố gõ thứ 2 ở hầm: story §10.5 "Khói lên"; "Tản ra!": §3.8.a; rọi đèn: §3.8.b; câu mẫu hiệu chỉnh: §12.2; lính rơm: §12.2.a). ~~H5 "giữa hai tràng"~~: story §8 đã sửa thành 23:55 không pháo, khớp 6.3.
+- ~~Xưng hô bong bóng khuynh hướng AI~~ (story §16.5): designer xác nhận Tí "Con" · Hai Lò "Tau" · Khải "Tôi" · Út "Tui", đã ghi ở 5.7.
+- ~~(design-critic) "Tản ra" có đủ căng không~~: critic đã trả lời (bản duyệt 3.3). Chốt ở 5.8.3 (điều kiện) và 5.8.17 (hai luật tùy chọn mặc định tắt, số đo T1–T5, quy tắc bật).
+
+---
+
+## 15. Sửa sau duyệt v1 (`studio/reviews/gdd-vuot-nguc-giao-thua.md`)
+
+- **B1 (`§13`):** thêm bảng trạng thái đầu `m1_start` (đầy đủ `gan_bo`, H1=b bỏ qua khóa báo cáo, 6 từ gõ, túi/chỗ giấu, 1 nghi phạm, online 2 máy), dòng thời gian riêng 90 s cho `night30_m1`, chốt nội dung ngày 28 trong M1, luật chống kẹt (`file_dull` + kết thúc "Sự thật" mini khi lỡ P3), và tách chính thức cổng **M1a → M1b**.
+- **B2 (`§5.3, §5.7, §5.8.3`):** H3 áp dụng luật "lúc phải im" khi Cai Hứa trong tầm nghe (M1 dùng bảng lính), vá 5 lỗ phiếu (nhiều phiếu nhất, vắng khi biệt giam/bị bắt, đồng hồ dừng khi 20 s chờ, mọi người bỏ phiếu b −15, luật phá hòa theo gắn bó + bốc que diêm theo seed, sửa câu xếp chỗ H3, bổ sung H3 c −5 vào bảng gắn bó).
+- **B3 (`§5.1, §5.3`):** hợp nhất thang tiếng động hành động `N0–N3` và giọng `V0–V3` thành một bảng người nghe duy nhất theo **ô** (`enemies.ts → ears`); tù nền và hành động hợp lệ không gây phản ứng; thêm bảng lộ trình tăng cường T1/T2 cho Cảnh giác 1–2.
+- **B4 (`§5.8.3, §13`):** thêm công thức `safeCeiling`, làm rõ V1 ở khu hợp lệ không kéo tụt trần, chặn trần hiển thị ở V2 trên đèn dầu, sửa tiêu chí 13 và chiều truyền byte của tiêu chí 19.
+- **B5 (`§5.1`):** chốt đếm tường đá theo **bức tường** liên tiếp trên tia (không đếm mỗi ô), thống nhất TECH.md theo GDD.
+- **B6 (`§0, §9, §11`):** chốt lớp UI ×2 (`960×540`) với ô chữ cao 18 px (`9 px` nội, phóng chẵn ×2/×4), thêm chỉ báo **`Khu của bạn`** trên HUD cạnh đồng hồ, đồng bộ bảng màu **32 màu**, ngân sách hoạt ảnh và đính chính §12.
+
+### Sửa đợt 2 (Claude)
+
+**Rà lại B1–B6 của v1.1: phần lớn đúng, đã sửa các chỗ sau.**
+- **B1 (§13):**
+  - Đồng hồ `night30_m1` ghi "0,4 giờ/s" là sai: 15 s sẽ thành 6 giờ truyện. Chốt lại theo từng đoạn: 3 s/phút (23:40–23:50), 1 s/phút (Lặng 23:50–23:55, rồi nhảy 0:00), 5 s/phút (pháo liền), 1 s/phút (0:10–0:15). Lặng chuyển về 23:50–23:55 cho khớp 6.3 và story §8.
+  - Thêm cho đêm M1: vị trí đầu đêm (Út ngoài song, Tí và Hai Lò trong buồng); song chỉ còn 1 thanh phải dũa; dũa trong tràng lẻ được cộng dồn (ngân sách 58 s ≥ 48 s); điều kiện thành công; báo động → "Sự thật" mini; luật "qua cửa sổ đã nhấc song không cần Leo"; kiểm dũa cùn lúc bắt đầu đêm.
+  - Bản v1.1 cắt bếp khỏi M1 ("hành lang VP và văn phòng của K3"), trong khi P3 cần nồi nước lá và sáp, P5 cần bánh tét. Sửa: K3 trừ trạm xá.
+  - P5 cần Khải soạn thư, nhưng M1 Khải chỉ là AI. Thêm vật cốt truyện `p5_note` (5.4) và cho Hai Lò mang sẵn trong `m1_start`.
+  - Phân công online ghi "Xưởng hoặc theo bảng tùy chế độ" (mơ hồ). Chốt theo luật ván 2 người: cả hai ở Xưởng. Chơi đơn M1 chọn nhân vật chính trong Tí / Hai Lò / Út.
+  - Khuynh hướng "b" của AI Khải ở H3 M1 quy về c.
+- **B2 (§5.7):**
+  - Câu xếp chỗ "luôn có ≥ 1 cặp cách ≥ 3 ô" quá yếu khi có 3–4 người. Sửa thành **mọi cặp** cách ≥ 3 ô.
+  - Người nhận tội ở H3 a khi chơi đơn: chỉ ưu tiên nhân vật chính nếu nhân vật chính đã chọn a. Trước đó có thể bắt nhân vật chính nhận tội dù đã bỏ phiếu c.
+- **B3 (§5.1, §6.1):**
+  - Bảng 6.1 vẫn giữ tầm nghe cũ theo px. Gác đứng N1 96 px mâu thuẫn với 2 ô mới, Cai Hứa 80 px cũng vậy. Đã quy về bảng `ears` 5.1.
+  - Lính tuần N1 đổi "—" → 2 ô cho khớp thứ tự độ to V1 < N1. Rón rén vì vậy có tác dụng với lính tuần ban đêm.
+- **B4 (§5.8.3):**
+  - Viết lại công thức có ký hiệu `Leff`. "Lúc phải im… thường tối đa V1" không đo được, nên chốt: điểm danh và khám → trần V1 cố định; H3 → tính theo Cai Hứa.
+  - Có ngoại lệ pháo liền (trần V3) nhưng v1.1 lại ghi `safeCeiling ∈ {0,1,2}`, tự mâu thuẫn. Nay ghi rõ đó là ngoại lệ duy nhất.
+  - Thêm biên `ceiling.marginTiles = 0,5`. Trả lời câu hỏi "nhà ăn và nghi phạm".
+  - Luật 5.8.1 #5 thêm H3.
+  - Thêm tiêu chí 33.
+- **B5 (§5.8.4, §7.1):**
+  - v1.1 ở 5.1 dẫn chiếu "đếm theo bức tường, 5.8.4", nhưng 5.8.4 không có định nghĩa. Đã viết định nghĩa (đoạn ô tường liên tiếp trên tia Bresenham = 1 bức) vào 5.8.4.
+  - Thêm ghi chú "tường 1 ô va chạm" cho level designer ở 7.1.
+- **B6 (§9, §11, §12):**
+  - §9 chưa nói lớp chữ 960×540, phông "Mực 18", và chữ gắn thế giới nằm ở lớp nào. Đã bổ sung.
+  - Trang thử 134 ký tự chuyển thành tiêu chí của **T-001** (critic yêu cầu, v1.1 vẫn ghi "trước M1").
+  - "Đính chính §12" bị đặt nhầm ở §11 và câu gây hiểu lầm ở §12 vẫn còn. Đã viết lại câu ở §12 và xóa dòng đính chính.
+- **Cũng sửa:** câu thẻ của Tí ở 4.3 (critic 2.4). Thêm vào 7.1 ghi chú điểm nhìn dấu hiệu 2 và lộ trình tăng cường.
+
+**Mục bị sót, đã làm:**
+- **(a) Tản ra (5.8.3):** điều kiện chính xác: ≥ 2 **nhân vật chính** trong **≤ 2 ô** (= `prox.fullTiles`); tù nền và nghi phạm không tính; gần điểm Đi xem hoặc trong nón nhìn; ngoài vùng che; ngoài giờ cơm. Thêm tiêu chí 30.
+- **(b) "Huýt sáo miễn phí" (5.8.3, 4.2, 6.1):** luôn bật hai giới hạn.
+  - (1) Gác đứng, thư ký, nghi phạm **không rời chỗ vì giọng**, chỉ quát "Im!" và quay mặt 1500 ms.
+  - (2) Hồi "Đi xem do giọng" **20 s mỗi lính**.
+  - Lý do: P1, P2, P3, P8 dựa vào gác đứng. Một tiếng hét không được thay nồi nước lá hay Huýt sáo (trụ 1).
+  - Mồi lính tuần bằng giọng vẫn còn, là chiến thuật hợp tác, nhưng thưa hơn và lộ người. Bảng so sánh với Huýt sáo nằm ở 5.8.3.
+  - Không dùng Nghi ngờ làm cái giá, để giữ "giọng không phạt trực tiếp".
+  - Câu "hồi Đi xem do giọng" mà v1.1 đã dẫn ở 4.2 trước đây không có định nghĩa, nay đã có. Thêm tiêu chí 31.
+- **(c) `voice.ts` (5.8.13) + mục mới 5.8.17:**
+  - Thêm các khóa: `rules.disperseIsOrder = false`, `rules.watchSpeaker = false` kèm tham số; các khóa Tản ra, trần, mồi giọng, số đo.
+  - 5.8.17 định nghĩa hai luật tùy chọn, trường log của chủ phòng, cách tính chính xác T1–T5 (lượt, ngưỡng, "trượt" = ≥ 2/3 nhóm) và quy tắc bật: V4 trượt thì không bật gì; T4 trượt thì bật `watchSpeaker` trước; T1–T3 trượt thì bật `disperseIsOrder`; mỗi vòng đổi một biến. Thêm tiêu chí 32.
+- **(d) Xưng hô bong bóng Hội ý:** v1.1 đã đúng (5.7: Con / Tau / Tôi / Tui, khớp story §12.2.b). Giữ nguyên, đóng câu hỏi story §16.5.
+- **(e) Đánh dấu [Đề xuất cắt — chờ chủ dự án]:**
+  - Đường B (5.5 đã có, thêm ở 7.2, 7.4).
+  - Lỗ rào phía chợ (5.5 đã có, thêm ở 4.3, 6.3, 7.1, 7.3).
+  - Điện thoại làm máy khách online (3.2, 5.9.1, M2 nội dung + tiêu chí 8).
+  - Tổng hợp ở §12 và câu hỏi 14.4.
+- **(f) §14:** đóng câu 7 cũ (lời đã có trong story), câu 9 (critic đã trả lời), và xưng hô. Câu 4 gộp thành quyết định 3 đề xuất cắt. Câu 7 mới chỉ còn việc sửa story §3.8.a theo điều kiện Tản ra mới.
+
+**Quyết định B4 (trần hiển thị) — bản đợt 2, giữ nguyên ở đợt 3:** **giữ chặn ở V2**, chỉ pháo liền mới hiện V3. Lý do đầy đủ ở 5.8.3, gồm 5 ý: V3 là mức duy nhất có hậu quả bậc thang nên báo sai rất đắt; người chơi không mất gì vì V2 đã đủ để nói với người trong 2 ô; giữ tiếng hét cho riêng pháo liền; chặn ở hiển thị không đổi luật; và có khóa `ceiling.maxShownStrongMask` để mở lại nếu số liệu cho thấy người chơi không tin đèn.
+
+### Sửa đợt 3 (theo bản duyệt mục 8, C1–C4, và ghi chú art của Producer)
+
+Số dòng tính theo file sau khi sửa (v1.3). Mọi đoạn mới đều có nhãn "(sửa đợt 3)" để tìm nhanh.
+
+- **Đầu tài liệu:** dòng 1 (v1.2 → v1.3), dòng 4 (thêm câu "v1.3 = sửa đợt 3").
+- **C1, trao đồ qua song + dũa tới tay Út:**
+  - Dòng 137–144 (4.2, mới): luật **Trao đồ qua song sắt**. Ở mọi ô song/cửa sắt; hai bên chạm mép song, tâm–tâm ≤ 32 px, đúng 1 đoạn song; giữ E 1500 ms; tiếng N1; ai cũng trao, AI chỉ khi ping; đồ nặng không qua, `banh_tet` và vật cốt truyện qua được; người nhận cần ô trống; trao đồ cấm = bắt quả tang. Dùng cho cả M1 và bản đầy đủ.
+  - Dòng 1055: đêm M1 thêm Khải (AI, Chờ) trong buồng, "mái thấp".
+  - Dòng 1056–1059 (mới): **chuyển `file` tự động vào túi Út** đầu `night30_m1` nếu nhóm còn `file` ở bất kỳ đâu (kể cả trong bánh tét); túi Út đầy thì đồ thứ hai về chỗ giấu buồng nữ; không còn thì `file_dull`. Luật trao qua song vẫn bật trong đêm M1.
+  - Dòng 1114: tiêu chí QA mới **35** (trao qua song). Dòng 1115 (36a, 36b): kiểm chuyển dũa và dũa cùn.
+- **C2, đối thủ đêm M1:**
+  - Dòng 1060–1067 (mới): chỉ tải K1, mái thấp thuộc K1; không đèn pha, Cai Hứa, nghi phạm. Bảng 3 lính: `g_m1_san` (tuần sân trong, gần cửa sổ nhất 6 ô), `g_m1_hl` (gác hành lang, cách cửa sắt buồng nam 2 ô, `guardPoint` = cửa sắt), `g_m1_t1` (chỉ khi Cảnh giác 1, có mặt từ giây 0, +10% tốc). **Không ai nhìn thấy mái thấp** (mọi ô mái cách ô đi được của lính ≥ 4 ô > 48 px); mối đe dọa trên mái chỉ qua tiếng; lính không vào buồng khóa.
+  - Dòng 537 (5.8.3, Đêm 30): luật đuổi chỉ cho lính tuần và Cai Hứa; gác đứng vẫn "Im!" tại chỗ; người nói ở chỗ không tới được (mái, buồng khóa) → lính tới ô gần nhất, nhìn 5000 ms, không bắt, không Cảnh giác.
+  - Dòng 1115 (36c, 36d): tiêu chí số lính và "không ai thấy Út trên mái". Dòng 1170: việc cho `level-designer`.
+- **C3, hồi quay mặt vì giọng + huýt sáo:**
+  - Dòng 532–534 (5.8.3 ý 4, mới): `react.postTurnCooldownMs = 8000` cho **mọi** người nghe có phản ứng tại chỗ (gác đứng, thư ký, nghi phạm, lính rơm, lính tuần khi phản ứng tại chỗ). Trong hồi: chỉ bong bóng, không khựng, nón không xoay, gác đứng giữ lịch xoay. Bộ đếm Đi xem, phạt lúc phải im, luật đuổi đêm 30 vẫn chạy; Huýt sáo và tiếng động không bị chặn.
+  - Dòng 535 (5.8.3 ý 5, mới): **khóe mắt** của gác đứng, 2 ô quanh `guardPoint` (`react.peripheralTiles = 2`). Lý do: hồi 8 s vẫn để lại một lần quay 1500 ms mỗi 9,5 s, đủ cho Tí chui 1000 ms, nên chỉ có hồi thì lỗ P3 (critic 8.3) chưa kín. Khải Ăn nói và Huýt sáo không bị khóe mắt.
+  - Dòng 530: bảng so sánh Huýt sáo / giọng thêm hàng "Mở cửa sổ ở điểm canh".
+  - Dòng 693: `voice.ts` thêm `react.postTurnCooldownMs`, `react.peripheralTiles`. Dòng 810 (6.1 `guard_post`): dẫn chiếu hồi + khóe mắt.
+  - Dòng 1113: tiêu chí QA mới **34** (thì thầm liên tục cạnh gác hành lang VP → tối đa 3 lần quay trong 20 s, cách nhau ≥ 9500 ms; Tí chui lúc gác quay vẫn bị thấy; nồi nước lá thì không; huýt sáo không bị hồi chặn). Dòng 1106: thêm 13 và 34 vào danh sách tự động.
+  - Dòng 119 (4.2): **điểm huýt = ô Tí đứng lúc bấm Q**. Lính đi tới ô đó, không bám Tí; Tí có ~1,6 s để rời đi. Huýt sáo **không qua tường đá**, song ×0,5, giờ ngủ ×1,5. Dòng 189 (5.1): câu tương ứng.
+- **C4, trần thật / trần hiển thị / màu đèn:**
+  - Dòng 544–550 (5.8.3, viết lại): `safeRaw` tính trên **V0–V3**; `safeShown = min(safeRaw, capShown)`; `capShown` lấy **khóa đầu tiên khớp**: `maxShownFireworks` → `maxShownStrongMask` (khi `che ≥ 2`, thay hẳn `maxShown`) → `maxShown`. Gửi cả hai trong 1 byte (2 + 2 bit).
+  - Dòng 551–559 (mới): bảng **4 trạng thái đèn** với điều kiện chính xác, ưu tiên nguy > pháo liền > vàng mai > thường (khớp art-style §7). Định nghĩa "vượt trần hiển thị nhưng vẫn an toàn" = `safeShown < L ≤ safeRaw` = `an_toàn(L)` đúng = không người nghe nào phản ứng (ngoại lệ "…" V1 khu hợp lệ). Ghi rõ biên 0,5 ô làm đỏ bật sớm (chủ ý thận trọng).
+  - Dòng 560–566: các trường hợp tính `safeRaw` (xét tới V3; điểm danh `safeRaw = V1`; pháo liền `safeRaw = safeShown = V3`); `safeCeiling` ở chỗ khác = `safeShown`.
+  - Dòng 569, 573: tiêu đề lý do chặn V2 đổi thành `safeShown`; lý do 4 thêm "ngọn `maiGold`, không đỏ"; lý do 5 ghi vì sao chỉ đổi dữ liệu.
+  - Dòng 487–489: bảng mức V bỏ "ngọn bùng đỏ"; màu ngọn theo trạng thái an toàn.
+  - Dòng 694–695: `voice.ts` hàng Trần an toàn ghi thứ tự khóa; hàng mới `lamp.*`.
+  - Dòng 970 (§9) và 1012 (§11): đèn dầu 4 trạng thái, vòng ngoài {0, 1, 2, 3}.
+  - Dòng 1092: tiêu chí **13** viết lại (V3 ở lò rèn → `maiGold`, lính không phản ứng; V2 cách lính 2 ô chỗ trống → `tetRed`; bật `maxShownStrongMask = 3` không đổi code). Dòng 1112: tiêu chí **33** thêm màu.
+  - Dòng 1178: ghi chú cho `pixel-artist` (một dòng art-style còn ghi "V3 ngọn bùng đỏ").
+- **Ghi chú art từ Producer:**
+  - Dòng 966 (§9): chỉ báo khu dùng **hình + chữ + màu** (tròn tích / tam giác "!" / bát giác "X").
+  - Dòng 1011 (§11, mới): sprite **3 hướng vẽ** (xuống, lên, ngang lật gương); chéo dùng ngang. Hoạt ảnh kỹ năng M1 vẽ 1 hướng (Tí chui, Hai Lò đẩy: ngang; Út dũa: xuống); nhấc, huýt sáo, mở khóa, leo ở M1 dùng idle + thanh tiến độ, art ở M2. GDD chưa từng ghi "4 hướng" cho sprite (3.1 "8 hướng" là di chuyển); nay ghi rõ để khỏi hiểu nhầm.
+- **Không chặn, đã làm cho M1:**
+  - Dòng 1070, 1072, 1074: dũa cùn ở M1 = **40 000 ms** (`night30.m1FileDullMs`), trường hợp gắt nhất 44/50 s, dư 6 s; ngưỡng hạ tiếp 35 000 nếu M1a đo > 1/3 hết giờ. Bản đầy đủ giữ 45 000.
+  - Dòng 1037–1040: **hậu quả H3 trong M1**. a → người nhận tội ở hầm tới giây 35 của đêm M1, gác hành lang đứng sát cửa buồng nam 35 s đầu; c → đêm bắt đầu ở Cảnh giác 1 (thêm `g_m1_t1`, một lần dũa lệch nhịp là báo động) kèm cảnh báo HUD. a đổi thời gian/người, c đổi biên sai.
+  - Dòng 1037: **mượn Khải ở M1** = di chuyển, giọng/chữ/ping, hành động chung, bỏ phiếu; không kỹ năng nào.
+  - Dòng 1071: ghi cho critic: P3, P4, W3 không đổi gì trong đêm M1.
+  - Dòng 1115 (36e): kiểm H3 = a với Út.
+- **Còn mở, đã đưa vào §14:** dòng 1171–1177 (câu 9) là sáu mục trước M2 (KT5 khi chơi đơn, `so_phan_so` "lúc kết", báo động trước nửa đêm ≈ KT4, đưa thư ở buổi thăm, Hai Lò ở hành lang VP, H1 khi chơi đơn).
