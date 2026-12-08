@@ -46,7 +46,12 @@ export type InteractableKind =
   | 'vp_cabinet'
   | 'vent'
   | 'bars'
-  | 'crate';
+  | 'crate'
+  | 'clue'
+  | 'secret_scrap'
+  | 'lore'
+  | 'hint_spot'
+  | 'clinic_door';
 
 export interface InteractableDef {
   id: string;
@@ -63,6 +68,8 @@ export interface EnemySpawnDef {
   at: TilePoint;
   angleDeg: number;
   patrolId: string;
+  /** Tùy chọn: danh sách góc xoay theo chu kỳ (độ). Không khai báo → cộng 90° mỗi lần. */
+  postAngles?: number[];
 }
 
 export interface LevelDef {
@@ -74,6 +81,8 @@ export interface LevelDef {
   defaultZone: { name: string };
   soundMasks: SoundMaskDef[];
   interactables: InteractableDef[];
+  /** Ô bóng tối đánh dấu cho AI Chờ tự nép vào (trong AI_RULES.waitShadowRangeTiles). */
+  shadowSpots?: TilePoint[];
   actorSpawns: Record<ActorId, TilePoint>;
   enemySpawns: EnemySpawnDef[];
   /** Lộ trình tuần: danh sách điểm (ô); 1 điểm = gác đứng; đi vòng lặp. */
@@ -137,8 +146,8 @@ export function isSolidTile(level: LevelDef, state: GameState | null, tx: number
 }
 
 /**
- * Hình chữ nhật px (thế giới) có chạm ô đặc không. Dùng cho va chạm hitbox chân 10×6
- * (T-004: thử dịch X rồi Y riêng; bị chặn thì giữ trục đó). `canCrawl` cho Tí qua ô `crawl`.
+ * Hình chữ nhật px (thế giới) có chạm ô đặc hoặc thùng 16×16 không.
+ * Dùng cho va chạm hitbox chân 10×6. `canCrawl` cho phép đi qua ô `crawl` (chỉ khi Chui).
  */
 export function rectHitsSolid(
   level: LevelDef,
@@ -157,6 +166,21 @@ export function rectHitsSolid(
     for (let tx = x0; tx <= x1; tx++) {
       const def = tileDefAt(level, state, tx, ty);
       if (def.solid && !(canCrawl && def.crawl)) return true;
+    }
+  }
+  if (state) {
+    const right = left + w;
+    const bottom = top + h;
+    const halfCrate = TILE / 2;
+    for (const c of Object.values(state.cratePositions)) {
+      if (
+        left < c.x + halfCrate - 0.001 &&
+        right > c.x - halfCrate + 0.001 &&
+        top < c.y + halfCrate - 0.001 &&
+        bottom > c.y - halfCrate + 0.001
+      ) {
+        return true;
+      }
     }
   }
   return false;

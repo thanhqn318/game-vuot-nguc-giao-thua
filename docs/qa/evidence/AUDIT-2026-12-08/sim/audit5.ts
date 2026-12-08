@@ -1,0 +1,18 @@
+import { SimSession } from 'D:/Code/pixel-art/games/vuot-nguc-giao-thua/src/sim/session';
+import { LOCAL_PLAYER, fullParams } from 'D:/Code/pixel-art/games/vuot-nguc-giao-thua/src/sim/state';
+import { getLevel, tileCharAt } from 'D:/Code/pixel-art/games/vuot-nguc-giao-thua/src/sim/level';
+const s = new SimSession(fullParams('ut_ren', 99));
+const dbg = (op: any) => s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op });
+const inp = (i: any) => s.enqueue({ type: 'input', playerId: LOCAL_PLAYER, input: { moveX: 0, moveY: 0, sneak: true, run: false, interact: false, ...i } });
+const step = (n: number) => { for (let k = 0; k < n; k++) s.stepOnce(); };
+const st = () => { const a = s.state.actors.ut_ren; return `ut tile(${(a.x/16).toFixed(2)},${(a.y/16).toFixed(2)}) busy=${a.busyActionId}:${a.busyProgressMs} caught=${a.caughtNight30} cg=${s.state.canhGiac} 9,24=${tileCharAt(getLevel('full'), s.state, 9, 24)} 9,21=${tileCharAt(getLevel('full'), s.state, 9, 21)} sus=${a.suspicion}`; };
+dbg({ kind: 'set', path: 'actors.ut_ren.bag', value: ['file'] });
+dbg({ kind: 'set', path: 'actors.ut_ren.bagPayloads', value: [null] });
+dbg({ kind: 'jump_phase', phase: 'night30' }); step(2);
+console.log('start', st());
+inp({ moveY: -1 }); step(30); inp({}); step(1); console.log('moved up', st());
+inp({ interact: true }); step(170); inp({}); step(1); console.log('after unlock nu', st());
+inp({ moveY: -1 }); step(40); inp({}); step(1); console.log('moved up2', st());
+inp({ interact: true }); step(170); inp({}); step(1); console.log('after unlock 9,21', st());
+inp({ moveY: -1 }); step(30); inp({}); step(1); console.log('into buong nam', st());
+console.log(s.state.logs.slice(-8).map((l: any) => l.message));

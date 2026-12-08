@@ -7,12 +7,8 @@ import type { ActorId, PhaseId } from '../sim/types';
  * Định dạng: docs/TECH.md §7. Mọi tọa độ tính bằng Ô (16 px), gốc góc trên-trái của `grid`.
  * Kích thước: 67 × 31 ô (1072 × 496 px).
  *
- * Chú giải ô (src/data/tiles.ts): # tường đá · = song sắt · D/d cửa gỗ mở/đóng · I/i cửa sắt mở/khóa ·
+ * Chú giải ô (src/data/tiles.ts): # tường đá · = song sắt · _ rào thấp/mép mái · D/d cửa gỗ mở/đóng · I/i cửa sắt mở/khóa ·
  * V ô thoáng 12 px · . sàn đá · , sân đất · ' ' ngoài bản đồ.
- *
- * TẠM: ba cột x17–x19, hàng 6–12 (giữa mái thấp và sân) đang vẽ '#'. Cần ký tự mới '_' "rào thấp / mép mái"
- * (đặc, KHÔNG chặn nhìn, KHÔNG cản tiếng) để lính sân nghe được tiếng dũa ở cửa sổ (GDD §13 night30_m1).
- * Danh sách ô cần đổi: M1_PENDING_LOW_FENCE bên dưới.
  */
 
 // cột:    0         1         2         3         4         5         6
@@ -24,13 +20,13 @@ const GRID: string[] = [
   '#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#                          ', // 3
   '#,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#                          ', // 4
   '#########V#################===i==##################################', // 5  ô thoáng buồng nam · cổng song
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,#.........#....#.......#..#', // 6  hầm A | buồng nam | mái | sân | xưởng | kho xưởng | VP | hành lang
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,#.........V....#.......#..#', // 7  ô thoáng kho xưởng
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,#.........#....#.......#..#', // 8
-  '##i##..........=.###,,,,,,,,,,,,,,,,,,,,#.........##i###.......V..#', // 9  cửa sắt hầm A↔B · song cửa sổ · ô thoáng VP
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,D..............#.......d..#', // 10 hầm B · cửa sân↔xưởng · cửa VP
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,#..............#.......#..#', // 11
-  '#...#..........#.###,,,,,,,,,,,,,,,,,,,,#..............#########..#', // 12
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,#.........#....#.......#..#', // 6  hầm A | buồng nam | mái | sân | xưởng | kho xưởng | VP | hành lang
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,#.........V....#.......#..#', // 7  ô thoáng kho xưởng
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,#.........#....#.......#..#', // 8
+  '##i##..........=.___,,,,,,,,,,,,,,,,,,,,#.........##i###.......V..#', // 9  cửa sắt hầm A↔B · song cửa sổ · ô thoáng VP
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,D..............#.......d..#', // 10 hầm B · cửa sân↔xưởng · cửa VP
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,#..............#.......#..#', // 11
+  '#...#..........#.___,,,,,,,,,,,,,,,,,,,,#..............#########..#', // 12
   '##i######I##########,,,,,,,,,,,,,,,,,,,,#..............D..........i', // 13 cửa hầm · cửa buồng nam · cửa xưởng↔HL VP · cửa trạm xá
   '#..................D,,,,,,,,,,,,,,,,,,,,#..............#..........#', // 14 hành lang buồng
   '#..................D,,,,,,,,,,,,,,,,,,,,####DDDD##########D########', // 15 cửa rộng xưởng↔nhà ăn · cửa bếp
@@ -105,6 +101,12 @@ export const LEVEL_M1: LevelDef = {
     { id: 'vent_vp', label: 'Ô thoáng trên cửa văn phòng', at: { x: 63, y: 9 }, kind: 'vent' },
     { id: 'vp_key_hook', label: 'Móc chìa văn phòng (R2)', at: { x: 61, y: 9 }, kind: 'vp_cabinet' },
     { id: 'vp_cabinet', label: 'Tủ ba ngăn (P8, M2)', at: { x: 57, y: 7 }, kind: 'vp_cabinet' },
+    // Bổ sung điểm M1 (T-005 §4.6)
+    { id: 'bat_manh_moi', label: 'Bát cơm có mảnh giấy', at: { x: 46, y: 18 }, kind: 'clue' },
+    { id: 'bi_mat_san_sau', label: 'Bó sắt vụn dưới rêu', at: { x: 2, y: 1 }, kind: 'secret_scrap' },
+    { id: 'nong_nuoc_la_goi_y', label: 'Chỗ đặt nồi nước lá (P3)', at: { x: 64, y: 12 }, kind: 'hint_spot' },
+    { id: 'ca_khac_w1', label: 'Hình cá khắc trên tường', at: { x: 11, y: 12 }, kind: 'lore' },
+    { id: 'cua_tram_xa', label: 'Cửa trạm xá (đóng)', at: { x: 66, y: 13 }, kind: 'clinic_door' },
   ],
 
   // 5:30 điểm danh: hàng ở sân trong, hàng 11 (Tí–Út cách 6 ô → online nghe nhau ≥ −12 dB ngay từ đầu).
@@ -119,11 +121,11 @@ export const LEVEL_M1: LevelDef = {
   // Đêm 30 rút gọn thay toàn bộ danh sách này bằng M1_NIGHT30.enemies.
   enemySpawns: [
     { uid: 'g_k1_san', kind: 'guard_patrol', area: 'K1', at: { x: 21, y: 7 }, angleDeg: 0, patrolId: 'R_K1_san' },
-    { uid: 'g_k1_hl', kind: 'guard_post', area: 'K1', at: { x: 9, y: 15 }, angleDeg: 270, patrolId: 'POST_K1_hl' },
-    { uid: 'g_k2_kho', kind: 'guard_post', area: 'K2', at: { x: 47, y: 7 }, angleDeg: 0, patrolId: 'POST_K2_kho' },
-    { uid: 'g_k2_banren', kind: 'guard_post', area: 'K2', at: { x: 45, y: 11 }, angleDeg: 270, patrolId: 'POST_K2_banren' },
+    { uid: 'g_k1_hl', kind: 'guard_post', area: 'K1', at: { x: 9, y: 15 }, angleDeg: 0, patrolId: 'POST_K1_hl', postAngles: [0, 270, 180, 270] },
+    { uid: 'g_k2_kho', kind: 'guard_post', area: 'K2', at: { x: 47, y: 7 }, angleDeg: 0, patrolId: 'POST_K2_kho', postAngles: [0, 90] },
+    { uid: 'g_k2_banren', kind: 'guard_post', area: 'K2', at: { x: 45, y: 11 }, angleDeg: 270, patrolId: 'POST_K2_banren', postAngles: [270, 0] },
     { uid: 'g_k2_tuan', kind: 'guard_patrol', area: 'K2', at: { x: 42, y: 12 }, angleDeg: 0, patrolId: 'R_K2_tuan' },
-    { uid: 'g_k3_vp', kind: 'guard_post', area: 'K3', at: { x: 65, y: 14 }, angleDeg: 180, patrolId: 'POST_K3_vp' },
+    { uid: 'g_k3_vp', kind: 'guard_post', area: 'K3', at: { x: 65, y: 14 }, angleDeg: 180, patrolId: 'POST_K3_vp', postAngles: [180, 270] },
     { uid: 'suspect_tu_keo', kind: 'suspect', suspectId: 'tu_keo', area: 'K1', at: { x: 24, y: 20 }, angleDeg: 0, patrolId: 'R_SUSPECT_M1' },
   ],
 
@@ -258,12 +260,8 @@ export const LEVEL_M1: LevelDef = {
 /* Dữ liệu bổ sung cho gameplay (LevelDef chưa có trường). Gameplay-programmer đọc ở T-004…T-007. */
 /* ========================================================================================== */
 
-/** Ô đang vẽ '#' tạm, phải đổi sang ký tự '_' (rào thấp/mép mái: đặc, không chặn nhìn, không cản tiếng). */
-export const M1_PENDING_LOW_FENCE: TilePoint[] = [6, 7, 8, 9, 10, 11, 12].flatMap((y) => [
-  { x: 17, y },
-  { x: 18, y },
-  { x: 19, y },
-]);
+/** Đã áp dụng sang ký tự '_' trực tiếp trong GRID (trước đây là M1_PENDING_LOW_FENCE). */
+export const M1_PENDING_LOW_FENCE: TilePoint[] = [];
 
 /** Gác đứng: điểm canh (khóe mắt 2 ô, GDD 5.8.3 ý 5) + chu kỳ hướng nhìn (mỗi hướng giữ dwellMs). */
 export interface M1PostDef {

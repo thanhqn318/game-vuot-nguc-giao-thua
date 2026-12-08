@@ -145,3 +145,28 @@ export function earsRangeTiles(kind: EnemyId, source: 'N' | 'V', level: 0 | 1 | 
   const t = EARS[profile];
   return source === 'N' ? t.actionN[level] : t.voiceV[level];
 }
+
+/** Nhịp xoay gác đứng (T-004 §5.4). */
+export const GUARD_POST = {
+  turnIntervalMs: 4000,
+  turnStepDeg: 90,
+} as const;
+
+/** Tham số tuần tra của lính (T-004 §3.3). */
+export const PATROL = {
+  arrivePx: 3,
+  stuckMs: 1000,
+  alertSpeedMul: [1, 1.1, 1.2] as readonly [number, number, number],
+} as const;
+
+/** Tham số phản ứng tiếng bước chân N1/N2 (T-004 §6). */
+export const NOISE_REACT = {
+  turnMs: 1500,
+  investigateSpeed: 60,
+  lookAroundMs: 3000,
+  sweepDeg: 90,
+  postMaxLeaveTiles: 6,
+  patrolMaxLeaveTiles: 10,
+  returnTrailStepPx: 8,
+  returnTrailMax: 64,
+} as const;

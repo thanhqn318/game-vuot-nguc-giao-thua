@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { BootScene } from './scenes/BootScene';
 import { EndingScene } from './scenes/EndingScene';
+import { LobbyScene } from './scenes/LobbyScene';
 import { TitleScene } from './scenes/TitleScene';
 import { UiScene } from './scenes/UiScene';
 import { WorldScene } from './scenes/WorldScene';
@@ -27,7 +28,7 @@ const config: Phaser.Types.Core.GameConfig = {
     mode: Phaser.Scale.NONE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
   },
-  scene: [BootScene, TitleScene, WorldScene, UiScene, EndingScene],
+  scene: [BootScene, TitleScene, LobbyScene, WorldScene, UiScene, EndingScene],
 };
 
 const game = new Phaser.Game(config);

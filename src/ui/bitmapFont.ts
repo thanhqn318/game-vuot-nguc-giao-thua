@@ -84,5 +84,19 @@ export function createVnText(
   if (maxWidth > 0) {
     bt.setMaxWidth(maxWidth);
   }
+  if (import.meta.env.DEV) {
+    const entry = scene.cache.bitmapFont.get(FONT_VN_KEY) as
+      | { data?: Phaser.Types.GameObjects.BitmapText.BitmapFontData }
+      | undefined;
+    const chars = entry?.data?.chars;
+    if (chars) {
+      for (const ch of text) {
+        if (ch === ' ' || ch === '\n' || ch === '\r' || ch === '\t') continue;
+        if (!chars[ch.charCodeAt(0)]) {
+          console.warn(`[font-vn-18] Thiếu glyph cho ký tự "${ch}" (U+${ch.charCodeAt(0).toString(16).toUpperCase()}) trong "${text}"`);
+        }
+      }
+    }
+  }
   return bt;
 }

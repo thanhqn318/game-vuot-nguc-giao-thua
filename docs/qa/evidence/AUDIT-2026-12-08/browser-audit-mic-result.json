@@ -1,0 +1,16 @@
+{
+ "afterO": {
+  "gum": 0
+ },
+ "solo": {
+  "gum": 1,
+  "active": false,
+  "error": "Permission denied",
+  "noMic": false
+ },
+ "whisper": {
+  "text": "nhỏ thôi",
+  "remainingMs": 3950
+ },
+ "errors": []
+}

@@ -1,0 +1,212 @@
+{
+ "idleM1": {
+  "tl": [
+   "t0 28/rollcall_morning",
+   "t80 28/work_morning clock=360.0",
+   "t2880 28/meal clock=660.0",
+   "t3780 28/work_afternoon clock=720.0",
+   "t6580 28/rollcall_afternoon clock=1020.0",
+   "t6700 28/bath clock=1050.0",
+   "t7220 28/evening clock=1110.0",
+   "t8919 30/night30_m1 clock=1420.0"
+  ],
+  "finished": true,
+  "ending": "none",
+  "outcome": "timeout",
+  "tick": 10719,
+  "n30Phase": "firecrackers_odd"
+ },
+ "idleFull": {
+  "tl": [
+   "t0 27/rollcall_morning",
+   "t400 27/work_morning clock=360.0",
+   "t3200 27/meal clock=660.0",
+   "t4399 27/work_afternoon clock=720.0",
+   "t7199 27/rollcall_afternoon clock=1020.0",
+   "t7319 27/bath clock=1050.0",
+   "t7839 27/evening clock=1110.0",
+   "t9119 28/rollcall_morning clock=330.0",
+   "t9199 28/work_morning clock=360.0",
+   "t11999 28/meal clock=660.0",
+   "t12899 28/work_afternoon clock=720.0",
+   "t15699 28/rollcall_afternoon clock=1020.0",
+   "t15819 28/bath clock=1050.0",
+   "t16339 28/evening clock=1110.0",
+   "t18038 28/night clock=1260.0",
+   "t19238 29/rollcall_morning clock=330.0",
+   "t19318 29/work_morning clock=360.0",
+   "t22118 29/meal clock=660.0",
+   "t23018 29/work_afternoon clock=720.0",
+   "t25818 29/rollcall_afternoon clock=1020.0",
+   "t25938 29/bath clock=1050.0",
+   "t26458 29/evening clock=1110.0",
+   "t27738 29/night clock=1260.0",
+   "t28938 30/day30_montage clock=420.0",
+   "t29738 30/night30 clock=1260.0"
+  ],
+  "finished": true,
+  "ending": "KT4",
+  "outcome": "timeout",
+  "tick": 41737,
+  "n30Phase": "sparse"
+ },
+ "night30m1Natural": {
+  "pos0": {
+   "ti_sao": [
+    232,
+    168
+   ],
+   "hai_lo": [
+    232,
+    136
+   ],
+   "thay_khai": [
+    184,
+    136
+   ],
+   "ut_ren": [
+    264,
+    152
+   ]
+  },
+  "bag0": [
+   "file"
+  ],
+  "enemies0": [
+   "g_m1_san",
+   "g_m1_hl"
+  ],
+  "fileTicks": 1160,
+  "cutAt": 90,
+  "canhGiac": 0,
+  "distHl": 22.627416997969522,
+  "lifted": 0,
+  "escaped": [],
+  "outcome": "timeout",
+  "finished": true,
+  "hlPos": [
+   232,
+   153.40000000000003
+  ],
+  "tiPos": [
+   232,
+   153.60000000000002
+  ],
+  "logsTail": [
+   "M1 bắt đầu: 28 tháng Chạp.",
+   "Cái dũa đã được chuyền sang cho Út trước giờ khóa buồng.",
+   "Bước vào Đêm 30 rút gọn (23:40, 90 s).",
+   "jump_phase",
+   "Hết giờ pháo Đêm 30."
+  ],
+  "replay": true
+ },
+ "maskM1": [],
+ "maskFull": {
+  "count": 18,
+  "wins": [
+   "12-16:m1",
+   "32-36:m1",
+   "52-56:m1",
+   "72-76:m1",
+   "92-96:m1",
+   "112-116:m1",
+   "132-136:m1",
+   "152-156:m1",
+   "172-176:m1",
+   "192-196:m1",
+   "212-216:m1",
+   "232-236:m1",
+   "252-256:m1",
+   "272-276:m1",
+   "292-296:m1",
+   "312-316:m1",
+   "332-336:m1",
+   "360-510:m3"
+  ]
+ },
+ "haiLoAI": {
+  "gb45": {
+   "choice": "khai",
+   "bep_khai": true,
+   "modal": false
+  },
+  "gb50": {
+   "choice": "im",
+   "bep_khai": false,
+   "modal": false
+  }
+ },
+ "p3Periph": [
+  "pot=false wait=0 sus=30 x=64.31 ang=180 g=(65.5,14.5)",
+  "pot=false wait=20 sus=30 x=64.31 ang=180 g=(65.5,14.5)",
+  "pot=false wait=40 sus=30 x=64.31 ang=180 g=(65.5,14.5)",
+  "pot=false wait=60 sus=33.5 x=64.31 ang=270 g=(65.5,14.5)",
+  "pot=false wait=80 sus=38.5 x=64.31 ang=270 g=(65.5,14.5)",
+  "pot=false wait=100 sus=38.5 x=64.31 ang=270 g=(65.5,14.5)",
+  "pot=false wait=120 sus=38.5 x=64.31 ang=270 g=(65.5,14.5)",
+  "pot=false wait=140 sus=35 x=64.31 ang=180 g=(65.5,14.5)",
+  "pot=true wait=0 sus=0 x=62.50 ang=180 g=(65.5,14.5)",
+  "pot=true wait=20 sus=0 x=62.50 ang=180 g=(65.5,14.5)",
+  "pot=true wait=40 sus=0 x=62.50 ang=180 g=(65.5,14.5)",
+  "pot=true wait=60 sus=0 x=62.50 ang=270 g=(65.5,14.5)",
+  "pot=true wait=80 sus=0 x=62.50 ang=270 g=(65.5,14.5)",
+  "pot=true wait=100 sus=0 x=62.50 ang=270 g=(65.5,14.5)",
+  "pot=true wait=120 sus=0 x=62.50 ang=270 g=(65.5,14.5)",
+  "pot=true wait=140 sus=0 x=62.50 ang=180 g=(65.5,14.5)"
+ ],
+ "safeCeiling": {
+  "phase0": "rollcall_morning",
+  "rollcall": {
+   "raw": 1,
+   "shown": 1
+  },
+  "n30Continuous": {
+   "raw": 3,
+   "shown": 3
+  },
+  "n30Mask": 3,
+  "forgeHammer": {
+   "raw": 3,
+   "shown": 2
+  },
+  "forgeMask": 2,
+  "phase2": "work_afternoon"
+ },
+ "fullRoute": {
+  "tiles": {
+   "win": "=",
+   "strip16_17": ".",
+   "fence17": "_",
+   "sea45_8": "D",
+   "door9_21": "i"
+  },
+  "windowStrip": [
+   "dir(1,0) -> tile(16.69,17.50)",
+   "dir(0,-1) -> tile(16.50,14.19)",
+   "dir(0,1) -> tile(16.50,20.81)"
+  ],
+  "seaWallWalk": {
+   "tile": [
+    "45.50",
+    "2.50"
+   ],
+   "duong_ra": "none",
+   "grapple": false,
+   "phaseFinished": false,
+   "ending": "none"
+  }
+ },
+ "tiAlone": {
+  "log": [
+   "after vent9_13 tile(9.50,12.50)",
+   "after vent40_12 tile(41.50,12.50)",
+   "walk north through 45,8 -> tile(45.50,2.19)",
+   "coracle idx=2 escaped=[]"
+  ],
+  "flags": {
+   "duong_ra": "none"
+  },
+  "note": "teleports only between path segments; vents and wall door crossed by real movement"
+ }
+}

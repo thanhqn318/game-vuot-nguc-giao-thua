@@ -164,6 +164,7 @@ File: `src/data/levelsM1.ts` (kiểu `LevelDef` ở `src/sim/level.ts`), đăng 
 | `D` / `d` | Cửa gỗ mở / đóng | không / có | không / có | — / `wood` [M2] |
 | `I` / `i` | Cửa sắt mở / khóa | không / có | không | — / `iron` (tính như song) |
 | `V` | Ô thoáng 12 px | có (trừ Tí đang Chui) | có | `stone` |
+| `_` | Rào thấp / mép mái | có | không | — |
 | `.` `,` | Sàn đá / sân đất | không | không | — |
 | ` ` | Ngoài bản đồ | có | có | `stone` |
 

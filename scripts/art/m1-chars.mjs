@@ -7,8 +7,8 @@ import { CHARS } from './palette.mjs';
 export const FW = 16;
 export const FH = 24;
 const EMPTY = '................';
-const spr = (rows, name) => spriteToCanvas(rows, CHARS, name);
-const col = (ch) => hexToRgb(CHARS[ch]);
+export const spr = (rows, name) => spriteToCanvas(rows, CHARS, name);
+export const col = (ch) => hexToRgb(CHARS[ch]);
 
 // ------------------------------------------------------------------ data
 // legTop: first row of the leg block (walk transforms move rows >= legTop).
@@ -440,7 +440,7 @@ export const CHARACTERS = {
 };
 
 // ------------------------------------------------------------------ canvas helpers
-function clone(c) { const o = new Canvas(c.w, c.h); o.data.set(c.data); return o; }
+export function clone(c) { const o = new Canvas(c.w, c.h); o.data.set(c.data); return o; }
 function mirror(c) {
   const o = new Canvas(c.w, c.h);
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
@@ -460,7 +460,7 @@ function copyRegion(dst, src, sx0, sy0, w, h, dx, dy) {
 }
 
 // Upper body (rows < legTop) moved by dy, legs untouched. dy<0 = bob up (hip row is stretched to close the gap).
-function shiftUpper(base, legTop, dy) {
+export function shiftUpper(base, legTop, dy) {
   const o = new Canvas(FW, FH);
   copyRegion(o, base, 0, legTop, FW, FH - legTop, 0, legTop); // legs
   if (dy < 0) copyRegion(o, base, 0, legTop - 1, FW, 1, 0, legTop - 1); // keep hip row under the lifted torso
@@ -480,7 +480,7 @@ function liftLeg(c, legTop, side, legX) {
 }
 
 // Crouch by n px: torso lowered n, leg block loses its top n rows and spreads 1 px outward (knees bent).
-function crouch(base, legTop, n, legX) {
+export function crouch(base, legTop, n, legX) {
   const o = new Canvas(FW, FH);
   const legRows = FH - legTop;
   const keep = Math.max(1, legRows - n);
@@ -531,10 +531,10 @@ function sideFrame(upper, ch, near, far, bob = 0, liftFar = 0) {
   return c;
 }
 
-function pad24(rows) { const r = [...rows]; while (r.length < FH) r.push(EMPTY); return r; }
+export function pad24(rows) { const r = [...rows]; while (r.length < FH) r.push(EMPTY); return r; }
 
 // ------------------------------------------------------------------ per-direction frame sets
-function walkSet(base, legTop, legX) {
+export function walkSet(base, legTop, legX) {
   // 4 frames: contact (L lifted) · pass (bob up) · contact (R lifted) · pass (bob up)
   return [
     liftLeg(base, legTop, 'L', legX),
@@ -543,17 +543,16 @@ function walkSet(base, legTop, legX) {
     shiftUpper(base, legTop, -1),
   ];
 }
-function idleSet(base, legTop) {
+export function idleSet(base, legTop) {
   // breathe: torso sinks 1 px on frame 2
   return [base, shiftUpper(base, legTop, 1)];
 }
-function sneakSet(base, legTop, legX) {
+export function sneakSet(base, legTop, legX) {
   const low = crouch(base, legTop, 1, legX);
   return [liftLeg(low, legTop + 1, 'L', legX.map((v, i) => v + (i ? 1 : -1))), liftLeg(low, legTop + 1, 'R', legX.map((v, i) => v + (i ? 1 : -1)))];
 }
 
-export function buildDirections(key) {
-  const ch = CHARACTERS[key];
+export function buildDirectionsSpec(ch, key) {
   const down = spr(ch.down, `${key}.down`);
   let up;
   if (ch.upMirror) {
@@ -572,6 +571,9 @@ export function buildDirections(key) {
   const sideSneak = [crouchSide(s(1, -1, 0), ch), crouchSide(s(-1, 1, 0), ch)];
   return { ch, down, up, sideUpper, sideIdle, sideWalk, sideSneak, sideFrame: s };
 }
+export function buildDirections(key) {
+  return buildDirectionsSpec(CHARACTERS[key], key);
+}
 function crouchSide(frame, ch) {
   // lower everything above the legs by 1 and drop the top leg row
   const o = new Canvas(FW, FH);
@@ -581,7 +583,7 @@ function crouchSide(frame, ch) {
 }
 
 // Row-override helper for hand-drawn action frames.
-function override(baseRows, rows) {
+export function override(baseRows, rows) {
   const r = [...baseRows];
   for (const [i, s] of Object.entries(rows)) r[+i] = s;
   return r;

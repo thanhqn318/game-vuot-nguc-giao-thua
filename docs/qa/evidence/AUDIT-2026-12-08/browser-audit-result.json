@@ -1,0 +1,65 @@
+{
+ "start": {
+  "levelId": "full",
+  "day": 27,
+  "phase": "rollcall_morning",
+  "main": "ut_ren",
+  "gum": 0,
+  "voice": {
+   "active": false,
+   "error": null,
+   "noMic": false
+  }
+ },
+ "saveKeysAfterStart": [
+  "vngt.save.1",
+  "vngt.micCalib",
+  "vngt_voice_calib_v1",
+  "vngt.activeSlot"
+ ],
+ "slot1AfterPhase": {
+  "v": 9,
+  "phase": "work_morning",
+  "day": 27,
+  "finished": false
+ },
+ "whisper": {
+  "bubble": {
+   "text": "đi thôi",
+   "remainingMs": 3950
+  }
+ },
+ "canvas": {
+  "x": 0,
+  "y": 0,
+  "width": 960,
+  "height": 540
+ },
+ "afterContinue": {
+  "phase": "work_morning",
+  "day": 27,
+  "tick": 31,
+  "main": "ut_ren"
+ },
+ "haiLo": {
+  "phase": "bath",
+  "modal": true,
+  "clock": 1050
+ },
+ "h3": {
+  "active": true,
+  "h3Active": true
+ },
+ "gumCalls": 0,
+ "errors": [
+  "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0006100941D0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+  "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0306100941D0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+  "warning: [.WebGL-0xb2400ed2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0xb2400ed2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0xb2400ed2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+  "warning: [.WebGL-0xb2400ed2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+  "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0306100941D0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content.",
+  "warning: [GroupMarkerNotSet(crbug.com/242999)!:A0006100941D0000]Automatic fallback to software WebGL has been deprecated. Please use the --enable-unsafe-swiftshader flag to opt in to lower security guarantees for trusted content."
+ ],
+ "http": []
+}

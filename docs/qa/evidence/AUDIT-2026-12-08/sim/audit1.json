@@ -1,0 +1,118 @@
+{
+ "replay:m1a-main-success.json": {
+  "matches": false,
+  "ticks": 6786,
+  "phase": "night30_m1",
+  "n30": "success",
+  "fin": true,
+  "puzzles": {
+   "W1": true,
+   "W2": true,
+   "P1": true,
+   "P2": true,
+   "P5": true,
+   "P3": true,
+   "P4": true,
+   "W3": true
+  },
+  "escaped": [
+   "hai_lo",
+   "ti_sao"
+  ],
+  "canhGiac": 0,
+  "endingId": "none",
+  "utBag": [
+   "file"
+  ]
+ },
+ "replay:m1a-stuck-guard-file-dull.json": {
+  "matches": false,
+  "ticks": 5405,
+  "phase": "night30_m1",
+  "n30": "success",
+  "fin": true,
+  "puzzles": {
+   "W1": true,
+   "W2": true,
+   "P1": true,
+   "P2": true,
+   "P5": true
+  },
+  "escaped": [
+   "hai_lo",
+   "ti_sao"
+  ],
+  "canhGiac": 1,
+  "endingId": "none",
+  "utBag": [
+   "file_dull"
+  ]
+ },
+ "replay:m1a-stuck-guard-missed-p3.json": {
+  "matches": false,
+  "ticks": 5069,
+  "phase": "night30_m1",
+  "n30": "timeout",
+  "fin": true,
+  "puzzles": {
+   "W1": true,
+   "W2": true,
+   "P1": true,
+   "P2": true,
+   "P5": true
+  },
+  "escaped": [],
+  "canhGiac": 1,
+  "endingId": "none",
+  "utBag": [
+   "file"
+  ]
+ },
+ "stress": [
+  {
+   "levelId": "m1",
+   "actor": "ti_sao",
+   "ticks": 6000,
+   "actorViol": [],
+   "enemyViol": [],
+   "endPhase": "work_afternoon",
+   "clock": 957.8571428571429
+  },
+  {
+   "levelId": "m1",
+   "actor": "ut_ren",
+   "ticks": 6000,
+   "actorViol": [],
+   "enemyViol": [],
+   "endPhase": "work_afternoon",
+   "clock": 957.8571428571429
+  },
+  {
+   "levelId": "m1",
+   "actor": "hai_lo",
+   "ticks": 6000,
+   "actorViol": [],
+   "enemyViol": [],
+   "endPhase": "work_afternoon",
+   "clock": 957.8571428571429
+  },
+  {
+   "levelId": "full",
+   "actor": "ti_sao",
+   "ticks": 6000,
+   "actorViol": [],
+   "enemyViol": [],
+   "endPhase": "work_afternoon",
+   "clock": 891.5357142857142
+  },
+  {
+   "levelId": "full",
+   "actor": "thay_khai",
+   "ticks": 6000,
+   "actorViol": [],
+   "enemyViol": [],
+   "endPhase": "work_afternoon",
+   "clock": 891.5357142857142
+  }
+ ]
+}

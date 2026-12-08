@@ -31,6 +31,7 @@ export const TILE_DEFS: Record<string, TileDef> = {
   I: { name: 'Cửa sắt (mở)', frame: 5, solid: false, blocksSight: false, sound: null },
   i: { name: 'Cửa sắt (khóa)', frame: 5, solid: true, blocksSight: false, sound: 'iron' },
   V: { name: 'Ô thoáng 12 px', frame: 6, solid: true, blocksSight: true, sound: 'stone', crawl: true },
+  _: { name: 'Rào thấp / mép mái', frame: 8, solid: true, blocksSight: false, sound: null },
 };
 
 /** Ký tự dùng khi gặp ký tự lạ hoặc ngoài biên. */

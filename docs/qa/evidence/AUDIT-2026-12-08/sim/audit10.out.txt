@@ -1,0 +1,1 @@
+{"B1":[171.00097656249994,40],"B6":[171.00096130371094,24],"C1":[200,56],"C3_hailo":[170.9,56],"D5":{"behindPillar":false,"open":true,"gpos":[136,40,180]},"H2_cloneEq":true,"H2_hasInfinity":true}

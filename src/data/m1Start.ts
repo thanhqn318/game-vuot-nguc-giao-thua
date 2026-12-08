@@ -6,6 +6,7 @@ export interface M1StartConfig {
   startMinutes: number; // 5:30 = 330
   mainActor: ActorId;
   onlineSecondActor: ActorId;
+  playableActors: ActorId[];
   fixedSuspect: SuspectId;
   ganBo: Record<ActorId, number>;
   suspicion: Record<ActorId, number>;
@@ -27,6 +28,7 @@ export const M1_START: M1StartConfig = {
   startMinutes: 5 * 60 + 30,
   mainActor: 'ut_ren',
   onlineSecondActor: 'ti_sao',
+  playableActors: ['ti_sao', 'hai_lo', 'ut_ren'],
   fixedSuspect: 'tu_keo',
   ganBo: {
     ti_sao: 45,

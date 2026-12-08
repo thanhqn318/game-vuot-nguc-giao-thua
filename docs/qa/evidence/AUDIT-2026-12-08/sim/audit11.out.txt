@@ -1,0 +1,24 @@
+{
+ "KT5": {
+  "att": true,
+  "duong": "mai",
+  "fin": true,
+  "ending": "KT5"
+ },
+ "KT5bypass": {
+  "tile": [
+   45.5,
+   4.500000000000005
+  ],
+  "duong": "none",
+  "fin": false,
+  "ending": "none",
+  "end": {
+   "escaped": [
+    "ut_ren"
+   ],
+   "fin": false,
+   "ending": "none"
+  }
+ }
+}

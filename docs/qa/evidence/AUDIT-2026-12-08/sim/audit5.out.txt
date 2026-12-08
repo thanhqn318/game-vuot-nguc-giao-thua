@@ -1,0 +1,16 @@
+start ut tile(9.50,28.50) busy=null:0 caught=false cg=0 9,24=i 9,21=i sus=0
+moved up ut tile(9.50,25.50) busy=null:0 caught=false cg=0 9,24=i 9,21=i sus=0
+after unlock nu ut tile(9.50,25.50) busy=null:0 caught=false cg=0 9,24=I 9,21=i sus=0
+moved up2 ut tile(2.50,19.50) busy=null:0 caught=true cg=0 9,24=I 9,21=i sus=0
+after unlock 9,21 ut tile(2.50,19.50) busy=null:0 caught=true cg=0 9,24=I 9,21=i sus=0
+into buong nam ut tile(2.50,19.50) busy=null:0 caught=true cg=0 9,24=I 9,21=i sus=0
+[
+  'jump_phase',
+  'patrol_stuck g_dem30_k2',
+  'patrol_stuck g_dem30_k2',
+  'Út Rèn đã mở khóa buồng nữ!',
+  'patrol_stuck g_dem30_bailach',
+  'Út Rèn bị đưa vào hầm biệt giam (tịch thu Dũa).',
+  'Út Rèn bị bắt trong Đêm 30!',
+  'patrol_stuck g_dem30_k2'
+]

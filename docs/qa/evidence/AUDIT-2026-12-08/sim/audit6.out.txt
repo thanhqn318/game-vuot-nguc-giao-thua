@@ -1,0 +1,1 @@
+{"SCHEMA_VERSION":9,"phase":"meal","wOk":true,"status":"ok","sizeKB":"21.9","h0Equal":true,"afterEqual":false,"phaseAfter":["rollcall_afternoon","rollcall_afternoon"],"latestSlot":1,"keys":["vngt.save.1"]}

@@ -151,7 +151,8 @@ Lớp UI (nón nhìn, vòng tiếng, vùng che tiếng, dấu góc, bong bóng) 
 | Chỉ báo | Hình | Màu / trạng thái |
 |---|---|---|
 | **Nón nhìn** | Quạt (concept 5: 72 px / 70°, đêm 48 px; gác đứng 96 px / 50°). Lõi mờ dần ra ngoài, viền chấm 1 px | Bình thường: flame 25–30%. Nghi ngờ "?": viền maiGold. Đuổi "!": lõi tetRed 30%, viền liền. Bật/tắt được |
-| **Vòng tiếng (giọng V2/V3, tiếng động)** | Vòng **chấm** (3 px một chấm), elip 0.75 theo phối cảnh, sống 600 ms, mở rộng 0 → bán kính trong 150 ms | Paper. V3 thêm một vòng trong màu tetRed |
+| **Vòng tiếng (giọng V2/V3, tiếng động)** | Vòng **chấm** (3 px một chấm), elip 0.75 theo phối cảnh, sống 600 ms, mở rộng 0 → bán kính trong 150 ms | Paper. V3 thêm một vòng trong dày/đậm hơn 2 px màu `flame`/`maiGold`, không dùng `tetRed` (đỏ chỉ dành cho nguy thật theo quyết định Producer) |
+| **Vòng khóe mắt gác đứng (`guardPoint`)** | Vòng **chấm mờ** bán kính **2 ô (32 px)** quanh `guardPoint` | `flame`/`paper` mờ (cùng kiểu rìa chấm của nón nhìn); chuyển sang **nét đứt** khi đường nhìn tới điểm canh bị chặn (thùng, hơi nồi) hoặc khi gác rời chỗ |
 | **Tai lính** | Bong bóng 9×12 hình cái tai, đuôi chỉ xuống đầu lính | Paper và ink. Hiện khi lính nằm trong vòng tiếng |
 | **Vùng che tiếng** (lò rèn, bếp, nhà ăn, pháo) | Elip **sọc chéo thưa** cộng **viền gợn sóng đứt nét** | tiYellow 35%. Sọc và gợn sóng giúp người mù màu vẫn nhận ra (đọc bằng hoa văn, không bằng màu) |
 | **Khu hợp lệ / khả nghi / cấm** (GDD §9 "Chỉ báo khu") | Ô chữ cạnh đồng hồ trên HUD: **biểu tượng + chữ**, `"Khu của bạn: [Tên khu] · Hợp lệ / Khả nghi / Cấm"`. Biểu tượng `ui-zone-icons` (10×10, vẽ ×2): **tròn + dấu tích** = hợp lệ · **tam giác + "!"** = khả nghi · **bát giác + "X"** = cấm. Cũng hiện trên bản đồ (Tab). Không vẽ lên sàn | Nền ô: `paper` / `maiGold` / `tetRed` (chữ ink, riêng "Cấm" chữ paper). **An toàn cho người mù màu:** hình biểu tượng và chữ trạng thái mang nghĩa; màu chỉ là lớp thứ ba (đã thử ảnh xám + mô phỏng mù đỏ–lục trong `docs/preview/m1-hud.png`). Đổi trạng thái: ô nháy 2 lần (2 × 150 ms) |
@@ -226,7 +227,7 @@ Ba lớp nhận diện chồng nhau: **(1) đồ đội đầu, (2) khổ ngư�
 | Trạng thái | Khi nào | Ngọn (`ui-oil-lamp`) | Vòng (`ui-lamp-ring`) | Đọc không cần màu |
 |---|---|---|---|---|
 | **1. Bình thường** | Mức nói ≤ trần | Ngọn theo mức V0–V3 (vàng; V3 = khung 3/6), lay 2 khung | Khung 0/1/2 = trần V0/V1/V2 (khung 8 = trần V3 nếu `maxShownStrongMask = 3`) (1/2/3 cung liền `tiYellow`) | Số cung liền |
-| **2. Vượt trần hiển thị nhưng vẫn an toàn** | Nói cao hơn trần đang hiện (vd. V3 khi trần bị chặn ở V2, hoặc V2 khi không người nghe nào thật sự nghe tới) | Ngọn theo mức thật, tô **vàng mai** (V3 vàng: khung 7–8), **không đỏ** | Khung 5: 3 cung **đứt đoạn** `maiGold` (xích ink) | Cung đứt đoạn = "cẩn thận", không phải "nguy" |
+| **2. Vượt trần hiển thị nhưng vẫn an toàn** | Nói cao hơn trần đang hiện (vd. V3 khi trần bị chặn ở V2) | Ngọn theo mức thật, tô **vàng mai** (V3 vàng: khung 7–8), **không đỏ** | Khung 5: 3 cung **đứt đoạn** `maiGold` (xích ink) | Cung đứt đoạn = "cẩn thận", không phải "nguy" |
 | **3. Nguy thật** | Có người nghe (lính, gác, Cai Hứa, nghi phạm) nghe tới mức đang nói | Ngọn tô **`tetRed`** (V3 đỏ: 13–14; V2 đỏ: 9–10; V1 đỏ: 11–12) | Khung 3 (3 cung đỏ liền) ↔ khung 4 (tắt), nháy 2 × 150 ms rồi giữ khung 3 đến khi hạ giọng | Vòng nhấp nháy + ngọn bùng |
 | **4. Pháo nổ liền** (0:00–0:10 đêm 30, bảng chỉ dẫn "Pháo liền — nói được") | V3 được tính là an toàn | Ngọn theo mức thật, V3 tô vàng mai (7–8) | Khung 6 ↔ 7 (4 fps): 3 cung liền + **cung thứ 4 (V3)** sọc `fwPink`/`tetRed` + tia pháo `flame` lấp lánh | Có 4 cung + tia pháo (cung V3 sọc hồng/đỏ chỉ ở trạng thái này; cung V3 vàng trơn khung 8 chỉ khi `maxShownStrongMask = 3`) |
 

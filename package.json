@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview",
+    "sim:test": "node scripts/sim-test.mjs",
     "assets": "node scripts/art/font-test.mjs && node scripts/art/generate-m1-assets.mjs",
     "audio": "node scripts/audio/generate-audio.mjs"
   },

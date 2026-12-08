@@ -40,3 +40,44 @@ export const RECIPES: RecipeDef[] = [
   { id: 'R4', output: 'grapple', inputs: ['clothesline', 'scrap_iron'], craftMs: 8000 },
   { id: 'R5', output: 'fake_pass', inputs: ['paper', 'potato_stamp'], craftMs: 8000 },
 ];
+
+/** Hằng số thời gian và tầm tương tác vật phẩm / chế tạo (GDD §4.2, T-005 §5.2). */
+export const INTERACT_RULES = {
+  interactRadiusPx: 22,
+  pickupMs: 500,
+  giveDirectRangePx: 16,
+  giveCancelRangePx: 20,
+  giveDirectMs: 1000,
+  handoffBarsReachEdgePx: 8,
+  handoffBarsCenterMaxPx: 32,
+  handoffBarsCancelPx: 38,
+  handoffBarsMs: 1500,
+  pairTalkRangePx: 32,
+  teachKnockRangeTiles: 2,
+  teachKnockMs: 4000,
+  teachKnockFromMinutes: 720,
+  teachKnockToMinutes: 840,
+  stashMs: 1500,
+  unwrapBanhTetMs: 2000,
+  placeHerbPotMs: 1000,
+  herbPotDurationMs: 8000,
+  cookMs: 20000,
+  unlockNormalMs: 4000,
+  unlockIronMs: 8000,
+  pushCrateSpeedPx: 32,
+  pushCrateReachPx: 4,
+  clueReadMs: 1000,
+  visitGiveMs: 1000,
+  hammerFromMinutes: 720,
+  hammerToMinutes: 840,
+} as const;
+
+export const DAILY_LIMITS = {
+  herb_pot: 1,
+  banh_tet: 2,
+} as const;
+
+export const STASH_CAPACITIES = {
+  buong_nam: 4,
+  buong_nu: 2,
+} as const;

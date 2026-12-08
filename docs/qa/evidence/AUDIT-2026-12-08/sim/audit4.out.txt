@@ -1,0 +1,18 @@
+0 board_coracle 50 false false null firecrackers_odd false 280 88
+5 board_coracle 300 false false null firecrackers_odd false 280 88
+10 board_coracle 550 false false null firecrackers_odd false 280 88
+15 board_coracle 800 false false null firecrackers_odd false 280 88
+20 board_coracle 1050 false false null firecrackers_odd false 280 88
+25 board_coracle 1300 false false null firecrackers_odd false 280 88
+30 board_coracle 1550 false false null firecrackers_odd false 280 88
+35 board_coracle 1800 false false null firecrackers_odd false 280 88
+40 board_coracle 50 false false null firecrackers_odd false 280 88
+45 board_coracle 300 false false null firecrackers_odd false 280 88
+escaped [ 'ti_sao' ] cor 2 [
+  'Ngày 27 tháng Chạp: Bốn anh em bị giải vào lao.',
+  'Không còn dũa. Đêm 30 sẽ dùng dũa cùn (chậm hơn).',
+  '21:00 Đêm 30 Tết: 17 chùm pháo lẻ bắt đầu nổ rải tới 23:50.',
+  'jump_phase',
+  'teleport_px',
+  'Tí Sáo đã lên thúng thoát!'
+]

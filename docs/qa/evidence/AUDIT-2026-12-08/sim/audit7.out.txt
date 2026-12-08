@@ -1,0 +1,9 @@
+full firstDiverge 3301 [
+  '.enemies.8.stuckMs: 0 vs 50',
+  '.enemies.8.stuckCheckDist: 79.98118262687804 vs null'
+]
+m1 firstDiverge -1 []
+full-noinput firstDiverge 3301 [
+  '.enemies.8.stuckMs: 0 vs 50',
+  '.enemies.8.stuckCheckDist: 79.98118262687804 vs null'
+]

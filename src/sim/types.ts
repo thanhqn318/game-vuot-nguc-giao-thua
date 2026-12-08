@@ -35,7 +35,19 @@ export type PhaseId =
   | 'bath'
   | 'evening'
   | 'night'
+  | 'day30_montage'
+  | 'night30'
   | 'night30_m1';
+
+export type EndingId = 'none' | 'KT1' | 'KT2' | 'KT4' | 'KT5';
+
+export type Night30Phase =
+  | 'firecrackers_odd'
+  | 'quiet_newyear'
+  | 'h5_wait'
+  | 'continuous'
+  | 'sparse'
+  | 'alarm';
 
 export type ItemId =
   | 'wire'
@@ -60,10 +72,24 @@ export type StoryItemId =
   | 'ledger_3'
   | 'letter_blank'
   | 'letter_written'
-  | 'medicine';
+  | 'medicine'
+  | 'p5_note';
+
+export type PayloadItem = ItemId | 'p5_note' | null;
 
 export type NoiseActionLevel = 0 | 1 | 2 | 3; // N0..N3
 export type VoiceLevel = 0 | 1 | 2 | 3; // V0..V3
+export type PingKind = 'attention' | 'guard' | 'gather' | 'act_now';
+
+export interface PingMarker {
+  id: number;
+  kind: PingKind;
+  senderActorId: ActorId | null;
+  senderPlayerId: PlayerId;
+  x: number;
+  y: number;
+  remainingMs: number;
+}
 
 export type AiMode = 'schedule' | 'follow' | 'wait';
 
@@ -83,17 +109,171 @@ export interface HeldInput {
   interact: boolean; // giữ E
 }
 
+export interface CrawlState {
+  fromX: number;
+  fromY: number;
+  origX: number;
+  origY: number;
+  toX: number;
+  toY: number;
+  elapsedMs: number;
+}
+
+export interface TrailPoint {
+  x: number;
+  y: number;
+  cut?: boolean;
+}
+
+export interface EnemySight {
+  exposureMs: number;
+  seen: boolean;
+  lostMs: number;
+}
+
+export interface EscortState {
+  toX: number;
+  toY: number;
+  remainingMs: number;
+}
+
+export interface BusyMeta {
+  action: string;
+  interactId?: string;
+  tx?: number;
+  ty?: number;
+  targetActorId?: ActorId;
+  targetEnemyUid?: string;
+  suspectId?: SuspectId;
+  doc?: 'letter' | 'p5_note' | 'fake_pass';
+  spotIndex?: number;
+  product?: 'herb_pot' | 'banh_tet';
+  stashId?: 'buong_nam' | 'buong_nu';
+  stashOp?: 'put' | 'take';
+  bagIndex?: number;
+  stashIndex?: number;
+  hideBagIndex?: number;
+  hideStoryItemId?: StoryItemId;
+  handoffBars?: boolean;
+}
+
+export interface SuspectReportState {
+  suspectId: SuspectId;
+  targetActorId: ActorId;
+  remainingMs: number;
+  reason: string;
+}
+
+export interface KnockTap {
+  kind: '.' | '-' | '?';
+  atTick: number;
+}
+
+export interface KnockWordEntry {
+  sender: ActorId | 'ong_ca';
+  audioKey: 'wood' | 'bowl' | 'stone' | 'iron' | 'cellar';
+  words: string[];
+  rawPattern: string;
+  tick: number;
+  fromTx: number;
+  fromTy: number;
+}
+
+export interface KnockState {
+  taps: KnockTap[];
+  lastTapTick: number;
+  recentWords: KnockWordEntry[];
+  w3Stage: 'not_started' | 'part1_waiting_confirm' | 'part2_done';
+  confirmBuffer: string[];
+}
+
+export interface ActivePairTalk {
+  actors: [ActorId, ActorId];
+  lines: Array<{ speaker: string; text: string }>;
+  remainingMs: number;
+  eavesdropped: boolean;
+}
+
+export interface HaiLoPrivateState {
+  triggered: boolean;
+  modalOpen: boolean;
+  ownerPlayerId: PlayerId | null;
+  bannerRemainingMs: number;
+  choice: 'none' | 'khai' | 'im';
+}
+
+export interface H3State {
+  triggered: boolean;
+  active: boolean;
+  phase: 'intro' | 'deliberate' | 'tiebreak' | 'reveal' | 'done';
+  elapsedMs: number;
+  phaseTimerMs: number;
+  lineSlots: Record<ActorId, number>;
+  swapUsed: Record<ActorId, boolean>;
+  votes: Partial<Record<ActorId, 'a' | 'b' | 'c'>>;
+  accusedSuspect: Partial<Record<ActorId, SuspectId>>;
+  aiVotes: Partial<Record<ActorId, { choice: 'a' | 'b' | 'c'; persuaded: boolean; suspectId?: SuspectId }>>;
+  tieBrokenByMatch: boolean;
+  winningChoice: 'none' | 'a' | 'b' | 'c';
+  winningSuspect?: SuspectId;
+}
+
+export interface SearchlightState {
+  uid: string;
+  x: number;
+  y: number;
+  angleDeg: number;
+  sweepDir: 1 | -1;
+  minAngleDeg: number;
+  maxAngleDeg: number;
+  alertCooldownMs: number;
+  exposureByActor: Record<ActorId, number>;
+}
+
+export interface VoteCouncilState<TChoice extends string> {
+  triggered: boolean;
+  active: boolean;
+  phase: 'gather' | 'deliberate' | 'tiebreak' | 'reveal' | 'done';
+  gatherMs: number;
+  elapsedMs: number;
+  phaseTimerMs: number;
+  votes: Partial<Record<ActorId, TChoice>>;
+  aiVotes: Partial<Record<ActorId, { choice: TChoice; persuaded: boolean }>>;
+  tieBrokenByMatch: boolean;
+  winningChoice: TChoice | 'none';
+}
+
+export interface ConfrontationState {
+  triggered: boolean;
+  active: boolean;
+  pausedByGuard: boolean;
+  branch: 'none' | 'A' | 'B';
+  choice: 'none' | 'confess' | 'deny';
+}
+
 export interface PlayerSlot {
   id: PlayerId;
   name: string;
   /** Nhân vật đang cầm (null = đang xem/không cầm ai). */
   actorId: ActorId | null;
   input: HeldInput;
+  /** Giá trị interact của tick trước (để phát hiện sườn lên mở Chui). */
+  prevInteract: boolean;
   ready: boolean; // "Đợi đến sự kiện sau" (online)
   /** Bậc giọng 0–3 do máy người chơi đo (bậc A/B). Chơi đơn / bậc C luôn 0. */
   voiceLevel: VoiceLevel;
+  /** Đã tắt mic (M) khóa tới hết giai đoạn hiện tại. */
+  mutedUntilPhaseEnd: boolean;
+  /** Đuôi 1000 ms giữ bậc giọng trước khi im hẳn sau khi bấm Mute. */
+  muteTailMs: number;
+  muteTailLevel: VoiceLevel;
+  /** Hồi gửi thì thầm chữ / ping. */
+  textWhisperCooldownMs: number;
+  pingCooldownMs: number;
   /** seq lệnh cuối host đã xử lý (máy khách dùng để đối chiếu dự đoán). */
   lastSeq: number;
+  /** Số tick có giọng V1..V3 thực tế (hiện ở dòng thống kê Sự thật M3). */
+  totalVoiceActiveTicks: number;
 }
 
 export interface ActorState {
@@ -106,20 +286,46 @@ export interface ActorState {
   running: boolean;
   runStaminaMs: number;
   runCooldownMs: number;
+  /** Mức tiếng bước chân trong tick hiện tại (N0..N3). */
+  noiseLevel: NoiseActionLevel;
+  /** Đang Chui qua ô thoáng 'V' (null nếu không). */
+  crawl: CrawlState | null;
+  /** Đã phạt +40 cho lần ở liên tục hiện tại trong nơi cấm chưa. */
+  forbiddenPenaltyGiven: boolean;
   suspicion: number; // 0..100
   ganBo: number; // 0..100
   bag: ItemId[];
+  /** Mảng song song với `bag`: đồ hoặc `'p5_note'` giấu bên trong `banh_tet` (hoặc `null`). */
+  bagPayloads: PayloadItem[];
+  confiscatedBag: ItemId[];
+  confiscatedPayloads: PayloadItem[];
   storyItems: StoryItemId[];
   inCellar: boolean;
   cellarPhasesLeft: number;
   caughtNight30: boolean;
   aiMode: AiMode;
+  followLeader: ActorId | null;
+  followSeq: number;
+  trail: TrailPoint[];
+  aiStuckMs: number;
+  bubble: { text: string; remainingMs: number } | null;
+  skillCooldownMs: number;
+  flaggedForSearchToday: boolean;
+  searchLampActive: boolean;
+  escort: EscortState | null;
   busyActionId: string | null;
   busyProgressMs: number;
   busyTargetMs: number;
+  busyMeta: BusyMeta | null;
   /** Suy ra mỗi tick (để HUD đọc, không cần tính lại ở scene). */
   maskReduction: 0 | 1 | 2 | 3;
-  safeCeiling: 0 | 1 | 2;
+  safeRaw: VoiceLevel;
+  safeCeiling: VoiceLevel;
+  voiceRollcallCooldownMs: number;
+  textWhisperMs: number;
+  disperseOrderRemainingMs: number;
+  disperseOrderPos: Vec2 | null;
+  disperseOrderGuardUid: string | null;
 }
 
 export interface EnemyState {
@@ -135,13 +341,43 @@ export interface EnemyState {
   alertState: 'idle' | 'pause' | 'suspicious' | 'investigate' | 'chase' | 'chatted' | 'guarding';
   stateTimerMs: number;
   investigateTarget: Vec2 | null;
+  /** Chỗ đứng gốc của lính canh (quay về đây sau Đi xem, kẹp rời <= 6 ô). */
+  postOrigin: Vec2;
+  /** Điểm canh của gác đứng (tâm vòng khóe mắt 2 ô, GDD 5.8.3 ý 5). */
+  guardPoint: Vec2;
+  leaveOrigin: Vec2 | null;
+  savedAngleDeg: number;
+  lookBaseDeg: number;
+  postAngles?: number[];
+  postDwellMs?: number;
+  postAngleIndex: number;
+  postTurnTimerMs: number;
+  returnTrail: Vec2[];
+  returning: boolean;
+  stuckMs: number;
+  stuckCheckDist: number;
+  sight: Record<ActorId, EnemySight>;
+  peripheralExposure: Record<ActorId, number>;
   spokenVoiceAccumMs: number;
   spokenVoiceWindowMs: number;
   firstV3UsedThisPhase: boolean;
+  v3BurstOpen: boolean;
   /** Hồi "Đi xem do giọng" của RIÊNG lính này (ms còn lại; GDD 5.8.3, VOICE_PARAMS.react.voiceInvestigateCooldownMs). */
   voiceInvestigateCooldownMs: number;
   /** Luật tùy chọn rules.watchSpeaker: nhân vật lính đang đứng canh (nón bám theo). null = không. */
   watchActor: ActorId | null;
+  /** Bong bóng trên đầu lính ("…", "?", "!", "Im!", "Tản ra!"). */
+  bubble: { text: string; remainingMs: number } | null;
+  /** Hồi quay mặt tại chỗ 8000 ms (C3). */
+  voiceTurnCooldownMs: number;
+  /** Lý do đang Đi xem hiện tại & thông tin người nói cho metrics T1–T5. */
+  investigateReason: 'noise_n2' | 'whistle' | 'voice' | null;
+  investigateSpeakerActorId: ActorId | null;
+  investigateSpeakerPlayerId: PlayerId | null;
+  investigateInMask: boolean;
+  /** Đuổi theo giọng ở Đêm 30 (chaseSpeed 85 px/s trong trackMs 5000 ms). */
+  chaseTargetActorId: ActorId | null;
+  chaseRemainingMs: number;
 }
 
 export interface GameFlags {
@@ -184,9 +420,38 @@ interface CommandBase {
 export type Command =
   | (CommandBase & { type: 'input'; input: HeldInput })
   | (CommandBase & { type: 'switch_actor'; actorId: ActorId })
+  | (CommandBase & { type: 'ai_order' })
   | (CommandBase & { type: 'skill' })
   | (CommandBase & { type: 'skip_phase' })
+  | (CommandBase & { type: 'give_item'; targetActorId: ActorId; bagIndex?: number; storyItemId?: StoryItemId })
+  | (CommandBase & { type: 'handoff_bars'; targetActorId: ActorId; bagIndex?: number; storyItemId?: StoryItemId })
+  | (CommandBase & { type: 'stash_op'; stashId: 'buong_nam' | 'buong_nu'; op: 'put' | 'take'; bagIndex?: number; stashIndex?: number })
+  | (CommandBase & { type: 'kitchen_cook'; product: 'herb_pot' | 'banh_tet'; hideBagIndex?: number; hideStoryItemId?: StoryItemId })
+  | (CommandBase & { type: 'unwrap_banh_tet'; bagIndex: number })
+  | (CommandBase & { type: 'place_herb_pot'; bagIndex?: number })
+  | (CommandBase & { type: 'knock_tap'; durationMs?: number; quickWord?: string })
+  | (CommandBase & { type: 'knock_flush' })
+  | (CommandBase & { type: 'w3_start' })
+  | (CommandBase & { type: 'pair_talk'; targetActorId: ActorId })
+  | (CommandBase & { type: 'hai_lo_choice'; choice: 'khai' | 'im' })
+  | (CommandBase & { type: 'h3_swap'; dir: -1 | 1 })
+  | (CommandBase & { type: 'h3_vote'; choice: 'a' | 'b' | 'c'; suspectId?: SuspectId })
+  | (CommandBase & { type: 'h1_vote'; choice: 'a' | 'b' | 'c' })
+  | (CommandBase & { type: 'h5_vote'; choice: 'a' | 'b' })
+  | (CommandBase & { type: 'khai_explain'; targetActorId: ActorId })
+  | (CommandBase & { type: 'khai_write'; doc: 'letter' | 'p5_note' | 'fake_pass' })
+  | (CommandBase & { type: 'plant_fake_rumor'; suspectId: SuspectId })
+  | (CommandBase & { type: 'w1_guess_brick'; brickIndex: number })
+  | (CommandBase & { type: 'w4_guess_spot'; spotIndex: number })
+  | (CommandBase & { type: 'confront_start' })
+  | (CommandBase & { type: 'confront_choice'; choice: 'confess' | 'deny' })
+  | (CommandBase & { type: 'bay_than_action'; op: 'give_medicine' | 'give_p5_backup' | 'show_pass' })
+  | (CommandBase & { type: 'request_clinic_visit' })
   | (CommandBase & { type: 'voice_level'; level: VoiceLevel })
+  | (CommandBase & { type: 'whisper_text'; text: string })
+  | (CommandBase & { type: 'send_ping'; kind: PingKind; x: number; y: number })
+  | (CommandBase & { type: 'toggle_mute'; muted: boolean })
+  | (CommandBase & { type: 'set_ears_on'; earsOn: boolean })
   | (CommandBase & { type: 'debug'; op: DebugOp });
 
 /**
@@ -195,6 +460,7 @@ export type Command =
  */
 export type DebugOp =
   | { kind: 'teleport'; actorId: ActorId; tx: number; ty: number }
+  | { kind: 'teleport_px'; actorId: ActorId; x: number; y: number }
   | { kind: 'set_clock'; minutes: number }
   | { kind: 'jump_phase'; phase: PhaseId }
   | { kind: 'skip_phase' }
@@ -236,6 +502,33 @@ export interface GameState {
     buong_nam: ItemId[];
     buong_nu: ItemId[];
   };
+  stashPayloads: {
+    buong_nam: PayloadItem[];
+    buong_nu: PayloadItem[];
+  };
+  visitRoom: Record<ActorId, { used: boolean; active: boolean; elapsedMs: number }>;
+  pendingReinforcements: Array<{ tier: 'T1' | 'T2'; remainingMs: number }>;
+  dailyPickups: Record<string, boolean>;
+  dailyCrafted: { herb_pot: number; banh_tet: number };
+  pickedUpOnce: Record<string, boolean>;
+  unlockedScheduleTiles: Record<string, boolean>;
+  h3Active: boolean;
+  talkedPairsToday: string[];
+  talkedActorsToday: ActorId[];
+  dayChuProgress: number;
+  taughtKnockActors: ActorId[];
+  utRecognizedSuspect: boolean;
+  eavesdropRaidDone: boolean;
+  lastVoiceSpeakers: Array<{ actorId: ActorId; lastTick: number; level: VoiceLevel }>;
+  pings: PingMarker[];
+  nextPingId: number;
+  suspectReport: SuspectReportState | null;
+  knockState: KnockState;
+  activePairTalk: ActivePairTalk | null;
+  haiLoPrivate: HaiLoPrivateState;
+  h3State: H3State;
+  h3Confessor: ActorId | null;
+  meetingLogs: string[];
   wordsLearned: string[];
   cluesRead: string[];
   puzzlesSolved: Record<string, boolean>;
@@ -247,6 +540,46 @@ export interface GameState {
   h3Choice: 'none' | 'a' | 'c';
   night30BarsCut: number;
   night30BarsLifted: number;
+  night30UncoveredFileMs: number;
+  night30UncoveredCooldownMs: number;
+  night30AlertBannerMs: number;
+  night30ConfessorReleased: boolean;
+  night30EscapedActors: ActorId[];
+  night30Outcome: 'none' | 'success' | 'alarm' | 'timeout';
+  night30FileUncoveredFlashMs: number;
   night30Finished: boolean;
+  // --- M2 Full Fields ---
+  endingId: EndingId;
+  night30Phase: Night30Phase;
+  night30NuBarsUnlocked: boolean;
+  night30WorkshopUnlocked: boolean;
+  night30GrappleAttached: boolean;
+  night30SideGateOpenMs: number;
+  night30AlarmCountdownMs: number;
+  night30H5Resolved: boolean;
+  h1State: VoteCouncilState<'a' | 'b' | 'c'>;
+  h5State: VoteCouncilState<'a' | 'b'>;
+  confrontation: ConfrontationState;
+  signFishSeen: boolean;
+  signWallSeen: boolean;
+  fakeCluePlantedTo: Partial<Record<SuspectId, boolean>>;
+  fakeClueTriggeredBy: SuspectId | null;
+  khaiExplainUsedToday: boolean;
+  khaiP3Shared: boolean;
+  utRecognizedDay: 27 | 28 | 29 | null;
+  eavesdropSpotLabel: string | null;
+  cellarRiddlesSolved: number;
+  w1Solved: boolean;
+  w2Solved: boolean;
+  w4Solved: boolean;
+  w4UnlockedAtNight29: boolean;
+  w4CheckedSpots: number[];
+  coracleSpotIndex: number;
+  puzzleFirstOpenTick: Record<string, number>;
+  clinicPassActorToday: ActorId | null;
+  searchlights: SearchlightState[];
+  puzzlesDone: Record<string, 'none' | 'done' | 'backup'>;
+  playableActors: ActorId[];
+  nextFollowSeq: number;
   logs: SimLogEntry[];
 }

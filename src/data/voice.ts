@@ -18,7 +18,7 @@ export const VOICE_PARAMS = {
   },
   meter: { frameMs: 25, bandHz: [300, 3400] as const, attackMs: 40, releaseMs: 400 },
   vad: { bandRatio: 0.6, minMs: 200, minAboveFloorDb: 8, belowWDb: 4 },
-  floor: { windowMs: 5000, /** M1: null = không trần (chỉ ghi log); M3: +6 */ capDb: null as number | null },
+  floor: { windowMs: 5000, /** M1: null; M3: +6 */ capDb: 6 as number | null },
   level: { upMs: 200, upMsV3: 400, downMs: 600, v3AboveNDb: 8 },
   duck: { thresholdDb: -12, raiseDb: 6, releaseMs: 300 },
   net: { levelHz: 5, safeCeilingMs: 200 },
@@ -67,6 +67,8 @@ export const VOICE_PARAMS = {
     postInvestigatesVoice: false,
     /** Hồi "Đi xem do giọng" theo TỪNG lính, tính từ lúc lính về lộ trình (EnemyState.voiceInvestigateCooldownMs). */
     voiceInvestigateCooldownMs: 20000,
+    /** Hồi quay mặt tại chỗ khi nghe giọng nói (GDD 5.8.3 C3). */
+    postTurnCooldownMs: 8000,
   },
 
   /** Trần an toàn hiển thị trên đèn dầu (5.8.3). */
@@ -122,7 +124,7 @@ export const VOICE_PARAMS = {
     hintAt: 50,
   },
   text: { whisperTiles: 2, maxChars: 60, baseMs: 1000, perCharMs: 50, cooldownMs: 1500, bubbleMs: 4000 },
-  ping: { tiles: 16, cooldownMs: 2000 },
+  ping: { tiles: 16, cooldownMs: 2000, durationMs: 4000 },
   mute: { tailMs: 1000, lockUntil: 'phase_end' as const },
   duo: { targetShare: 0.6, fallbackTiles: 20 },
 };

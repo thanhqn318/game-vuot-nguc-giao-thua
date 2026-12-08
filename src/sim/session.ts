@@ -1,7 +1,7 @@
 import { VOICE_PARAMS } from '../data/voice';
 import { stepSimulation, TICK_MS } from './engine';
 import { MetricsLog } from './metrics';
-import { cloneState, createM1InitialState, NewGameParams, stateHash } from './state';
+import { cloneState, createInitialState, NewGameParams, stateHash } from './state';
 import { Command, CommandDraft, GameState, PlayerId } from './types';
 
 /**
@@ -39,7 +39,7 @@ export class SimSession {
 
   constructor(params: NewGameParams, initial?: GameState) {
     this.params = params;
-    this.state = initial ? cloneState(initial) : createM1InitialState(params);
+    this.state = initial ? cloneState(initial) : createInitialState(params);
   }
 
   /** Thêm lệnh của một người chơi; áp ở tick kế tiếp. Trả về lệnh đầy đủ (có seq/tick). */
@@ -109,7 +109,7 @@ export class SimSession {
  * `untilTick` mặc định = rec.ticks. Trả về trạng thái cuối + hash để so với rec.finalHash.
  */
 export function replayRecording(rec: Recording, untilTick = rec.ticks): { state: GameState; hash: string; matches: boolean } {
-  const state = createM1InitialState(rec.params);
+  const state = createInitialState(rec.params);
   const byTick = new Map<number, Command[]>();
   for (const c of rec.commands) {
     const list = byTick.get(c.tick) ?? [];
