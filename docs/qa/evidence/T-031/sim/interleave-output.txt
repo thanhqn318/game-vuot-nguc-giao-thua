@@ -1,0 +1,2 @@
+sau tiếng của p2: ["ti_sao:."] taps . tapsBy ut_ren
+kết quả: ["ti_sao:.","ut_ren:.","ti_sao:-"] (mong đợi có "ti_sao:.-" = Đi)

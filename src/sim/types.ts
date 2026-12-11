@@ -190,10 +190,13 @@ export interface KnockState {
   /** Tick NHẢ phím của tiếng gõ tay gần nhất (mốc đo im lặng ngắt từ/hết câu). */
   lastTapTick: number;
   /**
-   * T-030: tick người chơi BẤM xuống (lệnh `knock_press`) mà chưa nhả. Có mặt = đang giữ phím →
-   * không ngắt từ/câu. Tùy chọn (vắng mặt khi không giữ) để hash các ván cũ không đổi.
+   * T-030/T-031: tick mỗi NHÂN VẬT bấm xuống (lệnh `knock_press`) mà chưa nhả — riêng từng nhân vật để hai
+   * người gõ ở hai góc không xóa/treo phím của nhau. Nhân vật đang giữ → không ngắt từ của chính nó / không
+   * hết câu. Tùy chọn (vắng mặt khi không ai giữ) để hash các ván cũ không đổi.
    */
-  pressTick?: number;
+  pressTicks?: Partial<Record<ActorId, number>>;
+  /** T-031: nhân vật đã gõ các tiếng đang chờ trong `taps` — từ chốt sau được ghi cho đúng người này. */
+  tapsBy?: ActorId;
   /** T-030: đang trong một câu gõ tay (đã chốt ≥ 1 từ, chưa im ≥ sentenceBreakMs). Vắng mặt = không. */
   sentenceOpen?: boolean;
   recentWords: KnockWordEntry[];
@@ -447,6 +450,8 @@ export type Command =
   | (CommandBase & { type: 'knock_flush' })
   /** T-030: bấm xuống nút gõ (bắt đầu giữ). `knock_tap` với `durationMs` là lúc nhả. */
   | (CommandBase & { type: 'knock_press' })
+  /** T-031: hủy cú giữ đang dở (rời góc gõ, đóng bàn, mở chat, tạm dừng, đổi nhân vật) — không ghi tiếng gõ. */
+  | (CommandBase & { type: 'knock_cancel' })
   | (CommandBase & { type: 'w3_start' })
   | (CommandBase & { type: 'pair_talk'; targetActorId: ActorId })
   | (CommandBase & { type: 'hai_lo_choice'; choice: 'khai' | 'im' })

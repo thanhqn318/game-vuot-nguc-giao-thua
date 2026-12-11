@@ -51,8 +51,8 @@ export const W3_STORY = {
   part2Frames: [
     'Ông Cả: (gõ) Có. "Đi được thì đi. Đừng gõ chào tui. Tui nghe bước là biết."',
     'Ông Cả: (gõ) Ai · Đi · Đêm. "Có người đi ngang hầm ban đêm, lên văn phòng."',
-    'Ông Cả: "Tui không thấy mặt. Tui nghe bước — ba nhịp ngắn, nhanh, liền nhau."',
-    'Ông Cả: "Bước người kéo xe. Tui nghe hoài ngoài chợ. Ban ngày để ý coi ai đi như rứa."',
+    'Ông Cả: "Tui không thấy mặt. Tui nghe bước — hai chặp, ba bước dồn nhanh."',
+    'Ông Cả: "Bước người kéo xe, nghe hoài ngoài chợ. Ban ngày coi ai đi như rứa."',
   ],
   /**
    * Manh mối 2: nhịp bước Ông Cả gõ lại sau câu xác nhận — khoảng cách (ms) sau mỗi tiếng gõ.
@@ -63,7 +63,7 @@ export const W3_STORY = {
    */
   footstepTapDurationsMs: [180, 180, 450, 180, 180] as const,
   footstepPattern: '......',
-  footstepLabel: 'nhịp bước ···  ··· (bước ngắn, nhanh, dồn)',
+  footstepLabel: 'nhịp bước: 3 bước · nghỉ · 3 bước (dồn nhanh)',
   /** T-024: bảng gõ hiện lần lượt 4 câu part1Frames, mỗi câu (ms); bấm vào chữ để sang câu sau. */
   subtitleFrameMs: 5000,
 } as const;

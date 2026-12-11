@@ -94,6 +94,8 @@ export class WorldScene extends Phaser.Scene {
   private prevKnockKeyHeld = false;
   /** T-030: `this.time.now` lúc bấm xuống để gõ; −1 = không đang giữ để gõ. */
   private knockPressAt = -1;
+  /** T-031: nhân vật đang giữ E để gõ — đổi nhân vật giữa chừng thì hủy cú giữ. */
+  private knockPressActor: ActorId | null = null;
   private lastVoiceLevel: VoiceLevel = 0;
   private followed: ActorId | null = null;
   private activeSaveSlot: SaveSlotIndex = 1;
@@ -219,6 +221,7 @@ export class WorldScene extends Phaser.Scene {
     this.requireInteractRelease = false;
     this.prevKnockKeyHeld = false;
     this.knockPressAt = -1;
+    this.knockPressActor = null;
     this.lastVoiceLevel = 0;
     this.followed = null;
     this.switching = false;
@@ -483,17 +486,23 @@ export class WorldScene extends Phaser.Scene {
     const atKnock = Boolean(actor && isAtKnockSpot(state, actor));
     const boardOpen = Boolean(this.registry.get(REGISTRY_KNOCK_PANEL));
 
+    // T-031: đang giữ mà rời góc gõ / đóng bàn / đổi nhân vật → HỦY cú giữ (không ghi tiếng gõ, sim chạy lại
+    // đồng hồ ngắt từ ngay). Phím vẫn đang giữ thì phải nhả ra mới tương tác tiếp, tránh E lỡ tay mở thứ khác.
+    if (this.knockPressAt >= 0 && (!boardOpen || !atKnock || aid !== this.knockPressActor)) {
+      this.cancelKnockKey();
+      if (keyHeld) this.requireInteractRelease = true;
+    }
+
     if (boardOpen && atKnock) {
       if (justDown && this.knockPressAt < 0) {
         this.knockPressAt = this.time.now;
+        this.knockPressActor = aid;
         this.sendCmd({ type: 'knock_press', playerId: pid });
       } else if (!keyHeld && this.knockPressAt >= 0) {
         this.releaseKnockKey();
       }
       return { ...held, interact: false };
     }
-    // Rời góc gõ / đóng bàn gõ khi đang giữ → coi như nhả.
-    if (this.knockPressAt >= 0) this.releaseKnockKey();
 
     if (!boardOpen && justDown && actor && findNearestInteractable(state, actor)?.kind === 'knock') {
       this.registry.set(REGISTRY_KNOCK_PANEL, true);
@@ -510,13 +519,27 @@ export class WorldScene extends Phaser.Scene {
   private releaseKnockKey(): void {
     const dur = Math.max(0, Math.round(this.time.now - this.knockPressAt));
     this.knockPressAt = -1;
+    this.knockPressActor = null;
     this.sendCmd({ type: 'knock_tap', playerId: this.localPlayerId(), durationMs: dur });
+  }
+
+  /** T-031: bỏ cú giữ E đang dở (rời góc, đóng bàn, mở chat, tạm dừng, đổi nhân vật) — không ghi tiếng gõ. */
+  private cancelKnockKey(): void {
+    if (this.knockPressAt < 0) return;
+    this.knockPressAt = -1;
+    this.knockPressActor = null;
+    this.sendCmd({ type: 'knock_cancel', playerId: this.localPlayerId() });
   }
 
   private readInputIntoCommands(deltaMs: number): void {
     if (this.replaying) return;
     const whisperOpen = Boolean(this.registry.get(REGISTRY_WHISPER_OPEN));
     this.keyboard.setBlocked(whisperOpen);
+    // T-031: mở ô chat khi đang giữ E gõ → hủy cú giữ (bàn phím bị khóa nên sẽ không thấy lệnh nhả thật).
+    if (whisperOpen && this.knockPressAt >= 0) {
+      this.cancelKnockKey();
+      this.prevKnockKeyHeld = false;
+    }
 
     const pid = this.localPlayerId();
     const state = this.currentState();
@@ -538,11 +561,18 @@ export class WorldScene extends Phaser.Scene {
     const pausedOnline = this.peerSession?.currentPauseState.status === 'paused';
     const pausedSolo = !this.peerSession && Boolean(this.registry.get(REGISTRY_SOLO_PAUSE));
     if (pausedOnline || pausedSolo) {
+      // T-031: tạm dừng khi đang giữ E gõ → hủy cú giữ; sau khi tiếp tục phải nhả E rồi bấm lại.
+      if (this.knockPressAt >= 0) {
+        this.cancelKnockKey();
+        this.requireInteractRelease = true;
+      }
       return;
     }
 
     if (acts.switchTo) {
       if (held.interact) this.requireInteractRelease = true;
+      // T-031: hủy cú giữ của nhân vật cũ TRƯỚC lệnh đổi, để lệnh nhả không bị tính cho nhân vật mới.
+      this.cancelKnockKey();
       this.sendCmd({ type: 'switch_actor', playerId: pid, actorId: acts.switchTo });
     }
     if (acts.aiOrder) this.sendCmd({ type: 'ai_order', playerId: pid });
@@ -959,7 +989,9 @@ export class WorldScene extends Phaser.Scene {
         this.staminaFill.setVisible(false);
       }
 
-      const prompt = getInteractPrompt(state, cur);
+      const prompt = getInteractPrompt(state, cur, {
+        knockBoardOpen: Boolean(this.registry.get(REGISTRY_KNOCK_PANEL)),
+      });
       if (prompt) {
         this.interactCornerMarker.lineStyle(1, 0xf2e8d0, 1);
         this.interactCornerMarker.strokeRect(prompt.x - prompt.w / 2, prompt.y - prompt.h / 2, prompt.w, prompt.h);

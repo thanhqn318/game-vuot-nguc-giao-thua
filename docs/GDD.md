@@ -395,6 +395,7 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 | Đồ | · — · | Hai Lò dạy, tối 27 |
 | Bếp | · — — | Hai Lò dạy, tối 27 |
 
+- **Trạng thái nhấn gõ theo từng nhân vật:** thời điểm bắt đầu giữ, chuỗi nhịp đang gõ và đồng hồ ngắt từ/hết câu lưu **riêng cho mỗi nhân vật** (mỗi máy/người chơi điều khiển). Online, hai người gõ cùng lúc không cắt, không trộn nhịp của nhau.
 - Mọi từ là chuỗi 2–3 nhịp duy nhất, không từ nào là tiền tố gây nhầm khi đã **ngắt từ**: một từ kết thúc khi ngừng gõ ≥ 700 ms; ngừng ≥ 1500 ms = hết câu. Chuỗi không khớp từ nào: hiện "?" (không phạt).
 - **Nhịp phát lại** (Ông Cả, phát lại cụm gõ; `KNOCK_PLAYBACK`, tính khởi phát → khởi phát). Mẫu âm (AUDIO.md): ngắn tắt ~120 ms (cellar 0,24 s), dài ngân ~440–480 ms (cellar 0,56 s).
 
@@ -1354,5 +1355,6 @@ Số dòng là số dòng ở v1.6.
 - **Không đổi:** luật M1a, T-012, ba đề xuất cắt (vẫn chờ chủ dự án). Lệch xưng hô/H2–H4/§14 lịch sử trong `story.md` là việc của `narrative-writer` (R2, XS).
 
 ### Sửa đợt 7 (`game-designer`, T-030 G1 — QA `docs/qa/T-017-T-024.md`)
-- **G1 (nhịp bước trùng từ "Ai"):** §5.5 thêm mục **Nhịp bước**: luật 4–6 tiếng, 2 chu kỳ, nghỉ giữa chu kỳ 240–450 ms; bảng nhịp 3 nghi phạm. Tư Kéo đổi từ `···` 90/90/90 (= "Ai") thành `··· ···` 60/60/240/60/60 (`puzzles.ts` `W3_STORY`). Nhịp của Đồ Lương (story "dài, ngắn" = "Đợi") và Năm Cười ("ngắn, ngắn, dài" = "Đâu") cũng trùng từ → đã chốt nhịp mới cho M2.
+- **G1 (nhịp bước trùng từ "Ai"):** §5.5 thêm mục **Nhịp bước**: luật 4–6 tiếng, 2 chu kỳ (số ms hiện hành: xem dòng dưới và bảng §5.5). Tư Kéo đổi từ `···` (= "Ai") thành `··· ···` 180/180/450/180/180 (`puzzles.ts` `W3_STORY`; số cũ đợt này đã thay ở dòng dưới). Nhịp của Đồ Lương (story "dài, ngắn" = "Đợi") và Năm Cười ("ngắn, ngắn, dài" = "Đâu") cũng trùng từ → đã chốt nhịp mới cho M2.
 - **Nghe được bằng tai (T-012/T-030):** khoảng 90/220 ms trong từ ngắn hơn tiếng ngân mẫu dài (~0,48 s) nên chồng tiếng. `KNOCK_PLAYBACK` đổi 90/220/900/1800 → **300/650/1200/2400** (bảng "Nhịp phát lại" ở §5.5). Nhịp bước Tư Kéo 60/60/240/60/60 → **180/180/450/180/180**; luật nhịp bước: bước 150–220 ms, nghỉ chu kỳ 450–650 ms, tiếng dài chỉ ở cuối chu kỳ; Đồ Lương [M2] → `·· ··` 150/520/150, Năm Cười [M2] → `··— ··—` 200/200/650/200/200. Ngưỡng nhập của người chơi (`KNOCK_TIMING`) không đổi.
+- **Dọn số cũ + gõ theo nhân vật:** dòng G1 bỏ số nhịp cũ (chỉ còn 180/180/450/180/180; số cũ chỉ còn ở dòng lịch sử "đổi … →" ngay trên); §5.5 thêm luật trạng thái nhấn gõ lưu riêng từng nhân vật (cho online).

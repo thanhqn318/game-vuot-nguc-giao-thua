@@ -847,14 +847,130 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
     setClock(kp, 12, 30); step(kp, 1);
     kp.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
     step(kp, 1);
-    const ignoredAway = kp.state.knockState.pressTick === undefined;
+    const ignoredAway = kp.state.knockState.pressTicks === undefined;
     teleportPx(kp, 'ti_sao', knockSpot.x, knockSpot.y); step(kp, 1);
     kp.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
     step(kp, 1);
-    const heldAtSpot = kp.state.knockState.pressTick !== undefined;
+    const heldAtSpot = kp.state.knockState.pressTicks?.ti_sao !== undefined;
     step(kp, Math.ceil(KNOCK_INPUT.maxHoldMs / 50) + 1);
-    const autoReleased = kp.state.knockState.pressTick === undefined;
+    const autoReleased = kp.state.knockState.pressTicks === undefined;
     check('T030-knock-press-guards', ignoredAway && heldAtSpot && autoReleased, `away=${ignoredAway} held=${heldAtSpot} auto=${autoReleased}`);
+  }
+
+  // T-031 (L2): đang giữ E rồi rời góc gõ / đổi nhân vật / hủy → cú giữ bị bỏ (không ghi tiếng), đồng hồ ngắt từ
+  // chạy lại ngay; tiếng đang chờ luôn ghi cho người đã gõ (không rơi sang Hai Lò). Online: cú giữ riêng từng nhân vật.
+  {
+    const awaySpot = tileToPx(46, 10);
+    const mk31 = (actor: ActorId = 'ti_sao') => {
+      const s = makeM1(actor);
+      setClock(s, 12, 30); step(s, 1);
+      teleportPx(s, actor, knockSpot.x, knockSpot.y); step(s, 1);
+      return s;
+    };
+    const entries = (s: SimSession) =>
+      s.state.knockState.recentWords.filter((e) => e.sender !== 'ong_ca').map((e) => `${e.sender}:${e.rawPattern}`);
+
+    // (a) Tái hiện QA: gõ "." rồi bấm giữ, đi khỏi góc (vẫn giữ), lệnh nhả tới khi đã ở xa → bị từ chối.
+    const wa = mk31();
+    wa.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wa, 2);
+    wa.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 100 }); step(wa, 1); // "." chờ chốt
+    const releaseTick = wa.state.tick;
+    step(wa, 3);
+    wa.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wa, 2);
+    const heldBeforeWalk = wa.state.knockState.pressTicks?.ti_sao !== undefined;
+    teleportPx(wa, 'ti_sao', awaySpot.x, awaySpot.y); step(wa, 1);
+    const prunedOnLeave = wa.state.knockState.pressTicks === undefined;
+    wa.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 500 }); step(wa, 1); // nhả ở xa → từ chối
+    const pendingAfterReject = wa.state.knockState.taps.map((t) => t.kind).join('');
+    let flushTick = -1;
+    for (let i = 0; i < 80 && flushTick < 0; i++) {
+      step(wa, 1);
+      if (entries(wa).length > 0) flushTick = wa.state.tick;
+    }
+    const flushDelayMs = (flushTick - releaseTick) * 50;
+    const ew = entries(wa);
+    check(
+      'T031-walkaway-cancels-press',
+      heldBeforeWalk && prunedOnLeave && pendingAfterReject === '.' && flushTick > 0 && flushDelayMs <= 800 &&
+        ew.length === 1 && ew[0] === 'ti_sao:.',
+      `held=${heldBeforeWalk} pruned=${prunedOnLeave} pending=${pendingAfterReject} delay=${flushDelayMs} entries=${JSON.stringify(ew)}`
+    );
+
+    // (b) `knock_cancel` (đóng bàn / mở chat / tạm dừng) ở ngay góc: không ghi tiếng, đồng hồ chạy lại
+    const wb = mk31();
+    wb.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wb, 2);
+    wb.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 100 }); step(wb, 2);
+    wb.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wb, 4);
+    wb.enqueue({ type: 'knock_cancel', playerId: LOCAL_PLAYER }); step(wb, 1);
+    const cancelled = wb.state.knockState.pressTicks === undefined && wb.state.knockState.taps.length === 1;
+    step(wb, 10); // tổng im ~800 ms kể từ lúc nhả "."
+    const eb = entries(wb);
+    check(
+      'T031-cancel-no-tap',
+      cancelled && eb.length === 1 && eb[0] === 'ti_sao:.',
+      `cancelled=${cancelled} entries=${JSON.stringify(eb)}`
+    );
+
+    // (c) Đổi nhân vật khi đang giữ: cú giữ của người cũ bị bỏ; lệnh nhả sau đó (của Hai Lò ở xa) không ghi gì.
+    //     Tiếng "." đang chờ vẫn được chốt cho Tí Sáo, không phải Hai Lò.
+    const wc = mk31();
+    wc.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wc, 2);
+    wc.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 100 }); step(wc, 2);
+    wc.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER }); step(wc, 2);
+    teleportPx(wc, 'hai_lo', awaySpot.x, awaySpot.y); step(wc, 1);
+    switchActor(wc, 'hai_lo'); step(wc, 1);
+    const switchedCancelled = wc.state.knockState.pressTicks === undefined;
+    wc.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 400 }); step(wc, 1);
+    step(wc, 16);
+    const ec = entries(wc);
+    check(
+      'T031-switch-actor-cancels-press',
+      wc.state.players[LOCAL_PLAYER].actorId === 'hai_lo' && switchedCancelled && ec.length === 1 && ec[0] === 'ti_sao:.',
+      `actor=${wc.state.players[LOCAL_PLAYER].actorId} cancelled=${switchedCancelled} entries=${JSON.stringify(ec)}`
+    );
+
+    // (d) Online: hai người ở hai góc gõ — cú giữ riêng từng người, nhả của người này không xóa giữ của người kia,
+    //     người kia đang giữ cũng không treo ngắt từ của người này; tiếng hai người không ghép vào một từ.
+    const params31: NewGameParams = {
+      seed: 31,
+      mainActor: 'ti_sao',
+      levelId: 'm1',
+      mode: 'online',
+      players: [
+        { id: 'p1', name: 'A', actorId: 'ti_sao' },
+        { id: 'p2', name: 'B', actorId: 'ut_ren' },
+      ],
+    };
+    const on = new SimSession(params31);
+    setClock(on, 12, 30); step(on, 1);
+    const spot2 = tileToPx(3, 11);
+    teleportPx(on, 'ti_sao', knockSpot.x, knockSpot.y);
+    teleportPx(on, 'ut_ren', spot2.x, spot2.y); step(on, 1);
+    on.enqueue({ type: 'knock_press', playerId: 'p1' });
+    on.enqueue({ type: 'knock_press', playerId: 'p2' }); step(on, 2);
+    const bothHeld = on.state.knockState.pressTicks?.ti_sao !== undefined && on.state.knockState.pressTicks?.ut_ren !== undefined;
+    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 100 }); step(on, 1);
+    const p2StillHeld = on.state.knockState.pressTicks?.ut_ren !== undefined && on.state.knockState.pressTicks?.ti_sao === undefined;
+    step(on, 15); // p1 im 750 ms trong khi p2 vẫn giữ → từ của p1 vẫn chốt
+    const p1Flushed = JSON.stringify(entries(on));
+    on.enqueue({ type: 'knock_tap', playerId: 'p2', durationMs: 1000 }); step(on, 1);
+    on.enqueue({ type: 'knock_press', playerId: 'p1' }); step(on, 2);
+    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 100 }); step(on, 1); // p1 gõ khi "-" của p2 đang chờ
+    step(on, 16);
+    const eo = entries(on);
+    check(
+      'T031-online-press-per-actor',
+      bothHeld && p2StillHeld && p1Flushed === '["ti_sao:."]' &&
+        eo.length === 3 && eo[1] === 'ut_ren:-' && eo[2] === 'ti_sao:.' && on.state.knockState.pressTicks === undefined,
+      `both=${bothHeld} p2held=${p2StillHeld} p1=${p1Flushed} entries=${JSON.stringify(eo)}`
+    );
+
+    // (e) "Chốt từ" do người khác bấm (p2 ở góc kia) → từ đang chờ vẫn ghi cho p1
+    on.enqueue({ type: 'knock_press', playerId: 'p1' }); step(on, 2);
+    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 500 }); step(on, 1);
+    on.enqueue({ type: 'knock_flush', playerId: 'p2' }); step(on, 1);
+    const ed = entries(on);
+    check('T031-flush-attributed-to-tapper', ed.length === 4 && ed[3] === 'ti_sao:-', `entries=${JSON.stringify(ed)}`);
   }
 
   // Dạy gõ Ai/Đâu tại xưởng 12:30 (4000 ms, không đổi ganBo)
@@ -2093,7 +2209,9 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
       // T-030 (qa 2026-12-11): 75746489 -> 1a379c33. Chỉ do dữ liệu nhịp bước Tư Kéo (G1) lưu trong
       // knockState.recentWords (tapGapsMs 90/90/90 -> 180/180/450/180/180, rawPattern '...' -> '......', label mới).
       // Trả 3 dòng footstep* trong puzzles.ts về cũ thì hash lại đúng 75746489; kết quả/mốc không đổi (docs/qa/T-030.md).
-      hash: '1a379c33',
+      // T-031 (qa 2026-12-11): 1a379c33 -> c4d44927. Chỉ do nhãn nhịp bước (W3_STORY.footstepLabel, L3) lưu trong
+      // knockState.recentWords[].label. Trả riêng dòng footstepLabel về cũ thì hash lại đúng 1a379c33; kết quả/mốc không đổi (docs/qa/T-031.md).
+      hash: 'c4d44927',
       ticks: 6785,
       fromTitle: false,
       outcome: 'success',

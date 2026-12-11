@@ -1,0 +1,5 @@
+diff -r /c/Users/DUOWNG~1/AppData/Local/Temp/claude/3225370d3f43a8e9/26ee2a10-8b43-4663-bf66-a7cb970de38a/scratchpad/t031-cur/src/data/puzzles.ts /c/Users/DUOWNG~1/AppData/Local/Temp/claude/3225370d3f43a8e9/26ee2a10-8b43-4663-bf66-a7cb970de38a/scratchpad/t031-old/src/data/puzzles.ts
+66c66
+<   footstepLabel: 'nhịp bước: 3 bước · nghỉ · 3 bước (dồn nhanh)',
+---
+>   footstepLabel: 'nhịp bước ···  ··· (bước ngắn, nhanh, dồn)',

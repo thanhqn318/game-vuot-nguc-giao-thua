@@ -1,0 +1,11 @@
+import { Recording, replayRecording } from './session';
+import { W3_STORY } from '../data/puzzles';
+const files = import.meta.glob<Recording>('../../docs/qa/replays/*.json', { eager: true, import: 'default' });
+console.log('footstep', JSON.stringify(W3_STORY.footstepTapDurationsMs), W3_STORY.footstepPattern);
+for (const [p, rec] of Object.entries(files)) {
+  const r = replayRecording(rec);
+  const st = r.state;
+  const foot = st.knockState.recentWords.filter((e) => e.label || e.tapGapsMs).map((e) => JSON.stringify(e));
+  console.log(p.split('/').pop(), 'hash', r.hash, 'file', rec.finalHash, 'out', st.night30Outcome, 'esc', st.night30EscapedActors.join('+'), 'W3', st.puzzlesSolved.W3, 'phase', st.phase, 'tick', st.tick, 'cg', st.canhGiac, 'P', JSON.stringify(st.puzzlesSolved));
+  if (foot.length) console.log('  footEntries', foot.join('\n  '));
+}

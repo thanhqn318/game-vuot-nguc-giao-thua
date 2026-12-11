@@ -69,6 +69,7 @@ import {
   stepHaiLoPrivate,
   stepInformerAndEavesdrop,
   stepKnockTimers,
+  cancelKnockPress,
 } from './storyEvents';
 import { ActorId, ActorState, Command, DebugOp, Dir, GameState, HeldInput, PhaseId, PlayerSlot } from './types';
 import { clampSuspicion, getWaitStopsForState, updateVisitRooms } from './zones';
@@ -251,6 +252,10 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
     case 'knock_press': {
       const a = player.actorId ? state.actors[player.actorId] : null;
       if (a && !a.inCellar && !a.caughtNight30 && !a.escort) handleKnockPress(state, a);
+      break;
+    }
+    case 'knock_cancel': {
+      if (player.actorId) cancelKnockPress(state, player.actorId);
       break;
     }
     case 'knock_flush': {

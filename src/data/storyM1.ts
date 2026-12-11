@@ -13,7 +13,7 @@ export const STORY_CLUES: Record<string, { title: string; text: string }> = {
   },
   clue_2: {
     title: 'Manh mối 2 (Nhịp bước W3)',
-    text: 'Ông Cả gõ 3 nhịp ngắn, nhanh, liền nhau: "Bước người kéo xe. Tui nghe hoài ngoài chợ."',
+    text: 'Hai chặp, ba bước dồn nhanh. "Bước người kéo xe, tui nghe hoài ngoài chợ."',
   },
   ut_walk_tu_keo: {
     title: 'Quan sát của Út Rèn',

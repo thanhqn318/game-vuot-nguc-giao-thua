@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../data/characters';
+import { KNOCK_HINTS } from '../data/knockInput';
 import { KNOCK_WORDS, W3_CONFIRM_SEQUENCE, W3_STORY } from '../data/puzzles';
 import { H3_RULES, HAI_LO_PRIVATE_SCENE, STORY_CLUES } from '../data/storyM1';
 import { SimSession } from '../sim/session';
@@ -360,6 +361,11 @@ export class T006Panels {
     const activeId = state.players[localId]?.actorId;
     const active = activeId ? state.actors[activeId] : null;
     for (const o of this.knockGroup) (o as Phaser.GameObjects.Rectangle).setVisible(knockOpen);
+    if (!knockOpen && this.knockTapStartMs > 0) {
+      // T-031: bàn đóng khi đang giữ nút "Giữ để gõ" → hủy cú giữ, không ghi tiếng gõ.
+      this.knockTapStartMs = 0;
+      this.sessionRef?.enqueue({ type: 'knock_cancel', playerId: this.localPlayerId });
+    }
     if (knockOpen) {
       const buf = state.knockState.taps.map((t) => t.kind).join('') || '—';
       const inPart1 = state.knockState.w3Stage === 'part1_waiting_confirm';
@@ -378,9 +384,9 @@ export class T006Panels {
           ? `(${frameIdx + 1}/${frameCount}, bấm để sang câu) ${W3_STORY.part1Frames[frameIdx]}\nXác nhận ${W3_CONFIRM_SEQUENCE.join(' · ')} (${state.knockState.confirmBuffer.join(' · ') || '…'})`
           : state.puzzlesSolved.W3
             ? `${W3_STORY.part2Frames[2]} ${W3_STORY.part2Frames[3]}`
-            : state.clockMinutes >= W3_STORY.unlockMinutes
-              ? 'Bấm W3 20h hoặc E ở góc gõ để nghe Ông Cả.'
-              : 'Nhấn từ đã học, hoặc giữ E / A / nút để gõ (. / —).';
+            : state.clockMinutes >= W3_STORY.unlockMinutes && state.knockState.w3Stage === 'not_started'
+              ? KNOCK_HINTS.boardW3Ready
+              : KNOCK_HINTS.boardDefault;
 
       const lastLines = state.knockState.recentWords
         .slice(-2)

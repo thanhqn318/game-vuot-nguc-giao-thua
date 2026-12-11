@@ -1,0 +1,23 @@
+// QA T-031: hai người gõ xen kẽ ở hai góc gõ (online). p1 gõ "." rồi bấm giữ (định gõ "-" để thành "Đi"),
+// trong lúc đó p2 gõ "." ở góc kia. Mong đợi (GDD §5.5 mới): từ của p1 không bị cắt -> "ti_sao:.-".
+import { SimSession } from './session';
+import { LOCAL_PLAYER, NewGameParams } from './state';
+import { tileCenterPx } from './level';
+const tp = (s: SimSession, a: any, tx: number, ty: number) => { const p = tileCenterPx({ x: tx, y: ty }); s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'teleport_px', actorId: a, x: p.x, y: p.y } } as any); };
+const step = (s: SimSession, n: number) => { for (let i = 0; i < n; i++) s.stepOnce(); };
+const params: NewGameParams = { seed: 31, mainActor: 'ti_sao', levelId: 'm1', mode: 'online',
+  players: [{ id: 'p1', name: 'A', actorId: 'ti_sao' }, { id: 'p2', name: 'B', actorId: 'ut_ren' }] } as any;
+const on = new SimSession(params);
+on.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'set_clock', minutes: 12 * 60 + 30 } } as any); step(on, 1);
+tp(on, 'ti_sao', 5, 9); tp(on, 'ut_ren', 3, 11); step(on, 1);
+const ent = () => on.state.knockState.recentWords.filter((e) => e.sender !== 'ong_ca').map((e) => `${e.sender}:${e.rawPattern}`);
+on.enqueue({ type: 'knock_press', playerId: 'p1' } as any); step(on, 2);
+on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 100 } as any); step(on, 2);   // p1 "."
+on.enqueue({ type: 'knock_press', playerId: 'p1' } as any); step(on, 1);                  // p1 bắt đầu giữ (dài)
+on.enqueue({ type: 'knock_press', playerId: 'p2' } as any); step(on, 2);
+on.enqueue({ type: 'knock_tap', playerId: 'p2', durationMs: 100 } as any); step(on, 1);   // p2 "." khi p1 đang giữ
+console.log('sau tiếng của p2:', JSON.stringify(ent()), 'taps', on.state.knockState.taps.map((t) => t.kind).join(''), 'tapsBy', on.state.knockState.tapsBy);
+step(on, 6);
+on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 500 } as any); step(on, 1);   // p1 nhả "-"
+step(on, 20);
+console.log('kết quả:', JSON.stringify(ent()), '(mong đợi có "ti_sao:.-" = Đi)');

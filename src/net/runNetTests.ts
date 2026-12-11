@@ -472,6 +472,7 @@ function makeOnlineParams(): NewGameParams {
     knock_tap: { durationMs: 120, quickWord: 'Không' },
     knock_flush: {},
     knock_press: {},
+    knock_cancel: {},
     w3_start: {},
     pair_talk: { targetActorId: 'ut_ren' },
     hai_lo_choice: { choice: 'khai' },

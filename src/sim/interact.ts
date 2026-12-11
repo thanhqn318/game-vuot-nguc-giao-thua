@@ -3,6 +3,7 @@ import { CHARACTERS, FOOT_HITBOX, MOVE_NOISE } from '../data/characters';
 import { DAILY_LIMITS, INTERACT_RULES, ITEMS, RECIPES, STASH_CAPACITIES } from '../data/items';
 import { FULL_REINFORCEMENTS, FULL_TILE_SCHEDULE, FULL_TIMED_GUARDS } from '../data/levelsFull';
 import { M1_REINFORCEMENTS, M1_TILE_SCHEDULE, M1_TIMED_GUARDS } from '../data/levelsM1';
+import { KNOCK_HINTS } from '../data/knockInput';
 import { W3_STORY } from '../data/puzzles';
 import { safeSpotForLevel, VISIT_ROOM } from '../data/schedule';
 import { SEARCH_RULES, SUSPICION } from '../data/suspicion';
@@ -663,8 +664,15 @@ export function findNearestInteractable(state: GameState, actor: ActorState): In
   return best;
 }
 
-/** Tạo nhãn gợi ý [E] cho WorldScene vẽ ở ô gần nhất. */
-export function getInteractPrompt(state: GameState, actor: ActorState): InteractPrompt | null {
+/**
+ * Tạo nhãn gợi ý [E] cho WorldScene vẽ ở ô gần nhất. `opts.knockBoardOpen`: bàn gõ đang mở trên máy này (trạng thái UI, sim không biết) —
+ * khi đó E ở góc gõ là gõ tường (T-030), nhãn phải nói đúng vậy (T-031).
+ */
+export function getInteractPrompt(
+  state: GameState,
+  actor: ActorState,
+  opts: { knockBoardOpen?: boolean } = {}
+): InteractPrompt | null {
   if (actor.crawl || actor.escort || actor.inCellar) return null;
 
   const n30Action = getNight30WindowAction(state, actor);
@@ -714,10 +722,12 @@ export function getInteractPrompt(state: GameState, actor: ActorState): Interact
   else if (near.kind === 'bars' && near.id === 'bars_tham') label = '[E] Đưa bánh thăm';
   else if (near.kind === 'clue') label = '[E] Đọc manh mối';
   else if (near.kind === 'knock') {
-    label =
-      state.clockMinutes >= W3_STORY.unlockMinutes && !state.puzzlesSolved.W3
-        ? '[E] Gõ W3 với Ông Cả'
-        : '[E] Bàn gõ tường';
+    // T-031 (L1): nhãn khớp hành vi E — bàn mở thì E là gõ; bàn đóng thì E mở bàn (+ bắt đầu W3 từ 20:00).
+    label = opts.knockBoardOpen
+      ? KNOCK_HINTS.labelKnock
+      : state.clockMinutes >= W3_STORY.unlockMinutes && state.knockState.w3Stage === 'not_started' && !state.puzzlesSolved.W3
+        ? KNOCK_HINTS.labelOpenBoardW3
+        : KNOCK_HINTS.labelOpenBoard;
   }
   return { label, x: p.x, y: p.y, w: 20, h: 20 };
 }

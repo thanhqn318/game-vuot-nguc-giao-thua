@@ -301,8 +301,12 @@ function tryAdvanceKnockStory(state: GameState, actor: ActorState, word: string,
   tryAdvanceW3Confirm(state, word, log);
 }
 
-export function flushKnockWord(state: GameState, actor: ActorState, log?: LogFn): void {
+export function flushKnockWord(state: GameState, actorIn: ActorState, log?: LogFn): void {
   if (state.knockState.taps.length === 0) return;
+  // T-031: từ luôn ghi cho người đã GÕ các tiếng đang chờ, không phải người bấm "Chốt từ"/người đứng góc lúc chốt.
+  const owner = state.knockState.tapsBy;
+  const actor = (owner && state.actors[owner]) || actorIn;
+  delete state.knockState.tapsBy;
   const pattern = state.knockState.taps.map((t) => t.kind).join('');
   state.knockState.taps = [];
   // T-030: một từ gõ tay đã chốt → đang trong câu, tới khi im ≥ sentenceBreakMs (stepKnockTimers).
@@ -334,6 +338,8 @@ export function handleKnockTap(
   log?: LogFn
 ): void {
   if (!isAtKnockSpot(state, actor)) {
+    // T-031: lệnh nhả ở xa góc gõ → hủy cú giữ đang dở (không ghi tiếng gõ), đồng hồ ngắt từ chạy lại ngay.
+    cancelKnockPress(state, actor.id);
     actor.bubble = { text: 'Đứng sát góc gõ tường để gõ.', remainingMs: 1500 };
     return;
   }
@@ -360,14 +366,17 @@ export function handleKnockTap(
   const ks = state.knockState;
   // T-030: ngắt từ chỉ tính IM LẶNG (nhả trước → bấm sau), không tính thời gian đang giữ phím.
   // Không có `knock_press` (bản cũ/debug) thì suy lúc bấm = lúc nhả − thời lượng giữ.
-  const pressTick = ks.pressTick ?? state.tick - Math.round(ms / SIM_TICK_MS);
-  delete ks.pressTick;
-  if (ks.taps.length > 0 && (pressTick - ks.lastTapTick) * SIM_TICK_MS >= KNOCK_TIMING.wordBreakMs) {
-    flushKnockWord(state, actor, log);
+  const pressTick = ks.pressTicks?.[actor.id] ?? state.tick - Math.round(ms / SIM_TICK_MS);
+  cancelKnockPress(state, actor.id);
+  if (ks.taps.length > 0) {
+    // T-031: tiếng đang chờ là của người khác → chốt từ của họ trước, không ghép tiếng hai người vào một từ.
+    if (ks.tapsBy !== undefined && ks.tapsBy !== actor.id) flushKnockWord(state, actor, log);
+    else if ((pressTick - ks.lastTapTick) * SIM_TICK_MS >= KNOCK_TIMING.wordBreakMs) flushKnockWord(state, actor, log);
   }
   const kind: '.' | '-' | '?' =
     ms < KNOCK_TIMING.shortMaxMs ? '.' : ms >= KNOCK_TIMING.longMinMs ? '-' : '?';
   state.knockState.taps.push({ kind, atTick: state.tick });
+  state.knockState.tapsBy = actor.id;
   state.knockState.lastTapTick = state.tick;
   if (state.knockState.taps.length >= 3) {
     flushKnockWord(state, actor, log);
@@ -377,30 +386,63 @@ export function handleKnockTap(
 /** T-030: người chơi bấm xuống nút gõ — từ giờ tới lúc nhả (`knock_tap`) không ngắt từ/câu. */
 export function handleKnockPress(state: GameState, actor: ActorState): void {
   if (!isAtKnockSpot(state, actor)) return;
-  state.knockState.pressTick = state.tick;
+  const ks = state.knockState;
+  (ks.pressTicks ??= {})[actor.id] = state.tick;
+}
+
+/**
+ * T-031: bỏ cú giữ đang dở của một nhân vật (không ghi tiếng gõ). Xóa hẳn `pressTicks` khi rỗng để
+ * trạng thái — và hash replay — giống hệt lúc chưa ai bấm.
+ */
+export function cancelKnockPress(state: GameState, actorId: ActorId): void {
+  const pt = state.knockState.pressTicks;
+  if (!pt || pt[actorId] === undefined) return;
+  delete pt[actorId];
+  if (Object.keys(pt).length === 0) delete state.knockState.pressTicks;
+}
+
+/**
+ * T-031: cú giữ còn hiệu lực không. Hết hiệu lực (hủy, không ghi tiếng gõ) khi: giữ quá `maxHoldMs` (mất lệnh
+ * nhả), nhân vật đã rời góc gõ, không còn người chơi nào cầm nó (đổi nhân vật), hoặc bị bắt/dẫn đi/xuống hầm.
+ */
+function pruneKnockPresses(state: GameState): void {
+  const pt = state.knockState.pressTicks;
+  if (!pt) return;
+  for (const id of Object.keys(pt) as ActorId[]) {
+    const t = pt[id];
+    const a = state.actors[id];
+    const expired = t === undefined || (state.tick - t) * SIM_TICK_MS >= KNOCK_INPUT.maxHoldMs;
+    const gone =
+      !a || a.inCellar || a.caughtNight30 || Boolean(a.escort) || controllerOf(state, id) === null || !isAtKnockSpot(state, a);
+    if (expired || gone) cancelKnockPress(state, id);
+  }
 }
 
 /**
  * Ngắt từ (im ≥ wordBreakMs) và hết câu (im ≥ sentenceBreakMs), GDD §5.5. Im lặng = từ lúc NHẢ tiếng gõ
- * trước (`lastTapTick`) tới bây giờ, và chỉ khi KHÔNG có ai đang giữ phím (`pressTick`).
+ * trước (`lastTapTick`) tới bây giờ, và chỉ khi người gõ không đang giữ phím (`pressTicks`, riêng từng nhân vật).
  */
 export function stepKnockTimers(state: GameState, log?: LogFn): void {
   const ks = state.knockState;
-  if (ks.pressTick !== undefined) {
-    if ((state.tick - ks.pressTick) * SIM_TICK_MS < KNOCK_INPUT.maxHoldMs) return;
-    delete ks.pressTick; // giữ quá lâu mà không thấy nhả → coi như đã buông
-  }
+  pruneKnockPresses(state);
   if (ks.taps.length === 0 && !ks.sentenceOpen) return;
   const silenceMs = (state.tick - ks.lastTapTick) * SIM_TICK_MS;
   if (ks.taps.length > 0) {
+    // Chỉ cú giữ của CHÍNH người gõ các tiếng đang chờ mới hoãn ngắt từ (T-031: người ở góc khác không treo từ này).
+    if (ks.tapsBy !== undefined && ks.pressTicks?.[ks.tapsBy] !== undefined) return;
+    if (ks.tapsBy === undefined && ks.pressTicks) return;
     if (silenceMs < KNOCK_TIMING.wordBreakMs) return;
+    const owner = ks.tapsBy ? state.actors[ks.tapsBy] : undefined;
     const learner =
+      owner ??
       (Object.values(state.players)
         .map((p) => (p.actorId ? state.actors[p.actorId] : null))
         .find((a) => a && isAtKnockSpot(state, a)) ?? state.actors.hai_lo);
     if (learner) flushKnockWord(state, learner, log);
     return;
   }
+  // Đang có người giữ phím gõ → câu chưa hết (họ sắp gõ tiếp).
+  if (ks.pressTicks) return;
   if (ks.sentenceOpen && silenceMs >= KNOCK_TIMING.sentenceBreakMs) {
     delete ks.sentenceOpen;
     for (let i = ks.recentWords.length - 1; i >= 0; i--) {
