@@ -1,0 +1,23 @@
+{
+ "errors": [],
+ "defaultStart": {
+  "levelId": "m1",
+  "isM1": true,
+  "phase": "rollcall_morning",
+  "day": 28,
+  "mainActor": "ut_ren"
+ },
+ "m2Start": {
+  "levelId": "full",
+  "phase": "rollcall_morning",
+  "day": 27
+ },
+ "lsKeys": [
+  "vngt.save.1",
+  "vngt.micCalib",
+  "vngt_voice_calib_v1",
+  "vngt.activeSlot"
+ ],
+ "afterContinueClick": "no-debug",
+ "afterLoadM2Slot": "no-debug(chưa vào World)"
+}

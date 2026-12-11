@@ -1,24 +1,5 @@
-import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
-import path from 'node:path';
+// Giữ cho tương thích với tài liệu cũ (`node scripts/sim-test.mjs`, T-016).
+// Lệnh chuẩn: `npm run sim:test` -> scripts/ssr-test.mjs src/sim/runSimTests.ts
+import { runSsrTest } from './ssr-test.mjs';
 
-const root = process.cwd();
-const outDir = path.join(root, 'dist-ssr');
-const npxCmd = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-
-execFileSync(npxCmd, ['vite', 'build', '--ssr', 'src/sim/runSimTests.ts', '--outDir', 'dist-ssr'], {
-  cwd: root,
-  stdio: 'inherit',
-  shell: process.platform === 'win32',
-});
-
-const entry = path.join(outDir, 'runSimTests.js');
-if (!fs.existsSync(entry)) {
-  console.error('Không tìm thấy bundle SSR tại:', entry);
-  process.exit(1);
-}
-
-execFileSync(process.execPath, [entry], {
-  cwd: root,
-  stdio: 'inherit',
-});
+process.exit(runSsrTest('src/sim/runSimTests.ts'));

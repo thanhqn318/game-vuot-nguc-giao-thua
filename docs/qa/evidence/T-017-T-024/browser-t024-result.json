@@ -1,0 +1,151 @@
+{
+ "errors": [],
+ "h3Active": true,
+ "h3": {
+  "winning": "a",
+  "confessor": "hai_lo",
+  "events": [
+   {
+    "kind": "h3_decision",
+    "guardId": null,
+    "speakerPlayerId": "local",
+    "speakerActorId": "hai_lo",
+    "voiceLevel": null,
+    "distTiles": null,
+    "inMask": false,
+    "h3": {
+     "choice": "a",
+     "confessorActorId": "hai_lo",
+     "confessorPlayerId": "local",
+     "votes": {
+      "hai_lo": "a",
+      "ti_sao": "c",
+      "thay_khai": "c",
+      "ut_ren": "a"
+     },
+     "humanActors": [
+      "hai_lo"
+     ],
+     "tieBrokenByMatch": true,
+     "accusedSuspect": null
+    },
+    "tick": 394,
+    "phase": "evening",
+    "run": 1,
+    "earsOn": true
+   }
+  ]
+ },
+ "privateBefore": "{\"triggered\":true,\"modalOpen\":true,\"ownerPlayerId\":\"local\",\"bannerRemainingMs\":1700,\"choice\":\"none\"}",
+ "w3Stage": "part1_waiting_confirm",
+ "afterConfirm": {
+  "W3": true,
+  "w3Stage": "part2_done",
+  "recent": [
+   {
+    "sender": "hai_lo",
+    "words": [
+     "Mái"
+    ],
+    "raw": "--.",
+    "tick": 608
+   },
+   {
+    "sender": "ong_ca",
+    "words": [
+     "Có"
+    ],
+    "raw": "..",
+    "tick": 608
+   },
+   {
+    "sender": "ong_ca",
+    "words": [
+     "Ai",
+     "Đi",
+     "Đêm"
+    ],
+    "raw": "... .- ---",
+    "tick": 608
+   },
+   {
+    "sender": "ong_ca",
+    "words": [],
+    "label": "nhịp bước · · · (ngắn, nhanh, liền nhau)",
+    "raw": "...",
+    "gaps": [
+     90,
+     90,
+     90
+    ],
+    "tick": 608
+   }
+  ],
+  "starts": [
+   {
+    "dt": 161,
+    "dur": 480
+   },
+   {
+    "dt": 393,
+    "dur": 480
+   },
+   {
+    "dt": 610,
+    "dur": 160
+   },
+   {
+    "dt": 1310,
+    "dur": 240
+   },
+   {
+    "dt": 1394,
+    "dur": 240
+   },
+   {
+    "dt": 2093,
+    "dur": 240
+   },
+   {
+    "dt": 2193,
+    "dur": 240
+   },
+   {
+    "dt": 2277,
+    "dur": 240
+   },
+   {
+    "dt": 2377,
+    "dur": 240
+   },
+   {
+    "dt": 2460,
+    "dur": 560
+   },
+   {
+    "dt": 2677,
+    "dur": 560
+   },
+   {
+    "dt": 2893,
+    "dur": 560
+   },
+   {
+    "dt": 3126,
+    "dur": 560
+   },
+   {
+    "dt": 3826,
+    "dur": 240
+   },
+   {
+    "dt": 3910,
+    "dur": 240
+   },
+   {
+    "dt": 3993,
+    "dur": 240
+   }
+  ]
+ }
+}

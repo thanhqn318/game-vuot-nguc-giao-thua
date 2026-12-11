@@ -1,6 +1,7 @@
+import { H3_METRIC_RULES } from '../data/storyM1';
 import { VOICE_PARAMS } from '../data/voice';
 import { countObstaclesOnRay, getLevel, TILE } from './level';
-import { ActorId, GameState, PhaseId, PlayerId, VoiceLevel } from './types';
+import { ActorId, GameState, PhaseId, PlayerId, SuspectId, VoiceLevel } from './types';
 
 /**
  * Log chủ phòng cho số đo T1–T5 (GDD v1.2 §5.8.17).
@@ -14,7 +15,26 @@ export type MetricKind =
   | 'disperse_shout'
   | 'disperse_hold_end'
   | 'forbidden_action_start'
-  | 'voice_level_sample';
+  | 'voice_level_sample'
+  /** T-024: kết quả H3 (lựa chọn + người nhận) — một lần mỗi ván, lúc chốt phiếu. */
+  | 'h3_decision';
+
+/** T-024: chi tiết H3 cho log chủ phòng (critic GDD 9.3). */
+export interface H3MetricDetail {
+  /** Phương án thắng: a = Nhận tội, b = Vạch mặt, c = Im lặng. */
+  choice: 'a' | 'b' | 'c';
+  /** Người nhận tội (chỉ khi a). */
+  confessorActorId: ActorId | null;
+  /** Người chơi đang cầm người nhận (null = AI cầm). */
+  confessorPlayerId: PlayerId | null;
+  /** Phiếu cuối của từng nhân vật có mặt. */
+  votes: Partial<Record<ActorId, 'a' | 'b' | 'c'>>;
+  /** Nhân vật nào do người thật cầm lúc bỏ phiếu. */
+  humanActors: ActorId[];
+  tieBrokenByMatch: boolean;
+  /** Nghi phạm bị vạch mặt (chỉ khi b). */
+  accusedSuspect: SuspectId | null;
+}
 
 export interface MetricEvent {
   kind: MetricKind;
@@ -31,10 +51,71 @@ export interface MetricEvent {
   /** Khoảng cách người nói ↔ lính (ô), null nếu không áp dụng. */
   distTiles: number | null;
   inMask: boolean;
+  /** Chỉ có ở `h3_decision`. */
+  h3?: H3MetricDetail;
 }
 
 /** Phần sim điền; tick/phase/run/earsOn do sink tự thêm. */
 export type MetricDraft = Omit<MetricEvent, 'tick' | 'phase' | 'run' | 'earsOn'>;
+
+/** T-024: dựng sự kiện `h3_decision` từ trạng thái ngay sau khi H3 chốt phiếu. */
+export function buildH3DecisionMetric(state: GameState): MetricDraft | null {
+  const h3 = state.h3State;
+  if (h3.winningChoice === 'none') return null;
+  const confessor = h3.winningChoice === 'a' ? state.h3Confessor : null;
+  let confessorPlayerId: PlayerId | null = null;
+  const humanActors: ActorId[] = [];
+  for (const p of Object.values(state.players)) {
+    if (!p.actorId) continue;
+    humanActors.push(p.actorId);
+    if (confessor && p.actorId === confessor) confessorPlayerId = p.id;
+  }
+  return {
+    kind: 'h3_decision',
+    guardId: null,
+    speakerPlayerId: confessorPlayerId,
+    speakerActorId: confessor,
+    voiceLevel: null,
+    distTiles: null,
+    inMask: false,
+    h3: {
+      choice: h3.winningChoice,
+      confessorActorId: confessor,
+      confessorPlayerId,
+      votes: { ...h3.votes },
+      humanActors,
+      tieBrokenByMatch: h3.tieBrokenByMatch,
+      accusedSuspect: h3.winningChoice === 'b' ? h3.winningSuspect ?? null : null,
+    },
+  };
+}
+
+/** T-024: tổng hợp nhiều ván (gộp log các lượt thử) để đo ngưỡng 70% của critic 9.3. */
+export function summarizeH3Decisions(events: readonly MetricEvent[]): {
+  games: number;
+  byChoice: Record<'a' | 'b' | 'c', number>;
+  aNonCostlyConfessor: number;
+  aNonCostlyShare: number;
+  needsCostForA: boolean;
+} {
+  const byChoice = { a: 0, b: 0, c: 0 };
+  let aNonCostly = 0;
+  let games = 0;
+  for (const ev of events) {
+    if (ev.kind !== 'h3_decision' || !ev.h3) continue;
+    games += 1;
+    byChoice[ev.h3.choice] += 1;
+    if (ev.h3.choice === 'a' && ev.h3.confessorActorId !== H3_METRIC_RULES.costlyConfessor) aNonCostly += 1;
+  }
+  const share = games > 0 ? aNonCostly / games : 0;
+  return {
+    games,
+    byChoice,
+    aNonCostlyConfessor: aNonCostly,
+    aNonCostlyShare: share,
+    needsCostForA: games > 0 && share > H3_METRIC_RULES.aNonUtShareMax,
+  };
+}
 
 export type MetricSink = (state: GameState, ev: MetricDraft) => void;
 
@@ -88,6 +169,11 @@ export class MetricsLog {
         }
       }
     }
+  }
+
+  /** T-024: tóm tắt H3 của log này (xem summarizeH3Decisions). */
+  h3Summary(): ReturnType<typeof summarizeH3Decisions> {
+    return summarizeH3Decisions(this.events);
   }
 
   duoHearShare(): number {

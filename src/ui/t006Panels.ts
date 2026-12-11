@@ -4,6 +4,7 @@ import { KNOCK_WORDS, W3_CONFIRM_SEQUENCE, W3_STORY } from '../data/puzzles';
 import { H3_RULES, HAI_LO_PRIVATE_SCENE, STORY_CLUES } from '../data/storyM1';
 import { SimSession } from '../sim/session';
 import { controllerOf } from '../sim/state';
+import { w3SubtitleIndex } from '../sim/knockSchedule';
 import { canHearKnockEntry } from '../sim/storyEvents';
 import { ActorId, GameState, PlayerId } from '../sim/types';
 import { createVnText } from './bitmapFont';
@@ -72,12 +73,17 @@ export class T006Panels {
   private knockTapStartMs = 0;
   private knockWordButtons: Array<{ word: string; btn: BtnEntry }> = [];
   private knockW3Btn: BtnEntry;
+  /** T-024: phụ đề W3 phần 1 — hiện lần lượt đủ 4 câu part1Frames (tự sang câu, bấm chữ để sang nhanh). */
+  private sceneRef: Phaser.Scene;
+  private w3SubStartMs = -1;
+  private w3SubManual = 0;
 
   // Notebook / Clues overlay
   private noteBg: Phaser.GameObjects.Rectangle;
   private noteText: Phaser.GameObjects.BitmapText;
 
   constructor(scene: Phaser.Scene) {
+    this.sceneRef = scene;
     // 1. Pair talk
     this.pairBg = scene.add
       .rectangle(480, 385, 560, 74, 0x14101a, 0.94)
@@ -141,6 +147,10 @@ export class T006Panels {
       .setDepth(55)
       .setVisible(false);
     this.knockSubText = createVnText(scene, 618, 146, '', 0xf2e8d0, 316).setDepth(55).setVisible(false);
+    this.knockSubText.setInteractive({ useHandCursor: true });
+    this.knockSubText.on('pointerdown', () => {
+      if (this.w3SubStartMs >= 0) this.w3SubManual += 1;
+    });
 
     const holdBtn = scene.add
       .rectangle(700, 362, 146, 22, 0x3b4d3e, 0.96)
@@ -296,9 +306,20 @@ export class T006Panels {
     for (const o of this.knockGroup) (o as Phaser.GameObjects.Rectangle).setVisible(knockOpen);
     if (knockOpen) {
       const buf = state.knockState.taps.map((t) => t.kind).join('') || '—';
+      const inPart1 = state.knockState.w3Stage === 'part1_waiting_confirm';
+      if (inPart1 && this.w3SubStartMs < 0) {
+        this.w3SubStartMs = this.sceneRef.time.now;
+        this.w3SubManual = 0;
+      } else if (!inPart1) {
+        this.w3SubStartMs = -1;
+      }
+      const frameCount = W3_STORY.part1Frames.length;
+      const frameIdx = inPart1
+        ? w3SubtitleIndex(this.sceneRef.time.now - this.w3SubStartMs, this.w3SubManual, frameCount, W3_STORY.subtitleFrameMs)
+        : 0;
       const w3Hint =
-        state.knockState.w3Stage === 'part1_waiting_confirm'
-          ? `${W3_STORY.part1Frames.slice(0, 2).join(' ')}\nXác nhận ${W3_CONFIRM_SEQUENCE.join(' · ')} (${state.knockState.confirmBuffer.join(' · ') || '…'})`
+        inPart1
+          ? `(${frameIdx + 1}/${frameCount}, bấm để sang câu) ${W3_STORY.part1Frames[frameIdx]}\nXác nhận ${W3_CONFIRM_SEQUENCE.join(' · ')} (${state.knockState.confirmBuffer.join(' · ') || '…'})`
           : state.puzzlesSolved.W3
             ? `${W3_STORY.part2Frames[2]} ${W3_STORY.part2Frames[3]}`
             : state.clockMinutes >= W3_STORY.unlockMinutes
@@ -310,6 +331,7 @@ export class T006Panels {
         .map((e) => {
           const heard = !active || canHearKnockEntry(state, e, active.x, active.y);
           if (!heard) return '… (cách từ 2 tường đá, không nghe)';
+          if (e.label) return `${e.sender === 'ong_ca' ? 'Ông Cả' : CHARACTERS[e.sender].name}: ${e.label}`;
           const shown = e.words.map((w) => (state.wordsLearned.includes(w) ? w : '?')).join(' · ');
           const name = e.sender === 'ong_ca' ? 'Ông Cả' : CHARACTERS[e.sender].name;
           return `${name}: ${shown}`;

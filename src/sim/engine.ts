@@ -48,7 +48,7 @@ import {
   onNewDayStartFull,
   stepM2Features,
 } from './m2Features';
-import { MetricSink } from './metrics';
+import { buildH3DecisionMetric, MetricSink } from './metrics';
 import { ensureUnstuck, moveWithCollision } from './movement';
 import { isNight30Quiet, stepNight30 } from './night30';
 import { enterDay30Montage, enterNight30Full, handleNight30FullAction, stepNight30Full } from './night30Full';
@@ -104,7 +104,13 @@ export function stepSimulation(state: GameState, commands: Command[], metrics?: 
   stepKnockTimers(state, pushLog);
   stepInformerAndEavesdrop(state, TICK_MS, pushLog);
   stepHaiLoPrivate(state, TICK_MS, pushLog);
+  const h3ChoiceBefore = state.h3State.winningChoice;
   stepH3(state, TICK_MS, pushLog);
+  if (metrics && h3ChoiceBefore === 'none' && state.h3State.winningChoice !== 'none') {
+    // T-024: log chủ phòng ghi lựa chọn H3 + người nhận (critic GDD 9.3).
+    const ev = buildH3DecisionMetric(state);
+    if (ev) metrics(state, ev);
+  }
   stepM2Features(state, TICK_MS, pushLog);
 
   // Nhân vật đang Chui tự chạy hết 1000 ms (kể cả khi người chơi vừa đổi đi — T-004 §4, C6).
@@ -134,8 +140,14 @@ export function stepSimulation(state: GameState, commands: Command[], metrics?: 
     }
     const actor = state.actors[p.actorId];
     const interactRising = p.input.interact && !p.prevInteract;
+    if (!actor || actor.caughtNight30 || actor.inCellar || actor.escort || storyLocked) {
+      // T-020 / L3: khi bị khóa điều khiển (vd "Lặng" 30–35 s đêm 30) KHÔNG tiêu cạnh lên của E.
+      // Bấm (giữ) E trong lúc khóa → tính là một lần bấm ngay tick đầu được điều khiển lại.
+      // Nhả E thì xóa trạng thái; giữ E từ TRƯỚC lúc khóa thì vẫn coi như đang giữ (không bấm lại).
+      if (!p.input.interact) p.prevInteract = false;
+      continue;
+    }
     p.prevInteract = p.input.interact;
-    if (!actor || actor.caughtNight30 || actor.inCellar || actor.escort || storyLocked) continue;
 
     if (actor.crawl) {
       decayStaminaWhileBusy(actor, TICK_MS);
@@ -205,7 +217,8 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
 
   switch (cmd.type) {
     case 'input':
-      player.input = { ...cmd.input };
+      // Phòng thủ nhiều lớp (bổ sung T-018): chơi đơn / lệnh chủ phòng / replay cũ không qua validateGuestCommand.
+      player.input = sanitizeHeldInput(cmd.input);
       break;
     case 'switch_actor':
       handleSwitchActor(state, player, cmd.actorId);
@@ -300,7 +313,8 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
       }
       break;
     case 'whisper_text': {
-      const text = cmd.text.trim().slice(0, VOICE_PARAMS.text.maxChars);
+      if (typeof cmd.text !== 'string') break;
+      const text = cmd.text.slice(0, VOICE_PARAMS.text.maxChars * 4).trim().slice(0, VOICE_PARAMS.text.maxChars);
       const a = player.actorId ? state.actors[player.actorId] : null;
       if (!a || !text || player.textWhisperCooldownMs > 0 || a.inCellar || a.caughtNight30 || a.escort) break;
       player.textWhisperCooldownMs = VOICE_PARAMS.text.cooldownMs;
@@ -313,10 +327,18 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
     case 'send_ping': {
       if (player.pingCooldownMs > 0) break;
       const a = player.actorId ? state.actors[player.actorId] : null;
+      if (typeof cmd.x !== 'number' || typeof cmd.y !== 'number' || !Number.isFinite(cmd.x) || !Number.isFinite(cmd.y)) break;
+      const pingLevel = getLevel(state.levelId);
+      const levelWpx = (pingLevel.grid[0]?.length ?? 0) * TILE;
+      const levelHpx = pingLevel.grid.length * TILE;
+      if (cmd.x < 0 || cmd.y < 0 || cmd.x > levelWpx || cmd.y > levelHpx) break;
       const origin = a ? { x: a.x, y: a.y } : { x: cmd.x, y: cmd.y };
       const distTiles = Math.hypot(cmd.x - origin.x, cmd.y - origin.y) / TILE;
-      const obs = countObstaclesOnRay(getLevel(state.levelId), state, origin.x, origin.y, cmd.x, cmd.y);
-      if (distTiles > VOICE_PARAMS.ping.tiles + 1e-6 || obs.stone >= 1) {
+      // Tọa độ đã bị kẹp trong bản đồ ở trên (trước khi dò tia) nên countObstaclesOnRay luôn có giới hạn.
+      // Giữ thứ tự thông báo cũ: tường đá ưu tiên hơn "quá xa".
+      const tooFar = distTiles > VOICE_PARAMS.ping.tiles + 1e-6;
+      const obs = countObstaclesOnRay(pingLevel, state, origin.x, origin.y, cmd.x, cmd.y);
+      if (tooFar || obs.stone >= 1) {
         if (a) {
           a.bubble = {
             text: obs.stone >= 1 ? 'Tường đá chặn ping!' : 'Ping quá xa!',
@@ -1154,4 +1176,20 @@ export function pushLog(state: GameState, tag: string, message: string): void {
     message,
   });
   if (state.logs.length > 120) state.logs.shift();
+}
+
+/** Phòng thủ nhiều lớp: ép input về đúng miền (moveX/Y ∈ {-1,0,1}, cờ là boolean). */
+export function sanitizeHeldInput(raw: unknown): HeldInput {
+  const r = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const axis = (v: unknown): -1 | 0 | 1 => {
+    const n = typeof v === 'number' && Number.isFinite(v) ? Math.sign(v) : 0;
+    return (n === 0 ? 0 : n) as -1 | 0 | 1;
+  };
+  return {
+    moveX: axis(r.moveX),
+    moveY: axis(r.moveY),
+    sneak: r.sneak === true,
+    run: r.run === true,
+    interact: r.interact === true,
+  };
 }

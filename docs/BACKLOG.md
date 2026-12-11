@@ -33,14 +33,19 @@ Quy định mới: mọi bằng chứng QA phải nằm trong `docs/qa/evidence/
 
 | Mã | Việc | Phụ trách | Cỡ | Trạng thái |
 |---|---|---|---|---|
-| T-017 | Màn tiêu đề mặc định về lát cắt `m1`; ẩn "Ghi chú lịch sử" (chưa kiểm chứng sử); bản M2 chỉ mở bằng cờ dev | gameplay-programmer | S | `todo` |
-| T-018 | `validateGuestCommand` ở chủ phòng: kiểm kiểu + miền (kẹp `moveX/Y` ∈ {-1,0,1}, `text` là chuỗi ≤ độ dài, khách không được `set_ears_on`, không chọn thay nhân vật người khác như `confront_choice`) + test ca âm | gameplay-programmer | M | `todo` |
-| T-019 | Mic: thanh Mic trên HUD (`UiScene.ts:230-233`) phải qua đồng thuận; báo rõ khi mic bị từ chối (L7); lời nhắc bật mic khi chơi đơn (đề xuất #1 critic M1a) | gameplay-programmer | S | `todo` |
-| T-020 | Giữ E từ "Lặng" sang pháo liền thì Út vẫn dũa (L3, `engine.ts:136-138,168`); `stuckCheckDist: Infinity` → giá trị hữu hạn để tải lại không lệch (L5) | gameplay-programmer | S | `todo` |
-| T-021 | Làm lại 3 replay vàng M1a bằng input thật, đưa vào `sim:test` (hồi quy); thêm script npm `net:test`, `ws:test` | qa-tester + tech-lead | S | `todo` |
-| T-024 | Ghi lựa chọn H3 + người nhận vào log metrics (critic 9.3); làm nốt W3 (`footstepTapDurationsMs` chưa đọc; bảng gõ chỉ hiện 2/4 câu `part1Frames`) | gameplay-programmer | S | `todo` |
-| T-022 | `TECH.md`: phần mạng, giọng, lưu game, `server/`, quyết định `stage_save` (tạm gửi đủ cho LAN) | tech-lead | S | `todo` |
-| T-023 | design-critic đọc lại GDD v1.5 (đợt 5 của Gemini) | design-critic | XS | `todo` |
+| T-017 | Màn tiêu đề mặc định về lát cắt `m1`; ẩn "Ghi chú lịch sử" (chưa kiểm chứng sử); bản M2 chỉ mở bằng cờ dev | gameplay-programmer | S | **done** — QA `docs/qa/T-017-T-024.md` |
+| T-018 | `validateGuestCommand` ở chủ phòng: kiểm kiểu + miền (kẹp `moveX/Y` ∈ {-1,0,1}, `text` là chuỗi ≤ độ dài, khách không được `set_ears_on`, không chọn thay nhân vật người khác như `confront_choice`) + test ca âm | gameplay-programmer | M | **done** — net:test 205/205 |
+| T-019 | Mic: thanh Mic trên HUD (`UiScene.ts:230-233`) phải qua đồng thuận; báo rõ khi mic bị từ chối (L7); lời nhắc bật mic khi chơi đơn (đề xuất #1 critic M1a) | gameplay-programmer | S | **done** — QA `docs/qa/T-017-T-024.md` |
+| T-020 | Giữ E từ "Lặng" sang pháo liền thì Út vẫn dũa (L3, `engine.ts:136-138,168`); `stuckCheckDist: Infinity` → giá trị hữu hạn để tải lại không lệch (L5) | gameplay-programmer | S | **done** — QA `docs/qa/T-017-T-024.md` |
+| T-021 | Làm lại 3 replay vàng M1a bằng input thật, đưa vào `sim:test` (hồi quy); thêm script npm `net:test`, `ws:test` | qa-tester + tech-lead | S | **done** — 4 replay vàng (2 bàn phím thật, 2 script) trong sim:test, QA `docs/qa/T-021.md` |
+| T-024 | Ghi lựa chọn H3 + người nhận vào log metrics (critic 9.3); làm nốt W3 (`footstepTapDurationsMs` chưa đọc; bảng gõ chỉ hiện 2/4 câu `part1Frames`) | gameplay-programmer | S | **done** — QA `docs/qa/T-017-T-024.md` |
+| T-022 | `TECH.md`: phần mạng, giọng, lưu game, `server/`, quyết định `stage_save` (tạm gửi đủ cho LAN) | tech-lead | S | **done** |
+| T-023 | design-critic đọc lại GDD v1.5 (đợt 5 của Gemini) | design-critic | XS | `done` — v1.6 **Đạt** (review §13) |
+| T-028 | `stage_save` (~18 KB) vượt `MAX_DC_BYTES` 16 KB → chia mảnh hoặc nén gói; khai báo `VITE_SIGNALING_URL` trong `vite-env.d.ts`; `src/net/snapshot.ts:1515` còn `stuckCheckDist: Infinity` → `PATROL.stuckDistUnset`. Phải xong trước T-012 đợt 2 (online) | gameplay-programmer | S | **done** — chia mảnh theo byte UTF-8, net:test 205/205 |
+| T-029 | Giọng giữa hai khách: hiện chỉ nối khách ↔ chủ phòng; làm lưới đầy đủ trước khi thử từ 3 người (không chặn T-012 đợt 2 vì chỉ 2 người) | tech-lead + gameplay-programmer | M | `todo` |
+| T-030 | Lỗi nhỏ sau QA (`docs/qa/T-017-T-024.md`): **Q1** gõ nhiều từ mất khoảng nghỉ giữa từ (`knockSchedule.ts:19`) — ảnh hưởng giải mã gõ bằng tai, **phải xong trước T-012** · Q2 câu báo lỗi mic đè mép HUD (`UiScene.ts:485`) · Q3 dòng "gõ gần đây" bị che (`t006Panels.ts:341`) · G1 nhịp bước trùng từ "Ai" (`puzzles.ts:61`) · G2 "Để sau" mà nhãn vẫn "Bấm bật Mic" · G3 lỗi mic lạ hiện tiếng Anh · G4 nhãn tiêu đề ghi "2 nhân vật" | gameplay-programmer (+ game-designer cho G1) | S | `todo` |
+
+Ghi chú T-022 (`done` 2026-12-11): `TECH.md` viết lại theo code thật; `npm test`, `net:test`, `ws:test`, `lan`, `lan:signal`; Node < 20 báo lỗi rõ. Buổi thử LAN: **không bật `?relay=1`/"chỉ qua chuyển tiếp"** (chưa có TURN). Hướng dẫn cho chủ dự án ở `TECH.md` §10.6.
 
 ### Phải sửa trước khi phát hành online công khai
 
@@ -84,6 +89,8 @@ Chuyển số liệu/đáp án/lời thoại viết cứng sang `src/data` (vd W
 **Trạng thái: `nháp`, ĐÓNG BĂNG** (kiểm toán 2026-12-08). Gemini làm M2/M3 trước khi qua cổng T-012, trái GDD §13 và `CLAUDE.md`. Giữ code, không làm thêm, không tính là xong cho tới khi M1a/M1b qua cổng vui. Nếu T-012 trượt (a) hoặc V1 → quay lại thiết kế.
 
 Lỗi M2 đã biết (sửa khi mở băng): **L1 Chặn** — cửa sổ buồng nam dẫn ra dải 1 ô bị rào kín, nghi KT1 không đạt được (`levelsFull.ts:28-34`) · **L2 Chặn** — ô tường biển (45,8) là cửa gỗ mở sẵn, đi thẳng xuống bãi lạch, KT5 không bao giờ xảy ra (`levelsFull.ts:22`) · **L4** — 6 lộ trình lính bản `full` cắt qua tường (`g_dem30_k2` kẹt 107 lần) · spec M2/M3 gộp, không chia `T-xxx`, chưa qua critic; ca kiểm M2 tự đặt mã khác spec §10 và gán thẳng kết quả · 3 đề xuất cắt bị tắt trên thực tế khi chủ dự án chưa quyết · chưa có điều khiển cảm ứng cho điện thoại chơi đơn.
+
+Việc khi mở băng M2 (từ GDD v1.6, T-023): rà spec `M2-noi-dung-day-du.md` theo R1/E2/E4 rồi chia mã `T-xxx` và qua critic · `interact.ts:987` kiểm bắt quả tang khi đưa thư, không xóa `letter_written` · Hai Lò hợp lệ ở hành lang VP chỉ ngày 28–29 · đầu mỗi đêm mọi AI về `Chờ` · `aiConfessBelow` thành hằng số dữ liệu (mặc định 50) · level-designer: đường ngắn nhất từ vị trí đầu đêm 30 tới thúng > 60 s (GDD §6.3) · báo động dùng chung một luật, không nhánh riêng "trước 0:00 → KT4".
 
 ## Chờ chủ dự án quyết
 

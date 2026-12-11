@@ -19,7 +19,7 @@ function resolveSignalingUrl(): string {
     const q = new URLSearchParams(window.location.search).get('ws');
     if (q && q.trim()) return q.trim();
   }
-  const envUrl = (import.meta as unknown as { env?: Record<string, string | undefined> }).env?.VITE_SIGNALING_URL;
+  const envUrl = import.meta.env.VITE_SIGNALING_URL;
   return envUrl && envUrl.trim() ? envUrl.trim() : 'ws://127.0.0.1:8787';
 }
 
@@ -53,7 +53,7 @@ export class LobbyScene extends Phaser.Scene {
   private keyH!: Phaser.Input.Keyboard.Key;
   private cursors!: { W: Phaser.Input.Keyboard.Key; A: Phaser.Input.Keyboard.Key; S: Phaser.Input.Keyboard.Key; D: Phaser.Input.Keyboard.Key };
 
-  private lobbyLevelId: 'full' | 'm1' = 'full';
+  private lobbyLevelId: 'full' | 'm1' = 'm1'; // T-017: M2 chỉ mở bằng cờ dev
   private infoText!: Phaser.GameObjects.BitmapText;
   private reqText!: Phaser.GameObjects.BitmapText;
   private chatText!: Phaser.GameObjects.BitmapText;
@@ -100,6 +100,7 @@ export class LobbyScene extends Phaser.Scene {
     this.modeBtnBg = this.add.rectangle(816, 42, 224, 28, 0x3b4d3e).setStrokeStyle(1, 0xf0b838).setInteractive({ useHandCursor: true });
     this.modeBtnTxt = createVnText(this, 816, 34, 'Chế độ: Đầy đủ M2', 0xffd35c).setOrigin(0.5, 0);
     this.modeBtnBg.on('pointerdown', () => {
+      if (!BUILD_CONFIG.m2Unlocked) return;
       this.lobbyLevelId = this.lobbyLevelId === 'full' ? 'm1' : 'full';
       this.refreshUi();
     });

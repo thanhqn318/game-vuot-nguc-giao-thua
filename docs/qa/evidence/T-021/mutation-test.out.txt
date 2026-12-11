@@ -1,0 +1,4 @@
+Kiểm đột biến (2026-12-11): xóa 1 lệnh skip_phase cuối trong m1a-kb-title-wait.json rồi chạy npm run sim:test
+FAIL [T021-golden-m1a-kb-title-wait.json]: hash=27e4e856 (chốt cc023ada, file cc023ada) ticks=2589 debug=0 params=true phase=night30_m1 fin=false out=none esc= extra=true
+sim:test kết thúc — ĐẠT 126/127, THẤT BẠI 1
+Khôi phục file gốc -> sim:test kết thúc — ĐẠT 127/127, THẤT BẠI 0

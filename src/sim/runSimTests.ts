@@ -12,12 +12,17 @@ import { VOICE_PARAMS } from '../data/voice';
 import { copySaveSlot, inspectSaveSlot, loadNotebookProfile, recordNotebookProgress, writeSaveSlot } from '../systems/storage';
 import { finalizeThreeStepCalibration, MicLevelProcessor, defaultVoicePrefs } from '../voice/micMeter';
 import { prepareNight30File } from './interact';
+import { buildKnockPlayback, w3SubtitleIndex } from './knockSchedule';
+import { summarizeH3Decisions } from './metrics';
+import { PATROL } from '../data/enemies';
+import { W3_STORY } from '../data/puzzles';
+import { describeMicError, shouldShowSoloMicPrompt } from '../voice/micConsent';
 import { onNewDayStartFull, solveNextCellarRiddle } from './m2Features';
 import { getNight30MaskLevel, isNight30Quiet } from './night30';
 import { evaluateFullEnding, getFullNight30MaskLevel, getFullNight30MatchWarning } from './night30Full';
 import { countObstaclesOnRay, getLevel, isSolidTile, rectHitsSolid, TILE, tileCenterPx, tileCharAt, tileDefAt } from './level';
-import { replayRecording, SimSession } from './session';
-import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams } from './state';
+import { Recording, replayRecording, SimSession } from './session';
+import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams, stateHash } from './state';
 import { computeSafeCeilingState, getActorZone, getMaskReductionAt } from './stealth';
 import { ActorId, HeldInput, PhaseId, SuspectId } from './types';
 import { canSee } from './vision';
@@ -1656,6 +1661,337 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
     );
   } finally {
     g.localStorage = prevLs;
+  }
+}
+
+// ============================================================================
+// 12. Kiểm toán 2026-12-08: T-017, T-019, T-020, T-024 + phòng thủ lệnh (bổ sung T-018)
+// ============================================================================
+{
+  // T-020 / L3: giữ E từ 34,95 s (trong "Lặng") sang pháo liền -> Út vẫn dũa đứt song (kịch bản audit3 "masked")
+  const runN30 = (mode: 'masked' | 'from36') => {
+    const s = new SimSession(soloParams('ut_ren', 2031, 'm1'));
+    jumpPhase(s, 'night30_m1');
+    step(s, 2);
+    for (let i = 0; i < 1800 && !s.state.night30Finished; i++) {
+      const sec = s.state.phaseElapsedMs / 1000;
+      const want = mode === 'from36' ? sec >= 36 : getNight30MaskLevel(sec + 0.05) >= 1;
+      sendInput(s, { interact: want });
+      s.stepOnce();
+    }
+    return s;
+  };
+  const masked = runN30('masked');
+  const from36 = runN30('from36');
+  check(
+    'T020-L3-hold-E-through-quiet-files',
+    masked.state.night30BarsCut === 1 && from36.state.night30BarsCut === 1,
+    `masked cut=${masked.state.night30BarsCut} out=${masked.state.night30Outcome} · from36 cut=${from36.state.night30BarsCut}`
+  );
+  // Bấm E trong lúc Lặng phải được tính đúng 1 lần ngay tick đầu hết Lặng (cạnh lên không bị nuốt)
+  const q = new SimSession(soloParams('ut_ren', 2032, 'm1'));
+  jumpPhase(q, 'night30_m1');
+  step(q, 1);
+  const winTileOut = tileCenterPx({ x: 15, y: 9 });
+  while (q.state.phaseElapsedMs < 33000) q.stepOnce();
+  teleportPx(q, 'ut_ren', winTileOut.x + 12, winTileOut.y);
+  step(q, 1);
+  sendInput(q, { interact: true });
+  while (q.state.phaseElapsedMs < 34900) q.stepOnce();
+  const busyDuringQuiet = q.state.actors.ut_ren.busyActionId;
+  step(q, 4);
+  check(
+    'T020-L3-press-in-quiet-starts-on-unlock',
+    busyDuringQuiet === null && q.state.actors.ut_ren.busyActionId === 'file_bars',
+    `quiet=${busyDuringQuiet} after=${q.state.actors.ut_ren.busyActionId}`
+  );
+  const qRep = replayRecording(q.getRecording());
+  check('T020-L3-replay', qRep.matches);
+
+  // T-020 / L5: lưu (qua bộ lưu thật) -> tải -> chơi tiếp = hash giống ván không ngắt (kịch bản audit7)
+  const store = new Map<string, string>();
+  const g = globalThis as unknown as { localStorage?: Storage };
+  const prevLs = g.localStorage;
+  g.localStorage = {
+    get length() { return store.size; },
+    clear() { store.clear(); },
+    key(i: number) { return [...store.keys()][i] ?? null; },
+    getItem(k: string) { return store.has(k) ? store.get(k)! : null; },
+    removeItem(k: string) { store.delete(k); },
+    setItem(k: string, v: string) { store.set(k, v); },
+  };
+  try {
+    const cases: Array<[string, NewGameParams, number]> = [
+      ['full', fullParams('hai_lo', 555), 3300],
+      ['m1', soloParams('ut_ren', 555, 'm1'), 3000],
+    ];
+    for (const [label, params, pre] of cases) {
+      const a = new SimSession(params);
+      for (let i = 0; i < pre; i++) {
+        if (i % 50 === 0) {
+          const k = i / 50;
+          sendInput(a, { moveX: ((k % 3) - 1) as -1 | 0 | 1, moveY: (((k >> 1) % 3) - 1) as -1 | 0 | 1 });
+        }
+        a.stepOnce();
+      }
+      const finiteSentinel = a.state.enemies.every((e) => Number.isFinite(e.stuckCheckDist));
+      const w = writeSaveSlot(1, a.state);
+      const slot = inspectSaveSlot(1);
+      const loaded = slot.status === 'ok' ? slot.record.payload : null;
+      const b = loaded ? new SimSession(params, loaded) : null;
+      let firstDiverge = -1;
+      if (b) {
+        for (let i = 0; i < 4000; i++) {
+          a.stepOnce();
+          b.stepOnce();
+          if (stateHash(a.state) !== stateHash(b.state)) {
+            firstDiverge = a.state.tick;
+            break;
+          }
+        }
+      }
+      check(
+        `T020-L5-save-load-continue-${label}`,
+        w.ok && b !== null && finiteSentinel && firstDiverge === -1 && stateHash(a.state) === stateHash(b.state),
+        `ok=${w.ok} finite=${finiteSentinel} diverge=${firstDiverge}`
+      );
+    }
+    // Bản lưu cũ (Infinity đã thành null) được chuẩn hóa khi tải
+    const old = new SimSession(fullParams('hai_lo', 556));
+    step(old, 5);
+    const raw = JSON.parse(JSON.stringify(old.state).replace(/"stuckCheckDist":\d+/g, '"stuckCheckDist":null'));
+    const fixed = new SimSession(fullParams('hai_lo', 556), raw);
+    check(
+      'T020-L5-old-save-null-normalized',
+      fixed.state.enemies.length > 0 && fixed.state.enemies.every((e) => e.stuckCheckDist === PATROL.stuckDistUnset)
+    );
+  } finally {
+    g.localStorage = prevLs;
+  }
+
+  // T-024: log metrics ghi lựa chọn H3 + người nhận (critic 9.3)
+  const h3Run = (actor: ActorId, seed: number, choice: 'a' | 'c') => {
+    const s = makeM1(actor, seed);
+    setClock(s, 19, 0);
+    step(s, 2);
+    s.enqueue({ type: 'h3_vote', playerId: LOCAL_PLAYER, choice });
+    step(s, 420);
+    return s;
+  };
+  const h3Ut = h3Run('ut_ren', 777, 'a');
+  const h3Hl = h3Run('hai_lo', 778, 'a');
+  const evUt = h3Ut.metrics.events.filter((e) => e.kind === 'h3_decision');
+  const evHl = h3Hl.metrics.events.filter((e) => e.kind === 'h3_decision');
+  check(
+    'T024-H3-metric-logged-once',
+    evUt.length === 1 &&
+      evHl.length === 1 &&
+      evUt[0].h3?.choice === h3Ut.state.h3State.winningChoice &&
+      evUt[0].h3?.confessorActorId === h3Ut.state.h3Confessor &&
+      evHl[0].h3?.confessorActorId === h3Hl.state.h3Confessor &&
+      (evHl[0].h3?.confessorActorId !== 'hai_lo' || evHl[0].h3?.confessorPlayerId === LOCAL_PLAYER) &&
+      evUt[0].h3?.humanActors.includes('ut_ren') === true,
+    `ut=${JSON.stringify(evUt[0]?.h3)} hl=${JSON.stringify(evHl[0]?.h3)}`
+  );
+  const sumHl = summarizeH3Decisions(evHl);
+  const sumBoth = summarizeH3Decisions([...evUt, ...evHl, ...evUt]);
+  const hlNonCostlyA = evHl[0]?.h3?.choice === 'a' && evHl[0]?.h3?.confessorActorId !== 'ut_ren';
+  check(
+    'T024-H3-summary-70pct',
+    sumHl.games === 1 &&
+      sumHl.needsCostForA === hlNonCostlyA &&
+      sumBoth.games === 3 &&
+      sumBoth.aNonCostlyShare <= 1 / 3 + 1e-9 &&
+      !sumBoth.needsCostForA,
+    `hl=${JSON.stringify(sumHl)} both=${JSON.stringify(sumBoth)}`
+  );
+
+  // T-024 / W3: sau câu xác nhận, Ông Cả gõ nhịp bước dùng footstepTapDurationsMs; âm thanh phát đủ mọi lượt gõ
+  const w3b = makeM1('hai_lo');
+  setClock(w3b, 20, 0); step(w3b, 1);
+  const knockIt = getLevel('m1').interactables.find((it) => it.kind === 'knock')!;
+  const ksPx = tileCenterPx(knockIt.at);
+  teleportPx(w3b, 'hai_lo', ksPx.x, ksPx.y); step(w3b, 1);
+  w3b.enqueue({ type: 'w3_start', playerId: LOCAL_PLAYER }); step(w3b, 1);
+  const part1Entries = w3b.state.knockState.recentWords.filter((e) => e.sender === 'ong_ca');
+  const part1Taps = buildKnockPlayback(part1Entries);
+  w3b.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, quickWord: 'Lính' }); step(w3b, 1);
+  w3b.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, quickWord: 'Không' }); step(w3b, 1);
+  w3b.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, quickWord: 'Mái' }); step(w3b, 2);
+  const foot = w3b.state.knockState.recentWords.find((e) => e.label === W3_STORY.footstepLabel);
+  const lastTick = foot?.tick ?? -1;
+  const part2Entries = w3b.state.knockState.recentWords.filter((e) => e.sender === 'ong_ca' && e.tick === lastTick);
+  const sched = buildKnockPlayback(part2Entries);
+  const footTaps = sched.filter((t) => t.entry === foot);
+  const footGaps = footTaps.slice(1).map((t, i) => t.offsetMs - footTaps[i].offsetMs);
+  check(
+    'T024-W3-footstep-rhythm-used',
+    w3b.state.puzzlesSolved.W3 === true &&
+      Boolean(foot) &&
+      JSON.stringify(foot?.tapGapsMs) === JSON.stringify([...W3_STORY.footstepTapDurationsMs]) &&
+      footTaps.length === W3_STORY.footstepPattern.length &&
+      JSON.stringify(footGaps) === JSON.stringify(W3_STORY.footstepTapDurationsMs.slice(0, footTaps.length - 1)) &&
+      part2Entries.length === 3 &&
+      new Set(sched.map((t) => t.entry)).size === 3 &&
+      part1Entries.length === 2 &&
+      new Set(part1Taps.map((t) => t.entry)).size === 2,
+    `foot=${JSON.stringify(foot)} gaps=${JSON.stringify(footGaps)} p2=${part2Entries.length} p1=${part1Entries.length} W3=${w3b.state.puzzlesSolved.W3}`
+  );
+  // Bảng gõ hiện đủ 4/4 câu part1Frames theo thời gian và khi bấm
+  const nFrames = W3_STORY.part1Frames.length;
+  const seenAuto = new Set<number>();
+  for (let t = 0; t < nFrames * W3_STORY.subtitleFrameMs; t += 500) seenAuto.add(w3SubtitleIndex(t, 0, nFrames, W3_STORY.subtitleFrameMs));
+  const seenManual = new Set<number>();
+  for (let k = 0; k < nFrames; k++) seenManual.add(w3SubtitleIndex(0, k, nFrames, W3_STORY.subtitleFrameMs));
+  check('T024-W3-part1-all-4-frames', nFrames === 4 && seenAuto.size === 4 && seenManual.size === 4, `auto=${seenAuto.size} manual=${seenManual.size}`);
+
+  // T-019: lời nhắc bật mic chỉ khi chơi đơn + cài đặt mới; không khi đã từ chối / online / bậc C
+  check(
+    'T019-solo-mic-prompt-rules',
+    shouldShowSoloMicPrompt({ online: false, metersMic: true, consentAccepted: false, noMicMode: false }) &&
+      !shouldShowSoloMicPrompt({ online: true, metersMic: true, consentAccepted: false, noMicMode: false }) &&
+      !shouldShowSoloMicPrompt({ online: false, metersMic: false, consentAccepted: false, noMicMode: false }) &&
+      !shouldShowSoloMicPrompt({ online: false, metersMic: true, consentAccepted: true, noMicMode: false }) &&
+      !shouldShowSoloMicPrompt({ online: false, metersMic: true, consentAccepted: false, noMicMode: true }) &&
+      describeMicError({ name: 'NotAllowedError', message: 'Permission denied' }).includes('từ chối') &&
+      describeMicError({ name: 'NotFoundError' }).includes('không tìm thấy'),
+    'luật lời nhắc / thông báo lỗi mic'
+  );
+
+  // Phòng thủ lệnh trong sim (bổ sung T-018): input kẹp miền, whisper không phải chuỗi, ping tọa độ khổng lồ, đối chất
+  const dz = makeM1('ti_sao', 4242);
+  jumpPhase(dz, 'work_morning');
+  step(dz, 1);
+  dz.enqueue({
+    type: 'input',
+    playerId: LOCAL_PLAYER,
+    input: { moveX: 50, moveY: Number.NaN, sneak: 'x', run: false, interact: 1 } as unknown as HeldInput,
+  });
+  step(dz, 1);
+  const inp = dz.state.players[LOCAL_PLAYER].input;
+  const inputClamped = inp.moveX === 1 && inp.moveY === 0 && inp.sneak === false && inp.interact === false;
+  dz.enqueue({ type: 'whisper_text', playerId: LOCAL_PLAYER, text: 12345 as unknown as string });
+  step(dz, 1);
+  const whisperIgnored = dz.state.actors.ti_sao.textWhisperMs === 0;
+  const t0 = Date.now();
+  dz.enqueue({ type: 'send_ping', playerId: LOCAL_PLAYER, kind: 'attention', x: 1e12, y: -1e12 });
+  dz.enqueue({ type: 'send_ping', playerId: LOCAL_PLAYER, kind: 'attention', x: Number.POSITIVE_INFINITY, y: 5 });
+  step(dz, 1);
+  const pingFast = Date.now() - t0 < 500 && dz.state.pings.length === 0;
+  check(
+    'T018-sim-defense-input-whisper-ping',
+    inputClamped && whisperIgnored && pingFast,
+    `input=${JSON.stringify(inp)} whisper=${whisperIgnored} ping=${pingFast}`
+  );
+
+  // applyConfrontChoice: online, người không cầm Hai Lò không được chọn thay Hai Lò
+  const cf = new SimSession(fullParams('ti_sao', 5502));
+  cf.state.mode = 'online';
+  cf.state.confrontation.active = true;
+  cf.state.confrontation.branch = 'A';
+  cf.enqueue({ type: 'confront_choice', playerId: LOCAL_PLAYER, choice: 'confess' });
+  step(cf, 1);
+  const blockedOther = cf.state.confrontation.active === true && !cf.state.flags.bep_thu_nhan;
+  switchActor(cf, 'hai_lo');
+  step(cf, 1);
+  cf.enqueue({ type: 'confront_choice', playerId: LOCAL_PLAYER, choice: 'confess' });
+  step(cf, 1);
+  const allowedHaiLo = (cf.state.confrontation.active as boolean) === false && cf.state.flags.bep_thu_nhan === true;
+  check('T018-sim-defense-confront-hai-lo-only', blockedOther && allowedHaiLo, `blocked=${blockedOther} allowed=${allowedHaiLo} actor=${cf.state.players[LOCAL_PLAYER].actorId}`);
+}
+
+// ============================================================================
+// 13. T-021 — Replay vàng M1a (docs/qa/replays/*.json): hồi quy tất định.
+//   Hash cuối được CHỐT ở bảng dưới (và trong file). Đổi luật sim làm lệch hash -> ca này HỎNG:
+//   xem lại thay đổi có cố ý không; nếu cố ý thì qa-tester ghi lại replay + cập nhật bảng (docs/qa/T-021.md).
+//   Không replay nào được chứa lệnh `debug` (teleport/set/setClock/jumpPhase...).
+// ============================================================================
+{
+  const goldenFiles = import.meta.glob<Recording>('../../docs/qa/replays/*.json', { eager: true, import: 'default' });
+  const byName = new Map<string, Recording>();
+  for (const [p, rec] of Object.entries(goldenFiles)) byName.set(p.slice(p.lastIndexOf('/') + 1), rec);
+  type GoldenExpect = {
+    file: string;
+    hash: string;
+    ticks: number;
+    /** Ghi từ màn tiêu đề (Enter) bằng bàn phím thật: tham số phải đúng mặc định của TitleScene. */
+    fromTitle: boolean;
+    outcome: 'success' | 'timeout';
+    escaped: ActorId[];
+    extra: (st: ReturnType<typeof replayRecording>['state']) => boolean;
+  };
+  const GOLDEN: GoldenExpect[] = [
+    {
+      file: 'm1a-kb-title-escape.json',
+      hash: 'f9797913',
+      ticks: 2206,
+      fromTitle: true,
+      outcome: 'success',
+      escaped: ['hai_lo', 'ti_sao'],
+      // H3 bỏ phiếu c bằng chuột -> Cảnh giác 1; Út dũa thường (giữ E từ lúc "Lặng" — L3)
+      extra: (st) => st.h3State.winningChoice === 'c' && st.canhGiac === 1 && st.actors.ut_ren.bag.includes('file') && !st.puzzlesSolved.P3,
+    },
+    {
+      file: 'm1a-kb-title-wait.json',
+      hash: 'cc023ada',
+      ticks: 2589,
+      fromTitle: true,
+      outcome: 'timeout',
+      escaped: [],
+      // Chỉ bấm T: lỡ P3/P4/P5/W3, không kẹt, AI H3 = a (Út nhận)
+      extra: (st) => !st.puzzlesSolved.P3 && !st.puzzlesSolved.P4 && !st.puzzlesSolved.W3 && st.night30BarsCut === 0 && st.h3Confessor === 'ut_ren',
+    },
+    {
+      file: 'm1a-script-main-p3p4w3-success.json',
+      hash: '75746489',
+      ticks: 6785,
+      fromTitle: false,
+      outcome: 'success',
+      escaped: ['hai_lo', 'ti_sao'],
+      extra: (st) => Boolean(st.puzzlesSolved.P3 && st.puzzlesSolved.P4 && st.puzzlesSolved.P5 && st.puzzlesSolved.W3) && st.canhGiac === 0,
+    },
+    {
+      file: 'm1a-script-file-dull-success.json',
+      hash: '62549175',
+      ticks: 5404,
+      fromTitle: false,
+      outcome: 'success',
+      escaped: ['hai_lo', 'ti_sao'],
+      // Ca chống kẹt A: lộ kế hoạch -> dũa cùn 40 s vẫn thoát
+      extra: (st) => st.actors.ut_ren.bag.includes('file_dull') && st.flags.lo_ke_hoach === true,
+    },
+  ];
+  check('T021-golden-count', byName.size === GOLDEN.length, `files=${[...byName.keys()].join(',')}`);
+  for (const g of GOLDEN) {
+    const rec = byName.get(g.file);
+    if (!rec) {
+      check(`T021-golden-${g.file}`, false, 'thiếu file');
+      continue;
+    }
+    const debugCmds = rec.commands.filter((c) => c.type === 'debug').length;
+    const r = replayRecording(rec);
+    const st = r.state;
+    const paramsOk =
+      rec.params.levelId === 'm1' &&
+      rec.params.mode === 'solo' &&
+      (!g.fromTitle || (rec.params.seed === 2026 && rec.params.mainActor === 'ut_ren' && rec.params.earsOn === true));
+    const escOk = JSON.stringify([...st.night30EscapedActors].sort()) === JSON.stringify([...g.escaped].sort());
+    check(
+      `T021-golden-${g.file}`,
+      rec.finalHash === g.hash &&
+        rec.ticks === g.ticks &&
+        r.hash === g.hash &&
+        r.matches &&
+        debugCmds === 0 &&
+        paramsOk &&
+        st.phase === 'night30_m1' &&
+        st.night30Finished &&
+        st.night30Outcome === g.outcome &&
+        escOk &&
+        g.extra(st),
+      `hash=${r.hash} (chốt ${g.hash}, file ${rec.finalHash}) ticks=${rec.ticks} debug=${debugCmds} params=${paramsOk} ` +
+        `phase=${st.phase} fin=${st.night30Finished} out=${st.night30Outcome} esc=${st.night30EscapedActors.join('+')} extra=${g.extra(st)}`
+    );
   }
 }
 

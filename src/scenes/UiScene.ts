@@ -5,7 +5,7 @@ import { DAILY_LIMITS, INTERACT_RULES, ITEMS } from '../data/items';
 import { NIGHT30_M1 } from '../data/night30';
 import { DAY_SCHEDULE, DAY30_MONTAGE_SEC, formatClock, ROLLCALL_RULES, SAFE_ZONE_SPOTS } from '../data/schedule';
 import { loadSettings } from '../data/settings';
-import { VOICE_PARAMS } from '../data/voice';
+import { MIC_HUD_TEXT, VOICE_PARAMS } from '../data/voice';
 import { getLevel, tileCenterPx } from '../sim/level';
 import { getNight30MaskLevel, getNight30MatchWarning, isNight30Quiet } from '../sim/night30';
 import { getFullNight30MaskLevel, getFullNight30MatchWarning } from '../sim/night30Full';
@@ -18,9 +18,10 @@ import { getActorZone, getPhaseRemainingSec } from '../sim/zones';
 import { PeerSession } from '../net';
 import { createVnText } from '../ui/bitmapFont';
 import { M2Panels } from '../ui/m2Panels';
-import { M3NotebookModal, M3SaveSlotsModal, M3SettingsModal } from '../ui/m3Modals';
+import { M3NotebookModal, M3PrivacyModal, M3SaveSlotsModal, M3SettingsModal } from '../ui/m3Modals';
 import { T006Panels } from '../ui/t006Panels';
 import { ProximityVoice, VoiceModule } from '../voice';
+import { shouldShowSoloMicPrompt } from '../voice/micConsent';
 import {
   REGISTRY_APPLY_SETTINGS,
   REGISTRY_KNOCK_PANEL,
@@ -68,6 +69,14 @@ export class UiScene extends Phaser.Scene {
   private micBg!: Phaser.GameObjects.Rectangle;
   private micFill!: Phaser.GameObjects.Rectangle;
   private micLabel!: Phaser.GameObjects.BitmapText;
+  /** T-019: đồng thuận trước khi getUserMedia, lời nhắc bật mic (chơi đơn), thông báo lỗi mic. */
+  private micPrivacyModal!: M3PrivacyModal;
+  private micPromptContainer!: Phaser.GameObjects.Container;
+  private micPromptMs = 0;
+  private micNoticeText!: Phaser.GameObjects.BitmapText;
+  private micNoticeMs = 0;
+  private lastReportedMicError: string | null = null;
+  private pausedForMicConsent = false;
   private muteBtnBg!: Phaser.GameObjects.Rectangle;
   private muteBtnText!: Phaser.GameObjects.BitmapText;
   private earsBtnBg!: Phaser.GameObjects.Rectangle;
@@ -227,10 +236,7 @@ export class UiScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.micFill = this.add.rectangle(442, 479, 2, 8, 0xffd35c).setOrigin(0, 0.5);
     this.micLabel = createVnText(this, 442, 468, 'Mic', 0xf2e8d0);
-    this.micBg.on('pointerdown', () => {
-      const voice = this.registry.get(REGISTRY_VOICE_MODULE) as VoiceModule | undefined;
-      void voice?.start();
-    });
+    this.micBg.on('pointerdown', () => this.requestMicFromHud());
 
     this.muteBtnBg = this.add
       .rectangle(544, 477, 42, 16, 0x2e2836)
@@ -463,6 +469,114 @@ export class UiScene extends Phaser.Scene {
       ])
       .setDepth(120)
       .setVisible(false);
+
+    this.buildMicConsentUi();
+  }
+
+  /* ---------------------------------------------------------------- T-019 Mic */
+
+  private buildMicConsentUi(): void {
+    this.micPromptMs = 0;
+    this.micNoticeMs = 0;
+    this.lastReportedMicError = null;
+    this.pausedForMicConsent = false;
+    this.micPrivacyModal = new M3PrivacyModal(this);
+
+    this.micNoticeText = createVnText(this, 436, 438, '', 0xffd35c, 500).setDepth(53).setVisible(false);
+
+    const promptBg = this.add.rectangle(560, 424, 520, 50, 0x14101a, 0.95).setStrokeStyle(1, 0xffd35c);
+    const promptTxt = createVnText(this, 312, 403, MIC_HUD_TEXT.promptLine, 0xf2e8d0, 500);
+    const acceptBg = this.add
+      .rectangle(640, 436, 96, 18, 0x3b4d3e)
+      .setStrokeStyle(1, 0xf2e8d0)
+      .setInteractive({ useHandCursor: true });
+    const acceptTxt = createVnText(this, 640, 428, MIC_HUD_TEXT.promptAccept, 0xfff6d8).setOrigin(0.5, 0);
+    const laterBg = this.add
+      .rectangle(756, 436, 96, 18, 0x2e2836)
+      .setStrokeStyle(1, 0x716a73)
+      .setInteractive({ useHandCursor: true });
+    const laterTxt = createVnText(this, 756, 428, MIC_HUD_TEXT.promptLater, 0xcdc4b8).setOrigin(0.5, 0);
+    acceptBg.on('pointerdown', () => {
+      this.hideMicPrompt();
+      this.requestMicFromHud();
+    });
+    laterBg.on('pointerdown', () => {
+      this.hideMicPrompt();
+      this.showMicNotice(MIC_HUD_TEXT.declined);
+    });
+    this.micPromptContainer = this.add
+      .container(0, 0, [promptBg, promptTxt, acceptBg, acceptTxt, laterBg, laterTxt])
+      .setDepth(54)
+      .setVisible(false);
+
+    // Lời nhắc nhẹ khi chơi đơn với cài đặt mới (chưa từng đồng ý/từ chối mic). KHÔNG tự xin quyền.
+    const voice = this.registry.get(REGISTRY_VOICE_MODULE) as VoiceModule | undefined;
+    const prefs = voice?.telemetry?.().prefs;
+    if (shouldShowSoloMicPrompt({
+      online: Boolean(this.getPeerSession()),
+      metersMic: Boolean(voice?.metersMic),
+      consentAccepted: loadSettings().micConsentAccepted,
+      noMicMode: Boolean(prefs?.noMicMode),
+    })) {
+      this.micPromptContainer.setVisible(true);
+      this.micPromptMs = MIC_HUD_TEXT.promptAutoHideMs;
+    }
+  }
+
+  private hideMicPrompt(): void {
+    this.micPromptMs = 0;
+    this.micPromptContainer?.setVisible(false);
+  }
+
+  private showMicNotice(text: string): void {
+    this.micNoticeText.setText(text).setVisible(true);
+    this.micNoticeMs = MIC_HUD_TEXT.noticeMs;
+  }
+
+  /** Thanh Mic / nút "Bật mic": luôn qua đồng thuận trước khi trình duyệt xin quyền micro. */
+  private requestMicFromHud(): void {
+    const voice = this.registry.get(REGISTRY_VOICE_MODULE) as VoiceModule | undefined;
+    if (!voice) return;
+    this.hideMicPrompt();
+    if (!voice.metersMic) {
+      this.showMicNotice(MIC_HUD_TEXT.tierNoMic);
+      return;
+    }
+    if (this.micPrivacyModal.visible) return;
+    if (!loadSettings().micConsentAccepted) {
+      if (!this.getPeerSession() && !this.registry.get(REGISTRY_SOLO_PAUSE)) {
+        this.registry.set(REGISTRY_SOLO_PAUSE, true);
+        this.pausedForMicConsent = true;
+      }
+      this.micPrivacyModal.openConsent((accepted) => {
+        if (this.pausedForMicConsent) {
+          this.registry.set(REGISTRY_SOLO_PAUSE, false);
+          this.pausedForMicConsent = false;
+        }
+        if (accepted) {
+          voice.updatePrefs?.({ noMicMode: false });
+          void this.startMicAndReport(voice);
+        } else {
+          voice.updatePrefs?.({ noMicMode: true });
+          this.showMicNotice(MIC_HUD_TEXT.declined);
+        }
+      });
+      return;
+    }
+    voice.updatePrefs?.({ noMicMode: false });
+    void this.startMicAndReport(voice);
+  }
+
+  private async startMicAndReport(voice: VoiceModule): Promise<void> {
+    await voice.start();
+    if (!this.sys.isActive()) return;
+    const tel = voice.telemetry?.();
+    if (tel?.error) {
+      this.lastReportedMicError = tel.error;
+      this.showMicNotice(`${MIC_HUD_TEXT.deniedPrefix}: ${tel.error} ${MIC_HUD_TEXT.deniedSuffix}`);
+    } else if (tel?.active) {
+      this.showMicNotice(MIC_HUD_TEXT.enabled);
+    }
   }
 
   private openWhisperDomInput(): void {
@@ -522,6 +636,16 @@ export class UiScene extends Phaser.Scene {
     if (!state || !session || !localId) return;
     const ps = this.getPeerSession();
     const voiceMod = this.registry.get(REGISTRY_VOICE_MODULE) as VoiceModule | undefined;
+
+    // T-019: lời nhắc bật mic & thông báo mic tự ẩn (dùng delta thật, không phụ thuộc tạm nghỉ).
+    if (this.micPromptMs > 0) {
+      this.micPromptMs -= delta;
+      if (this.micPromptMs <= 0) this.hideMicPrompt();
+    }
+    if (this.micNoticeMs > 0) {
+      this.micNoticeMs -= delta;
+      if (this.micNoticeMs <= 0) this.micNoticeText.setVisible(false);
+    }
 
     const isOnline = Boolean(ps);
     this.pauseBtnBg.setVisible(true);
@@ -806,14 +930,23 @@ export class UiScene extends Phaser.Scene {
     this.micFill.setFillStyle(
       localPlayer?.mutedUntilPhaseEnd ? 0x716a73 : voiceLv >= 3 ? 0xe23b2b : voiceLv >= 1 ? 0xffd35c : 0x63c7d6
     );
+    const micBlocked = Boolean(tel?.error) && !tel?.active && !tel?.prefs.noMicMode;
     const micStateStr = localPlayer?.mutedUntilPhaseEnd
       ? 'Đã tắt'
       : tel?.prefs.noMicMode
-        ? 'Không mic'
+        ? MIC_HUD_TEXT.labelNoMic
         : tel?.active
           ? `V${voiceLv}`
-          : 'Bấm bật Mic';
-    this.micLabel.setText(micStateStr);
+          : micBlocked
+            ? MIC_HUD_TEXT.labelBlocked
+            : MIC_HUD_TEXT.labelOff;
+    this.micLabel.setText(micStateStr).setTint(micBlocked ? 0xe23b2b : 0xf2e8d0);
+    this.micBg.setStrokeStyle(1, micBlocked ? 0xe23b2b : 0x716a73);
+    // L7: lỗi mic từ lần tự bật lúc vào màn (đã đồng thuận từ trước) cũng phải báo rõ, một lần.
+    if (tel?.error && tel.error !== this.lastReportedMicError) {
+      this.lastReportedMicError = tel.error;
+      this.showMicNotice(`${MIC_HUD_TEXT.deniedPrefix}: ${tel.error} ${MIC_HUD_TEXT.deniedSuffix}`);
+    }
 
     this.muteBtnBg.setFillStyle(localPlayer?.mutedUntilPhaseEnd ? 0xe23b2b : 0x2e2836);
     this.muteBtnText.setText(localPlayer?.mutedUntilPhaseEnd ? 'Khóa M' : 'Mic [M]');
@@ -981,3 +1114,4 @@ export class UiScene extends Phaser.Scene {
     }
   }
 }
+

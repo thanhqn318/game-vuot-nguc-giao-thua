@@ -3,6 +3,7 @@ import { NIGHT30_FULL } from '../data/night30';
 import { KNOCK_RULES } from '../data/puzzles';
 import { ROLLCALL_RULES } from '../data/schedule';
 import { loadSettings } from '../data/settings';
+import { buildKnockPlayback } from '../sim/knockSchedule';
 import { canHearKnockEntry } from '../sim/storyEvents';
 import { ActorId, GameState } from '../sim/types';
 import { findZoneAtPx, getLevel } from '../sim/level';
@@ -211,24 +212,20 @@ export class AudioDirector {
     if (recent.length > 0) {
       const latest = recent[recent.length - 1];
       if (latest.tick !== this.lastKnockTick) {
+        // T-024: phát lần lượt MỌI lượt gõ mới (Ông Cả gõ 2–3 câu cùng tick), theo nhịp riêng nếu có (nhịp bước).
+        const fresh = recent.filter(
+          (e) => e.tick > this.lastKnockTick && (!localActor || canHearKnockEntry(state, e, localActor.x, localActor.y))
+        );
         this.lastKnockTick = latest.tick;
-        const canHear = !localActor || canHearKnockEntry(state, latest, localActor.x, localActor.y);
-        if (canHear) {
-          const symbols = latest.rawPattern.split('').filter((ch) => ch === '.' || ch === '-');
-          const tapList = symbols.length > 0 ? symbols : [latest.rawPattern.includes('-') ? '-' : '.'];
-          let offsetMs = 0;
-          tapList.forEach((sym) => {
-            const isLong = sym === '-';
-            const key = `sfx-knock_${latest.audioKey}${isLong ? '_long' : ''}`;
-            const detune = Math.round((Math.random() * 2 - 1) * KNOCK_RULES.detuneMaxCents);
-            const volume = latest.sender === 'ong_ca' ? 0.65 : 0.85;
-            if (offsetMs === 0) {
-              this.playOne(key, { volume, detune });
-            } else {
-              this.knockTapQueue.push({ delayMs: offsetMs, key, volume, detune });
-            }
-            offsetMs += isLong ? 220 : 90;
-          });
+        for (const tap of buildKnockPlayback(fresh)) {
+          const key = `sfx-knock_${tap.entry.audioKey}${tap.long ? '_long' : ''}`;
+          const detune = Math.round((Math.random() * 2 - 1) * KNOCK_RULES.detuneMaxCents);
+          const volume = tap.entry.sender === 'ong_ca' ? 0.65 : 0.85;
+          if (tap.offsetMs === 0) {
+            this.playOne(key, { volume, detune });
+          } else {
+            this.knockTapQueue.push({ delayMs: tap.offsetMs, key, volume, detune });
+          }
         }
       }
     }

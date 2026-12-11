@@ -445,8 +445,12 @@ export function applyConfrontStart(state: GameState, player: PlayerSlot, log?: L
   }
 }
 
-export function applyConfrontChoice(state: GameState, _player: PlayerSlot, choice: 'confess' | 'deny', log?: LogFn): void {
+export function applyConfrontChoice(state: GameState, player: PlayerSlot, choice: 'confess' | 'deny', log?: LogFn): void {
   if (!state.confrontation.active || state.confrontation.branch !== 'A') return;
+  // Chỉ người cầm Hai Lò được chọn thay Hai Lò. Ngoại lệ: chơi đơn mà Hai Lò do AI cầm (chỉ có 1 người, tránh kẹt).
+  const haiLoHolder = Object.values(state.players).find((p) => p.actorId === 'hai_lo');
+  const allowed = player.actorId === 'hai_lo' || (state.mode === 'solo' && !haiLoHolder && Boolean(player.actorId));
+  if (!allowed) return;
   state.confrontation.choice = choice;
   state.confrontation.active = false;
   if (choice === 'confess') {

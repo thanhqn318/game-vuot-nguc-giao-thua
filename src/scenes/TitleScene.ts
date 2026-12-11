@@ -31,7 +31,7 @@ import {
 } from '../voice/index';
 
 export class TitleScene extends Phaser.Scene {
-  private selectedMode: 'full' | 'm1' = 'full';
+  private selectedMode: 'full' | 'm1' = 'm1';
   private selectedActor: ActorId = M1_START.mainActor;
   private selectedSaveSlot: SaveSlotIndex = getActiveSaveSlot();
   private earsOn = loadEarsOnPref();
@@ -94,6 +94,9 @@ export class TitleScene extends Phaser.Scene {
     this.voicePrefs = loadVoicePrefs();
     this.selectedSaveSlot = getActiveSaveSlot();
     this.calibStep = 'idle';
+    // T-017: mặc định lát cắt M1; bản M2 "Đầy đủ" chỉ mở bằng cờ dev (BUILD_CONFIG.m2Unlocked).
+    this.selectedMode = 'm1';
+    if (!this.isActorPlayableInMode(this.selectedActor)) this.selectedActor = M1_START.mainActor;
 
     this.buildMainMenu();
     this.buildFontTestPage();
@@ -153,6 +156,7 @@ export class TitleScene extends Phaser.Scene {
       }
     });
     kb.on('keydown-M', () => {
+      if (!BUILD_CONFIG.m2Unlocked) return;
       if (this.menuContainer.visible && !this.isAnyOverlayOpen()) {
         this.toggleGameMode();
       }
@@ -179,6 +183,11 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private launchLoadedState(slot: SaveSlotIndex, state: GameState): void {
+    // T-017: bản lưu của bản nháp M2 chỉ mở được khi bật cờ dev.
+    if (state.levelId === 'full' && !BUILD_CONFIG.m2Unlocked) {
+      this.continueBtnText?.setTint(0xe23b2b).setText('Bản lưu này thuộc bản thử M2 (đang khóa).');
+      return;
+    }
     this.calibMic?.stop();
     this.calibMic = null;
     setActiveSaveSlot(slot);
@@ -232,6 +241,7 @@ export class TitleScene extends Phaser.Scene {
   }
 
   private toggleGameMode(): void {
+    if (!BUILD_CONFIG.m2Unlocked) return;
     this.selectedMode = this.selectedMode === 'full' ? 'm1' : 'full';
     if (!this.isActorPlayableInMode(this.selectedActor)) {
       this.selectedActor = M1_START.mainActor;
@@ -252,7 +262,9 @@ export class TitleScene extends Phaser.Scene {
       this.modeToggleText.setText(
         this.selectedMode === 'full'
           ? '[M] Chế độ: Đầy đủ (27–Đêm 30 · 4 nhân vật)'
-          : '[M] Chế độ: Lát cắt M1a (Ngày 28 · 2 nhân vật)'
+          : BUILD_CONFIG.m2Unlocked
+            ? '[M] Chế độ: Lát cắt M1a (Ngày 28 · 2 nhân vật)'
+            : 'Chế độ: Lát cắt M1a (Ngày 28 · 2 nhân vật)'
       );
     }
     if (this.startBtnText) {
@@ -305,7 +317,11 @@ export class TitleScene extends Phaser.Scene {
   private refreshContinueButton(): void {
     const latest = getMostRecentValidSlot();
     if (!this.continueBtnBg || !this.continueBtnText) return;
-    if (latest && !latest.record.summary.finished) {
+    const lockedM2 = latest?.record.payload?.levelId === 'full' && !BUILD_CONFIG.m2Unlocked;
+    if (latest && lockedM2) {
+      this.continueBtnBg.setFillStyle(0x26222c).disableInteractive();
+      this.continueBtnText.setTint(0x716a73).setText(`Tiếp tục (Ô ${latest.slot}): bản thử M2 đang khóa`);
+    } else if (latest && !latest.record.summary.finished) {
       const s = latest.record.summary;
       const actorName = CHARACTERS[s.mainActor]?.name ?? s.mainActor;
       this.continueBtnBg.setFillStyle(0x3b4d3e).setInteractive({ useHandCursor: true });
@@ -348,6 +364,10 @@ export class TitleScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true });
     this.modeToggleText = createVnText(this, 390, 136, '', 0xffd35c).setOrigin(0.5, 0);
     this.modeToggleBg.on('pointerdown', () => this.toggleGameMode());
+    if (!BUILD_CONFIG.m2Unlocked) {
+      // T-017: không cho đổi chế độ — nút chỉ còn là nhãn cho biết đang chơi lát cắt M1a.
+      this.modeToggleBg.disableInteractive().setStrokeStyle(1, 0x4b4553);
+    }
 
     this.slotToggleBg = this.add
       .rectangle(700, 144, 160, 26, 0x2c3a48)
@@ -433,10 +453,13 @@ export class TitleScene extends Phaser.Scene {
     const m3Btns: Array<{ x: number; y: number; w: number; label: string; onClick: () => void }> = [
       { x: 196, y: 410, w: 184, label: 'Tải ván lưu (3 ô)', onClick: () => this.saveSlotsModal.open('load') },
       { x: 386, y: 410, w: 184, label: 'Sổ tay tù nhân [B]', onClick: () => this.notebookModal.open(null, 'local') },
-      { x: 576, y: 410, w: 184, label: 'Ghi chú lịch sử', onClick: () => this.historyModal.open() },
       { x: 766, y: 410, w: 184, label: 'Cài đặt', onClick: () => this.settingsModal.open('audio') },
       { x: 328, y: 452, w: 286, label: 'Quyền riêng tư & Micro', onClick: () => this.privacyModal.openView() },
     ];
+    // T-017: "Ghi chú lịch sử" chưa được kiểm chứng sử liệu — ẩn khỏi bản thử, chỉ hiện khi bật cờ dev M2.
+    if (BUILD_CONFIG.m2Unlocked) {
+      m3Btns.push({ x: 576, y: 410, w: 184, label: 'Ghi chú lịch sử (nháp)', onClick: () => this.historyModal.open() });
+    }
     if (BUILD_CONFIG.debug) {
       m3Btns.push({
         x: 632,

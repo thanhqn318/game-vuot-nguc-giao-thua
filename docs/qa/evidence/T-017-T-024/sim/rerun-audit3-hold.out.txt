@@ -1,0 +1,13 @@
+sec=0.10 mask=0 want=true busy=file_bars prog=0 pp=undefined cut=0 cg=0 quiet=night30_m1 dir=left pos=264,152
+sec=2.10 mask=0 want=true busy=file_bars prog=0 pp=undefined cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=4.10 mask=0 want=true busy=file_bars prog=0 pp=undefined cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=6.10 mask=1 want=true busy=file_bars prog=150 pp=150 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=8.10 mask=1 want=true busy=file_bars prog=2150 pp=2150 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=10.10 mask=0 want=true busy=file_bars prog=4000 pp=4000 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=12.10 mask=0 want=true busy=file_bars prog=4000 pp=4000 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=14.10 mask=0 want=true busy=file_bars prog=4000 pp=4000 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=16.10 mask=0 want=true busy=file_bars prog=4000 pp=4000 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=18.10 mask=1 want=true busy=file_bars prog=4150 pp=4150 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=20.10 mask=1 want=true busy=file_bars prog=6150 pp=6150 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+sec=22.10 mask=0 want=true busy=file_bars prog=8000 pp=8000 cut=0 cg=1 quiet=night30_m1 dir=left pos=264,152
+END alarm 0 2

@@ -131,3 +131,21 @@ export const VOICE_PARAMS = {
 
 /** Nhật ký đổi tham số sau mỗi vòng thử (ngày · khóa · cũ → mới · lý do / số đo). */
 export const VOICE_CHANGELOG: string[] = [];
+
+/** T-019: chữ trên HUD cho luồng bật mic (đồng thuận → xin quyền → báo lỗi). */
+export const MIC_HUD_TEXT = {
+  labelOff: 'Bấm bật Mic',
+  labelBlocked: 'Mic bị chặn',
+  labelNoMic: 'Không mic',
+  promptLine: 'Bật mic để lính nghe được giọng bạn? (không ghi âm, không gửi đi đâu)',
+  promptAccept: 'Bật mic',
+  promptLater: 'Để sau',
+  /** Lời nhắc tự ẩn sau (ms). */
+  promptAutoHideMs: 20000,
+  noticeMs: 6000,
+  enabled: 'Mic đã bật. Nói nhỏ thôi, lính đang nghe.',
+  declined: 'Đang chơi Không mic: [C] thì thầm bằng chữ, [Z] ping.',
+  deniedPrefix: 'Không mở được mic',
+  deniedSuffix: 'Vẫn chơi được: [C] thì thầm bằng chữ, [Z] ping.',
+  tierNoMic: 'Bản này không dùng mic (bậc C).',
+} as const;

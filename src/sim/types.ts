@@ -177,6 +177,10 @@ export interface KnockWordEntry {
   tick: number;
   fromTx: number;
   fromTy: number;
+  /** T-024: khoảng cách (ms) sau mỗi tiếng gõ — dùng cho nhịp bước manh mối 2. */
+  tapGapsMs?: number[];
+  /** T-024: nhãn hiển thị thay cho `words` (lượt gõ không phải từ, vd nhịp bước). */
+  label?: string;
 }
 
 export interface KnockState {

@@ -24,6 +24,22 @@ export const NET_CONFIG = {
   /** Giới hạn cứng kích thước 1 gói DataChannel. */
   MAX_DC_BYTES: 16 * 1024,
 
+  /* ---- T-028: chia mảnh tin JSON lớn trên kênh `rel` (net/chunking.ts) ---- */
+  /** Tin JSON > MAX_DC_BYTES byte UTF-8 thì chia mảnh. Đầu mảnh `\u0001C|id|index|count|` tối đa 19 byte; để dư 32. */
+  CHUNK_HEADER_MAX_BYTES: 32,
+  /** Phần thân tối đa mỗi mảnh (byte UTF-8) → cả gói ≤ MAX_DC_BYTES. */
+  CHUNK_PAYLOAD_BYTES: 16 * 1024 - 32,
+  /** Số mảnh tối đa của 1 tin. */
+  CHUNK_MAX_COUNT: 64,
+  /** Tổng ký tự tối đa của 1 tin ghép (chủ phòng -> khách, vd. stage_save ~18 KB). */
+  CHUNK_MAX_TOTAL_CHARS: 256 * 1024,
+  /** Tổng ký tự tối đa của 1 tin ghép mà chủ phòng chấp nhận từ khách (lệnh khách vốn rất nhỏ). */
+  CHUNK_MAX_TOTAL_CHARS_FROM_GUEST: 32 * 1024,
+  /** Số tin ghép dở cùng lúc tối đa mỗi kết nối. */
+  CHUNK_MAX_PENDING: 4,
+  /** Tin ghép dở quá thời gian này thì bỏ. */
+  CHUNK_REASSEMBLY_TIMEOUT_MS: 15_000,
+
   /** Nội suy thực thể khác trễ 100 ms. */
   INTERP_DELAY_MS: 100,
   /** Ngưỡng reconcile dự đoán di chuyển cục bộ. */
@@ -42,6 +58,23 @@ export const NET_CONFIG = {
   /** Xin tạm nghỉ (Esc) -> dừng đồng bộ sau 2 s; Tiếp tục -> đếm ngược 3 s. */
   ESC_PAUSE_DELAY_MS: 2_000,
   RESUME_COUNTDOWN_MS: 3_000,
+
+  /* ---- T-018: kiểm duyệt lệnh khách trên máy chủ phòng (validateGuestCommand.ts) ---- */
+  /** Lệnh khách được hẹn tối đa bao nhiêu tick tới trước tick hiện tại của host (100 tick = 5 s). */
+  GUEST_CMD_MAX_TICK_LEAD: 100,
+  /** Chỉ số túi/kho/gạch/điểm tối đa chấp nhận (túi & kho thật nhỏ hơn nhiều; sim tự bỏ chỉ số trống). */
+  GUEST_CMD_MAX_INDEX: 63,
+  /** Thời lượng một lần gõ tường tối đa (ms). */
+  GUEST_CMD_MAX_KNOCK_MS: 10_000,
+  /** Chuỗi `quickWord` tối đa (ký tự UTF-16). */
+  GUEST_CMD_MAX_WORD_LEN: 16,
+  /** Ping được đặt lệch ra ngoài mép bản đồ tối đa bao nhiêu px (chuột kéo sát viền). */
+  GUEST_CMD_PING_MARGIN_PX: 64,
+  /** Giới hạn tốc độ lệnh mỗi khách (thùng token): nạp N lệnh/giây, chứa tối đa BURST. */
+  GUEST_CMD_RATE_PER_SEC: 90,
+  GUEST_CMD_RATE_BURST: 120,
+  /** Ghi log / báo onSecurityReject / gửi cmd_rejected tối đa 1 lần mỗi khoảng này cho mỗi khách. */
+  GUEST_REJECT_LOG_INTERVAL_MS: 2_000,
 
   /** Nhịp giữ kết nối WebSocket signaling. */
   WS_HEARTBEAT_MS: 15_000,

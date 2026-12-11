@@ -1,0 +1,127 @@
+{
+ "mode": "wait",
+ "errors": [],
+ "phases": [
+  {
+   "phase": "rollcall_morning",
+   "tick": 25,
+   "clock": 339.375
+  },
+  {
+   "phase": "work_morning",
+   "tick": 58,
+   "clock": 363.5357142857143
+  },
+  {
+   "phase": "meal",
+   "tick": 158,
+   "clock": 662.2666666666667
+  },
+  {
+   "phase": "work_afternoon",
+   "tick": 191,
+   "clock": 723.5357142857143
+  },
+  {
+   "phase": "rollcall_afternoon",
+   "tick": 257,
+   "clock": 1028.25
+  },
+  {
+   "phase": "bath",
+   "tick": 290,
+   "clock": 1053.8076923076924
+  },
+  {
+   "phase": "evening",
+   "tick": 323,
+   "clock": 1113.8671875
+  },
+  {
+   "phase": "night30_m1",
+   "tick": 822,
+   "clock": 1420.55
+  }
+ ],
+ "night0": {
+  "tick": 823,
+  "phase": "night30_m1",
+  "clock": 1420.5666666666666,
+  "el": 1700,
+  "h3": false,
+  "cut": 0,
+  "lifted": 0,
+  "esc": [],
+  "fin": false,
+  "out": "none",
+  "cur": "ti_sao",
+  "ut": {
+   "x": 40,
+   "y": 184,
+   "busy": null,
+   "cellar": true
+  },
+  "hl": {
+   "x": 232,
+   "y": 136,
+   "busy": null,
+   "cellar": false
+  },
+  "ti": {
+   "x": 232,
+   "y": 168,
+   "busy": null,
+   "cellar": false
+  },
+  "utBag": [
+   "file"
+  ],
+  "privModal": false
+ },
+ "last": {
+  "tick": 2588,
+  "phase": "night30_m1",
+  "clock": 14.950000000000003,
+  "el": 89950,
+  "h3": false,
+  "cut": 0,
+  "lifted": 0,
+  "esc": [],
+  "fin": false,
+  "out": "none",
+  "cur": "ti_sao",
+  "ut": {
+   "x": 264,
+   "y": 152,
+   "busy": null,
+   "cellar": false
+  },
+  "hl": {
+   "x": 232,
+   "y": 136,
+   "busy": null,
+   "cellar": false
+  },
+  "ti": {
+   "x": 232,
+   "y": 168,
+   "busy": null,
+   "cellar": false
+  },
+  "utBag": [
+   "file"
+  ],
+  "privModal": false
+ },
+ "endingActive": true,
+ "recTicks": 2589,
+ "recHash": "cc023ada",
+ "recCmdTypes": {
+  "input": 1,
+  "skip_phase": 24
+ },
+ "browserReplay": {
+  "hash": "cc023ada",
+  "matches": true
+ }
+}

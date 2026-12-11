@@ -206,7 +206,7 @@ export function startInvestigate(
   enemy.investigateInMask = Boolean(voiceMeta?.inMask);
   enemy.stateTimerMs = 0;
   enemy.stuckMs = 0;
-  enemy.stuckCheckDist = Infinity;
+  enemy.stuckCheckDist = PATROL.stuckDistUnset;
 
   if (reason === 'voice') {
     metrics?.(state, {
@@ -951,7 +951,7 @@ function updateEnemyMotion(
       enemy.chaseTargetActorId = null;
       enemy.returning = true;
       enemy.stuckMs = 0;
-      enemy.stuckCheckDist = Infinity;
+      enemy.stuckCheckDist = PATROL.stuckDistUnset;
       return;
     }
     const clampedPt = clampNight30EnemyTarget(state, { x: targetActor.x, y: targetActor.y });
@@ -988,7 +988,7 @@ function updateEnemyMotion(
       enemy.alertState = 'idle';
       enemy.returning = true;
       enemy.stuckMs = 0;
-      enemy.stuckCheckDist = Infinity;
+      enemy.stuckCheckDist = PATROL.stuckDistUnset;
     }
     return;
   }
@@ -1002,7 +1002,7 @@ function updateEnemyMotion(
         enemy.stateTimerMs = NOISE_REACT.lookAroundMs;
         enemy.lookBaseDeg = enemy.angleDeg;
         enemy.stuckMs = 0;
-        enemy.stuckCheckDist = Infinity;
+        enemy.stuckCheckDist = PATROL.stuckDistUnset;
         return;
       }
 
@@ -1019,7 +1019,7 @@ function updateEnemyMotion(
         enemy.stateTimerMs = NOISE_REACT.lookAroundMs;
         enemy.lookBaseDeg = enemy.angleDeg;
         enemy.stuckMs = 0;
-        enemy.stuckCheckDist = Infinity;
+        enemy.stuckCheckDist = PATROL.stuckDistUnset;
         return;
       }
 
@@ -1033,7 +1033,7 @@ function updateEnemyMotion(
           enemy.stateTimerMs = NOISE_REACT.lookAroundMs;
           enemy.lookBaseDeg = enemy.angleDeg;
           enemy.stuckMs = 0;
-          enemy.stuckCheckDist = Infinity;
+          enemy.stuckCheckDist = PATROL.stuckDistUnset;
         }
       }
       return;
@@ -1073,7 +1073,7 @@ function updateEnemyMotion(
       }
       enemy.returning = true;
       enemy.stuckMs = 0;
-      enemy.stuckCheckDist = Infinity;
+      enemy.stuckCheckDist = PATROL.stuckDistUnset;
     }
     return;
   }
@@ -1085,7 +1085,7 @@ function updateEnemyMotion(
     if (distBefore <= PATROL.arrivePx) {
       if (enemy.returnTrail.length > 0) {
         enemy.returnTrail.pop();
-        enemy.stuckCheckDist = Infinity;
+        enemy.stuckCheckDist = PATROL.stuckDistUnset;
         enemy.stuckMs = 0;
         if (enemy.returnTrail.length > 0) return;
       }
@@ -1097,7 +1097,7 @@ function updateEnemyMotion(
     if (distAfter <= PATROL.arrivePx) {
       if (enemy.returnTrail.length > 0) {
         enemy.returnTrail.pop();
-        enemy.stuckCheckDist = Infinity;
+        enemy.stuckCheckDist = PATROL.stuckDistUnset;
         enemy.stuckMs = 0;
         if (enemy.returnTrail.length > 0) return;
       }
@@ -1114,7 +1114,7 @@ function updateEnemyMotion(
         if (enemy.returnTrail.length > 0) enemy.returnTrail.pop();
         else finishReturn(enemy);
         enemy.stuckMs = 0;
-        enemy.stuckCheckDist = Infinity;
+        enemy.stuckCheckDist = PATROL.stuckDistUnset;
       }
     }
     return;
@@ -1129,7 +1129,7 @@ function updateEnemyMotion(
   if (distBefore <= PATROL.arrivePx) {
     enemy.waypointIndex = (enemy.waypointIndex + 1) % route.length;
     enemy.stuckMs = 0;
-    enemy.stuckCheckDist = Infinity;
+    enemy.stuckCheckDist = PATROL.stuckDistUnset;
     if (!state.isM1 && (state.phase === 'night' || state.phase === 'night30') && nextRandom(state) < 0.15) {
       enemy.angleDeg += nextRandom(state) < 0.5 ? -25 : 25;
     }
@@ -1145,7 +1145,7 @@ function updateEnemyMotion(
   if (distAfter <= PATROL.arrivePx) {
     enemy.waypointIndex = (enemy.waypointIndex + 1) % route.length;
     enemy.stuckMs = 0;
-    enemy.stuckCheckDist = Infinity;
+    enemy.stuckCheckDist = PATROL.stuckDistUnset;
     return;
   }
 
@@ -1158,7 +1158,7 @@ function updateEnemyMotion(
       log?.(state, 'patrol_stuck', `patrol_stuck ${enemy.uid}`);
       enemy.waypointIndex = (enemy.waypointIndex + 1) % route.length;
       enemy.stuckMs = 0;
-      enemy.stuckCheckDist = Infinity;
+      enemy.stuckCheckDist = PATROL.stuckDistUnset;
     }
   }
 }
@@ -1176,7 +1176,7 @@ function finishReturn(enemy: EnemyState): void {
   enemy.returnTrail = [];
   enemy.leaveOrigin = null;
   enemy.stuckMs = 0;
-  enemy.stuckCheckDist = Infinity;
+  enemy.stuckCheckDist = PATROL.stuckDistUnset;
   if (enemy.kind === 'guard_post') {
     enemy.x = enemy.postOrigin.x;
     enemy.y = enemy.postOrigin.y;

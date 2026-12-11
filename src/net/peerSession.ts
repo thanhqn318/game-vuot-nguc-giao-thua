@@ -4,6 +4,7 @@ import { TICK_MS } from '../sim/engine';
 import { cloneState, NewGameParams } from '../sim/state';
 import { SimSession } from '../sim/session';
 import { ActorId, Command, CommandDraft, GameState, HeldInput, PhaseId, PlayerId, VoiceLevel } from '../sim/types';
+import { ChunkReassembler, isChunkPacket, splitRelMessage } from './chunking';
 import { ClientPredictor, EntityInterpolator, ReconcileReport } from './prediction';
 import {
   decodeSafeCeilingByte,
@@ -32,6 +33,7 @@ import {
   encodeSnapshot,
   PublicSnapshot,
 } from './snapshot';
+import { GuestCommandRateLimiter, RejectLogLimiter, validateGuestCommand } from './validateGuestCommand';
 
 export type NetRole = 'idle' | 'host' | 'guest';
 
@@ -85,6 +87,8 @@ interface RemotePeerConn {
   lastVoicePacketAtMs: number;
   lastSentSafeByte: number;
   lastIceRestartAtMs: number;
+  /** T-028: ghép mảnh tin `rel` lớn từ bên kia (tạo lười khi gặp mảnh đầu tiên). */
+  relChunks?: ChunkReassembler;
 }
 
 interface LobbyPeerMeta {
@@ -236,6 +240,9 @@ export class PeerSession {
 
   /** Theo dõi nhân vật cũ nếu người chơi mượn tạm nhân vật của bạn bị rớt mạng (§2.4). */
   private borrowedBackupByPlayer = new Map<PlayerId, ActorId | null>();
+  /** T-018: giới hạn tốc độ lệnh & log từ chối theo từng khách (chỉ dùng trên host). */
+  private guestCmdRate = new GuestCommandRateLimiter();
+  private guestRejectLog = new RejectLogLimiter();
   private lastPhaseSaved: PhaseId | null = null;
   private matchStarted = false;
   private earsOn = true;
@@ -262,6 +269,8 @@ export class PeerSession {
   private localAudioStream: MediaStream | null = null;
   private remoteAudioStreams = new Map<PlayerId, MediaStream>();
   private destroyed = false;
+  /** T-028: id tăng dần cho tin `rel` bị chia mảnh. */
+  private relChunkSeq = 0;
 
   readonly predictor = new ClientPredictor();
   readonly interpolator = new EntityInterpolator();
@@ -1318,9 +1327,23 @@ export class PeerSession {
     }
 
     if (typeof data !== 'string') return;
+    // T-028: tin lớn (vd. stage_save) đến thành nhiều mảnh — ghép lại trước khi parse.
+    let json = data;
+    if (isChunkPacket(data)) {
+      if (!conn.relChunks) {
+        conn.relChunks = new ChunkReassembler({
+          now: this.now,
+          maxTotalChars:
+            this.role === 'host' ? NET_CONFIG.CHUNK_MAX_TOTAL_CHARS_FROM_GUEST : NET_CONFIG.CHUNK_MAX_TOTAL_CHARS,
+        });
+      }
+      const fed = conn.relChunks.feed(data);
+      if (fed.kind !== 'complete') return;
+      json = fed.json;
+    }
     let parsed: unknown;
     try {
-      parsed = JSON.parse(data);
+      parsed = JSON.parse(json);
     } catch {
       return;
     }
@@ -1347,6 +1370,8 @@ export class PeerSession {
   }
 
   private handleGuestRelJson(conn: RemotePeerConn, msg: RelGuestToHost): void {
+    // T-018: JSON của khách là dữ liệu không tin cậy — `null`/số/mảng không được làm host ném lỗi.
+    if (typeof msg !== 'object' || msg === null || Array.isArray(msg)) return;
     switch (msg.type) {
       case 'lobby_left_external_call': {
         const lp = this.lobbyPeers.get(conn.peerId);
@@ -1367,7 +1392,8 @@ export class PeerSession {
       }
       case 'pause_action': {
         if (msg.action === 'request_pause') {
-          this.schedulePause(conn.peerId, msg.actorName ?? conn.name);
+          const name = typeof msg.actorName === 'string' ? msg.actorName.slice(0, 32) : conn.name;
+          this.schedulePause(conn.peerId, name);
         } else if (msg.action === 'resume') {
           this.startResumeCountdown();
         }
@@ -1378,47 +1404,42 @@ export class PeerSession {
         break;
       }
       case 'ping_rtt': {
-        this.sendRelToGuest(conn, { type: 'pong_rtt', t: msg.t });
+        if (typeof msg.t === 'number' && Number.isFinite(msg.t)) {
+          this.sendRelToGuest(conn, { type: 'pong_rtt', t: msg.t });
+        }
         break;
       }
     }
   }
 
   /**
-   * Kiểm duyệt lệnh từ khách trên Host (§2.2, §2.3):
-   * - Từ chối cứng `type: 'debug'` từ khách.
-   * - Không cho giả mạo `playerId`.
-   * - Bỏ lệnh trùng/cũ `seq <= slot.lastSeq`.
+   * Kiểm duyệt lệnh từ khách trên Host (§2.2, §2.3, T-018):
+   * - Giới hạn tốc độ lệnh theo từng khách (thùng token NET_CONFIG.GUEST_CMD_RATE_*).
+   * - `validateGuestCommand`: kiểm kiểu + miền mọi trường, chặn lệnh chỉ-chủ-phòng (debug, set_ears_on),
+   *   chặn giả mạo playerId, chặn chọn thay nhân vật người khác, bỏ lệnh trùng/cũ. Lệnh được dựng lại sạch.
+   * - Từ chối = bỏ lệnh + log (gộp theo NET_CONFIG.GUEST_REJECT_LOG_INTERVAL_MS), không bao giờ ném lỗi.
    * - Nếu `input` đến muộn > 250 ms -> giữ nút tương tác/rời rạc, bỏ vector di chuyển cũ.
    */
-  handleValidatedGuestCommand(conn: RemotePeerConn | { peerId: PlayerId; relDc?: RTCDataChannel | null }, rawCmd: Command): boolean {
+  handleValidatedGuestCommand(conn: RemotePeerConn | { peerId: PlayerId; relDc?: RTCDataChannel | null }, rawCmd: unknown): boolean {
     if (!this.hostSession) return false;
     const peerId = conn.peerId;
+    const rawSeq = (rawCmd as { seq?: unknown } | null)?.seq;
+    const seqForReply = typeof rawSeq === 'number' && Number.isFinite(rawSeq) ? rawSeq : -1;
 
-    if (rawCmd.type === 'debug') {
-      const reason = 'Host từ chối cứng lệnh debug từ máy khách.';
-      if ('relDc' in conn && conn.relDc?.readyState === 'open') {
-        this.sendRelToGuest(conn as RemotePeerConn, {
-          type: 'cmd_rejected',
-          seq: rawCmd.seq,
-          reason,
-        });
-      }
-      this.events.onSecurityReject?.({ peerId, reason });
+    if (!this.guestCmdRate.allow(peerId, this.now())) {
+      this.reportGuestReject(conn, seqForReply, 'Gửi lệnh quá nhanh — bỏ bớt.');
       return false;
     }
 
-    if (rawCmd.playerId !== peerId) {
-      const reason = 'playerId không khớp chủ kênh.';
-      this.events.onSecurityReject?.({ peerId, reason });
+    const verdict = validateGuestCommand(rawCmd, { peerId, state: this.hostSession.state });
+    if (!verdict.ok) {
+      // Lệnh trùng/cũ là chuyện mạng bình thường, bỏ im lặng.
+      if (verdict.code !== 'stale') this.reportGuestReject(conn, seqForReply, verdict.reason);
       return false;
     }
 
     const slot = this.hostSession.state.players[peerId];
-    if (!slot) return false;
-    if (rawCmd.seq <= slot.lastSeq) return false;
-
-    let cmd = rawCmd;
+    let cmd = verdict.command;
     if (cmd.type === 'input') {
       const delayMs = (this.hostSession.state.tick - cmd.tick) * TICK_MS;
       if (delayMs > NET_CONFIG.HOST_LATE_INPUT_MS) {
@@ -1444,6 +1465,23 @@ export class PeerSession {
 
     this.hostSession.receive(cmd);
     return true;
+  }
+
+  /** T-018: báo từ chối lệnh khách (console + onSecurityReject + cmd_rejected), gộp theo cửa sổ thời gian. */
+  private reportGuestReject(
+    conn: RemotePeerConn | { peerId: PlayerId; relDc?: RTCDataChannel | null },
+    seq: number,
+    reason: string
+  ): void {
+    const peerId = conn.peerId;
+    const suppressed = this.guestRejectLog.shouldEmit(peerId, this.now());
+    if (suppressed < 0) return;
+    const fullReason = suppressed > 0 ? `${reason} (+${suppressed} lệnh bị từ chối trước đó)` : reason;
+    console.warn(`[net] Từ chối lệnh của ${peerId}: ${fullReason}`);
+    if ('relDc' in conn && conn.relDc?.readyState === 'open') {
+      this.sendRelToGuest(conn as RemotePeerConn, { type: 'cmd_rejected', seq, reason: fullReason });
+    }
+    this.events.onSecurityReject?.({ peerId, reason: fullReason });
   }
 
   private handleHostRelJson(msg: RelHostToGuest): void {
@@ -1680,18 +1718,28 @@ export class PeerSession {
 
   private sendRelToGuest(conn: RemotePeerConn, msg: RelHostToGuest): void {
     if (!conn.relDc || conn.relDc.readyState !== 'open') return;
-    try {
-      conn.relDc.send(JSON.stringify(msg));
-    } catch {
-      // Kênh rel đang đóng
-    }
+    this.sendRelJson(conn.relDc, JSON.stringify(msg));
   }
 
   private sendRelToHost(msg: RelGuestToHost): void {
     const hostConn = this.peers.get(this.hostId);
     if (!hostConn?.relDc || hostConn.relDc.readyState !== 'open') return;
+    this.sendRelJson(hostConn.relDc, JSON.stringify(msg));
+  }
+
+  /**
+   * T-028: gửi 1 tin JSON trên kênh `rel`; tin > `MAX_DC_BYTES` byte UTF-8 được chia mảnh (mỗi mảnh < `MAX_DC_BYTES`).
+   * Kênh tin cậy & có thứ tự nên các mảnh tới đúng thứ tự; bên nhận ghép bằng `ChunkReassembler`.
+   */
+  private sendRelJson(dc: RTCDataChannel, json: string): void {
+    this.relChunkSeq = (this.relChunkSeq + 1) % 1_000_000_000;
+    const packets = splitRelMessage(json, this.relChunkSeq);
+    if (packets.length === 0) {
+      console.warn(`[net] Bỏ tin rel quá lớn (${json.length} ký tự).`);
+      return;
+    }
     try {
-      hostConn.relDc.send(JSON.stringify(msg));
+      for (const p of packets) dc.send(p);
     } catch {
       // Kênh rel đang đóng
     }

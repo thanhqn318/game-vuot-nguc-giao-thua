@@ -3,13 +3,22 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "dev": "vite",
-    "build": "tsc && vite build",
-    "preview": "vite preview",
-    "sim:test": "node scripts/sim-test.mjs",
-    "assets": "node scripts/art/font-test.mjs && node scripts/art/generate-m1-assets.mjs",
-    "audio": "node scripts/audio/generate-audio.mjs"
+    "preflight": "node scripts/check-node.cjs",
+    "dev": "node scripts/check-node.cjs && vite",
+    "build": "node scripts/check-node.cjs && tsc && vite build",
+    "preview": "node scripts/check-node.cjs && vite preview",
+    "test": "node scripts/check-node.cjs && node scripts/test-all.mjs",
+    "sim:test": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/runSimTests.ts",
+    "net:test": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/net/runNetTests.ts",
+    "ws:test": "node scripts/check-node.cjs && node server/signaling/local-ws.test.mjs",
+    "lan": "node scripts/check-node.cjs && node scripts/lan.mjs",
+    "lan:signal": "node scripts/check-node.cjs && node server/signaling/local-ws.mjs",
+    "assets": "node scripts/check-node.cjs && node scripts/art/font-test.mjs && node scripts/art/generate-m1-assets.mjs",
+    "audio": "node scripts/check-node.cjs && node scripts/audio/generate-audio.mjs"
   },
   "dependencies": {
     "phaser": "^3.87.0"

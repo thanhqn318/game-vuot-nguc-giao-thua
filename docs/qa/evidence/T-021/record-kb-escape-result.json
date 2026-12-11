@@ -1,0 +1,166 @@
+{
+ "mode": "escape",
+ "errors": [],
+ "phases": [
+  {
+   "phase": "rollcall_morning",
+   "tick": 25,
+   "clock": 339.375
+  },
+  {
+   "phase": "work_morning",
+   "tick": 58,
+   "clock": 363.5357142857143
+  },
+  {
+   "phase": "meal",
+   "tick": 157,
+   "clock": 662.2
+  },
+  {
+   "phase": "work_afternoon",
+   "tick": 190,
+   "clock": 723.5357142857143
+  },
+  {
+   "phase": "rollcall_afternoon",
+   "tick": 257,
+   "clock": 1028.25
+  },
+  {
+   "phase": "bath",
+   "tick": 290,
+   "clock": 1053.8076923076924
+  },
+  {
+   "phase": "evening",
+   "tick": 323,
+   "clock": 1113.8671875
+  },
+  {
+   "phase": "night30_m1",
+   "tick": 806,
+   "clock": 1420.55
+  }
+ ],
+ "night0": {
+  "tick": 806,
+  "phase": "night30_m1",
+  "clock": 1420.55,
+  "el": 1650,
+  "h3": false,
+  "cut": 0,
+  "lifted": 0,
+  "esc": [],
+  "fin": false,
+  "out": "none",
+  "cur": "ut_ren",
+  "ut": {
+   "x": 264,
+   "y": 152,
+   "busy": null,
+   "cellar": false
+  },
+  "hl": {
+   "x": 232,
+   "y": 136,
+   "busy": null,
+   "cellar": false
+  },
+  "ti": {
+   "x": 232,
+   "y": 168,
+   "busy": null,
+   "cellar": false
+  },
+  "utBag": [
+   "file"
+  ],
+  "privModal": false
+ },
+ "afterFile": {
+  "tick": 2074,
+  "phase": "night30_m1",
+  "clock": 6.01,
+  "el": 65050,
+  "h3": false,
+  "cut": 1,
+  "lifted": 0,
+  "esc": [],
+  "fin": false,
+  "out": "none",
+  "cur": "ut_ren",
+  "ut": {
+   "x": 264,
+   "y": 152,
+   "busy": null,
+   "cellar": false
+  },
+  "hl": {
+   "x": 232,
+   "y": 136,
+   "busy": null,
+   "cellar": false
+  },
+  "ti": {
+   "x": 232,
+   "y": 168,
+   "busy": null,
+   "cellar": false
+  },
+  "utBag": [
+   "file"
+  ],
+  "privModal": false
+ },
+ "afterHaiLo": {
+  "tick": 2173,
+  "phase": "night30_m1",
+  "clock": 7,
+  "el": 70000,
+  "h3": false,
+  "cut": 1,
+  "lifted": 1,
+  "esc": [
+   "hai_lo"
+  ],
+  "fin": false,
+  "out": "none",
+  "cur": "hai_lo",
+  "ut": {
+   "x": 264,
+   "y": 152,
+   "busy": null,
+   "cellar": false
+  },
+  "hl": {
+   "x": 264,
+   "y": 152,
+   "busy": null,
+   "cellar": false
+  },
+  "ti": {
+   "x": 232,
+   "y": 168,
+   "busy": null,
+   "cellar": false
+  },
+  "utBag": [
+   "file"
+  ],
+  "privModal": false
+ },
+ "endingActive": true,
+ "recTicks": 2206,
+ "recHash": "f9797913",
+ "recCmdTypes": {
+  "input": 11,
+  "skip_phase": 23,
+  "h3_vote": 1,
+  "switch_actor": 2
+ },
+ "browserReplay": {
+  "hash": "f9797913",
+  "matches": true
+ }
+}

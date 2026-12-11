@@ -67,3 +67,25 @@ export type {
   PeerSessionEvents,
   PeerSessionOptions,
 } from './peerSession';
+
+export {
+  GuestCommandRateLimiter,
+  RejectLogLimiter,
+  validateGuestCommand,
+} from './validateGuestCommand';
+
+export type {
+  GuestCommandContext,
+  GuestCommandVerdict,
+  GuestRejectCode,
+} from './validateGuestCommand';
+
+export {
+  CHUNK_PREFIX,
+  ChunkReassembler,
+  isChunkPacket,
+  splitRelMessage,
+  utf8ByteLength,
+} from './chunking';
+
+export type { ChunkFeedResult, ChunkReassemblerOptions } from './chunking';

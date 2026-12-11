@@ -8,6 +8,7 @@ import {
   VoicePrefs,
 } from './micMeter';
 import { MicBackend, ProximityVoice } from './proximityVoice';
+import { describeMicError } from './micConsent';
 
 export { finalizeThreeStepCalibration, loadVoicePrefs, saveVoicePrefs, loadEarsOnPref, saveEarsOnPref } from './micMeter';
 export type { VoicePrefs } from './micMeter';
@@ -22,6 +23,7 @@ export {
 } from './proximity';
 export type { ProximityAudioParams, ProximityComputeOptions, ProximityMuteReason } from './proximity';
 export { ProximityVoice } from './proximityVoice';
+export { describeMicError, shouldShowSoloMicPrompt } from './micConsent';
 export type { AudioCtxState, MicBackend } from './proximityVoice';
 
 export interface MicTelemetry {
@@ -137,7 +139,7 @@ export class MicMeter implements VoiceModule, MicBackend {
       return;
     }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia) {
-      this.error = 'Trình duyệt không hỗ trợ micro — dùng Không mic.';
+      this.error = 'trình duyệt không hỗ trợ micro.';
       return;
     }
     try {
@@ -181,7 +183,7 @@ export class MicMeter implements VoiceModule, MicBackend {
       this.active = true;
       this.error = null;
     } catch (err) {
-      this.error = err instanceof Error ? err.message : 'Không mở được micro';
+      this.error = describeMicError(err);
       this.active = false;
     }
   }

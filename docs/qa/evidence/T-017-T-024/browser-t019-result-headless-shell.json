@@ -1,0 +1,110 @@
+{
+ "errors": [],
+ "A_fresh": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "A_after3s": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "A_afterBarClick": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "A_pausedDuringConsent": 0,
+ "A_afterAccept": {
+  "gum": 1,
+  "gumResults": [
+   "NotSupportedError: Not supported"
+  ],
+  "active": false,
+  "error": "Not supported",
+  "noMic": false,
+  "consent": true
+ },
+ "A_secondClick": {
+  "gum": 2,
+  "gumResults": [
+   "NotSupportedError: Not supported",
+   "NotSupportedError: Not supported"
+  ],
+  "active": false,
+  "error": "Not supported",
+  "noMic": false,
+  "consent": true
+ },
+ "A_reloadConsented": {
+  "gum": 1,
+  "gumResults": [
+   "NotSupportedError: Not supported"
+  ],
+  "active": false,
+  "error": "Not supported",
+  "noMic": false,
+  "consent": true
+ },
+ "B_afterPromptAccept": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "B_afterDecline": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": true,
+  "consent": false
+ },
+ "B_reloadAfterDecline": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": true,
+  "consent": false
+ },
+ "C_afterLater": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "D_fresh": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "D_afterBarClick": {
+  "gum": 0,
+  "gumResults": [],
+  "active": false,
+  "error": null,
+  "noMic": false
+ },
+ "D_afterAccept": {
+  "gum": 1,
+  "gumResults": [
+   "NotSupportedError: Not supported"
+  ],
+  "active": false,
+  "error": "Not supported",
+  "noMic": false,
+  "consent": true
+ }
+}

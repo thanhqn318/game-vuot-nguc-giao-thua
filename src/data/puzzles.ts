@@ -54,7 +54,23 @@ export const W3_STORY = {
     'Ông Cả: "Tui không thấy mặt. Tui nghe bước — ba nhịp ngắn, nhanh, liền nhau."',
     'Ông Cả: "Bước người kéo xe. Tui nghe hoài ngoài chợ. Ban ngày để ý coi ai đi như rứa."',
   ],
+  /**
+   * Manh mối 2: nhịp bước Ông Cả gõ lại sau câu xác nhận — khoảng cách (ms) sau mỗi tiếng gõ.
+   * T-024: được đọc bởi `tryAdvanceW3Confirm` (gắn vào lượt gõ) và `buildKnockPlayback` (phát âm thanh).
+   */
   footstepTapDurationsMs: [90, 90, 90] as const,
+  footstepPattern: '...',
+  footstepLabel: 'nhịp bước · · · (ngắn, nhanh, liền nhau)',
+  /** T-024: bảng gõ hiện lần lượt 4 câu part1Frames, mỗi câu (ms); bấm vào chữ để sang câu sau. */
+  subtitleFrameMs: 5000,
+} as const;
+
+/** T-024: nhịp phát lại tiếng gõ (ms) khi không có `tapGapsMs` riêng. */
+export const KNOCK_PLAYBACK = {
+  shortGapMs: 90,
+  longGapMs: 220,
+  /** Nghỉ giữa hai lượt gõ liền nhau trong cùng một tick (vd Ông Cả gõ 2–3 câu một lúc). */
+  entryGapMs: 700,
 } as const;
 
 // Đã rà 12+

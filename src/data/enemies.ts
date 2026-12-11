@@ -156,6 +156,11 @@ export const GUARD_POST = {
 export const PATROL = {
   arrivePx: 3,
   stuckMs: 1000,
+  /**
+   * T-020 / L5: mốc "chưa đo khoảng cách kẹt". Phải là số HỮU HẠN — `Infinity` thành `null` qua JSON
+   * (lưu game, snapshot, cloneState) làm ván tải lại lệch ván gốc. Lớn hơn mọi khoảng cách trên bản đồ.
+   */
+  stuckDistUnset: 1_000_000_000,
   alertSpeedMul: [1, 1.1, 1.2] as readonly [number, number, number],
 } as const;
 

@@ -553,7 +553,7 @@ Câu chốt sau khi lật phiếu:
 - a: **KHẢI:** *"Mai tôi đi nói chuyện với cả ba. Mỗi người một chuyện."*
 - b: **ÚT:** *"Từ giờ, cái miệng mình là cái tủ khóa."*
 - c: **HAI LÒ:** *"Mai thầy giáo xuống trạm xá. Tau nấu cháo cho ông Tây."*
-- *(Ghi chú chơi đơn, khớp GDD v1.5 §5.7: lúc 11:00 ngày 27 `gan_bo` ban đầu = 40, thấp hơn ngưỡng thuyết phục 50/60, nên AI giữ khuynh hướng mặc định ở H1.)*
+- *(Ghi chú chơi đơn, khớp GDD v1.6 §5.7: ở H1, `gan_bo[người dẫn]` **thường là 40**, dưới ngưỡng thuyết phục 50/60, nên AI gần như luôn giữ khuynh hướng mặc định. Ngoại lệ: Khải dẫn và đã Che chở 1 lần trong sáng 27 thì lên 50, đủ ngưỡng, AI đổi phiếu theo. Tí cần 2 lần Che chở mới đạt; Hai Lò và Út luôn là 40 ở H1. Nhãn "theo bạn" chỉ là chữ trên bong bóng phiếu, không phải chế độ di chuyển `Theo`.)*
 
 **7.1.c — Tối 27.**
 - **W1** (mục 10.1), **W2** (mục 10.3).
@@ -600,7 +600,7 @@ Câu chốt sau khi lật phiếu:
    - **TÍ:** *"O ơi… o đưa giùm con cho mạ con ở chợ. Bán bánh bèo."*
    - **KHẢI / ÚT / HAI LÒ:** *"Bà đưa giùm lá thư ni cho mạ thằng Tí ngoài chợ bán bánh bèo."*
    - **O LÀI:** *"Ừ, ra chợ tui đưa tận tay bà ấy."*
-- Khi đưa thư qua song (đồ cấm), nếu lính đứng gần nhìn thấy → bắt quả tang (+30 Nghi ngờ, ngắt): **LÍNH:** *"Thư từ chi đây? Tịch thu!"* (người đứng ≤ 5 ô vẫn thấy dòng công khai *"Tí đưa một lá thư"*).
+- Khi đưa thư qua song (đồ cấm), nếu lính đứng gần nhìn thấy → bắt quả tang (+30 Nghi ngờ, ngắt; **thư không bị tịch thu**, vẫn nằm trong túi, tiến độ giữ lại, đưa lại được khi gác quay đi): **LÍNH:** *"Thư từ chi đây? Cất đi!"* rồi *"Tao để mắt tới mi đó."* (người đứng ≤ 5 ô vẫn thấy dòng công khai *"Tí đưa một lá thư"*; đổi tên theo người đưa).
 
 **7.2.b — Bẫy tin giả (chỉ khi `thu_tin_gia`).** Khải nói riêng với từng người một câu khác (4 s, ≤ 24 px). Chỗ giấu giả đã chốt (GDD 5.6).
 - Với **Tư Kéo:** *"Anh em giấu cái dũa dưới chum nước nhà ăn. Đừng nói ai hè."*
@@ -622,8 +622,8 @@ Ai đi giờ khám cũng nhận được (GDD P7, P9). `[Tên]` = tên người 
 5. **MARCHAND:** Tôi là thầy thuốc. Tôi không phải cai. Doucement. Từ từ.
 → `ledger_2` + `medicine`. (Với Tí, Út, khung 1 đổi "Ông" thành "Em"/"Cô" và "ông" thành "em"/"cô".)
 
-**7.2.d — H2 (Cảnh riêng Hai Lò 17:30): "Văn phòng" (17:30 ngày 28, chỉ người cầm Hai Lò).** [Chuẩn hóa M2/M3]
-*(Ghi chú thiết kế: GDD §12 đã cắt H2 dạng bỏ phiếu; trong tiến trình truyện, H2 là cảnh riêng Hai Lò lúc 17:30 ngày 28.)*
+**7.2.d — Cảnh riêng "Văn phòng" (17:30 ngày 28, chỉ người cầm Hai Lò).** [Chuẩn hóa M2/M3]
+*(Ghi chú thiết kế: đây là cảnh thoại, **không có phiếu**. Hội ý bỏ phiếu cũ ở mốc này đã bị cắt (GDD §12); không gắn mã Hội ý cho cảnh này.)*
 Không nhạc. Chỉ tiếng gõ tường xa xa. Cai Hứa nói nhỏ. Người chơi khác thấy dòng công khai 25 s: *"Chú Hai Lò đang bị gọi lên văn phòng nói chuyện riêng…"*.
 1. **CAI HỨA:** Chú Hai ngồi đi. Tôi không hỏi chuyện rượu đâu.
 2. **CAI HỨA:** Sáng ni tôi thấy o Lài. Gánh nặng quá. Con Hến lớn rồi hỉ. Sáu tuổi?
@@ -724,8 +724,8 @@ Bong bóng Tí nếu đứng gần: *"Ủa, bát chú có cá. Răng bát con kh
 **Câu nặng nề tối 29 nếu Hai Lò im lặng** (bong bóng, nói với ai đứng gần):
 > **HAI LÒ:** *"Ba năm. Con Hến chín tuổi. Hắn nói rứa đó."* (rồi quay mặt vào tường)
 
-**7.3.a — H4 (Giai đoạn giao thời, phần 1): Đối chất (19:00 tối 29, buồng nam, thì thầm).** [Chuẩn hóa M2/M3]
-*(Ghi chú thiết kế: GDD §12 đã cắt H4 dạng bỏ phiếu; giai đoạn giao thời từ tối 29 sang đêm 30 gồm: Đối chất 19:00, Bảng kế hoạch 21:00, Hoạt cảnh ngày 30 và phút Lặng 23:50.)*
+**7.3.a — "Trước đêm ba mươi" (1/3): Đối chất (19:00 tối 29, buồng nam, thì thầm).** [Chuẩn hóa M2/M3]
+*(Ghi chú thiết kế: chuỗi "Trước đêm ba mươi" chỉ là tên gom ba cảnh, **không có phiếu**: Đối chất 19:00, Bảng kế hoạch 21:00, Hoạt cảnh ngày 30; sau đó là phút Lặng 23:50. Hội ý bỏ phiếu cũ ở mốc này đã bị cắt (GDD §12); không gắn mã Hội ý.)*
 Điều kiện chính xác ở GDD 7.4: **Nhánh A** `bep_khai && (gan_bo[hai_lo] ≥ 60 || cả 2 dấu hiệu đã có người ping/tương tác)`;
 **Nhánh B** `!bep_khai && gan_bo[hai_lo] ≥ 60`. Một lần mỗi ván. Nút: **"Hỏi chuyện chú Hai Lò"**.
 Lính hành lang đi ngang mỗi 20 s: khi lính tới, khung thoại tạm dừng, chữ *"(lính đi ngang)"*.
@@ -754,7 +754,7 @@ Lựa chọn của người cầm Hai Lò (AI bị hỏi thì luôn Thú nhận)
 5. **TÍ:** Chú… con xin lỗi chú.
 → `gan_bo[hai_lo] −10`.
 
-**7.3.b — H4 (Giai đoạn giao thời, phần 2): Tổng kết Bảng kế hoạch lúc 21:00 ngày 29 [Mới bổ sung, khớp GDD §5.4–§5.5].**
+**7.3.b — "Trước đêm ba mươi" (2/3): Tổng kết Bảng kế hoạch lúc 21:00 ngày 29 [Mới bổ sung, khớp GDD §5.4–§5.5].**
 *(Các dòng chữ hiện trên Bảng kế hoạch (Tab) tối 29 để nhóm kiểm lại đồ trước đêm 30; không dùng `<`, `>`, `→`.)*
 - **Đủ cả hai đường:** *"Đủ đồ đi đường mái và đường cổng phụ. Sẵn sàng cho đêm ba mươi."*
 - **Chỉ đủ đường mái:** *"Đủ đồ đi đường mái (dũa, chìa xưởng, dây móc)."*
@@ -764,7 +764,7 @@ Lựa chọn của người cầm Hai Lò (AI bị hỏi thì luôn Thú nhận)
 - **Không còn dũa (`file`) nào trong túi, chỗ giấu hay bánh tét:** *"Không còn dũa. Đêm 30 sẽ dùng dũa cùn (chậm hơn)."*
 - **Chưa làm W4 (hoặc chưa xong P5):** *"Chưa rõ vị trí thúng ngoài bãi lạch. Phải tìm giữa sáu gốc cây dưới đèn pha."*
 
-### 7.4. H4 (Giai đoạn giao thời, phần 3): Ngày 30 — hoạt cảnh ban ngày (40 s, không điều khiển)
+### 7.4. "Trước đêm ba mươi" (3/3): Ngày 30 — hoạt cảnh ban ngày (40 s, không điều khiển)
 Chữ chạy dưới màn hình, mỗi dòng 6–8 s:
 1. *Sáng 30. Tù quét sân, lau song cửa. Cai Hứa cho treo một đôi câu đối giấy ở cổng.*
 2. *Trưa. Bếp đun nồi nước lá thơm. Từng buồng ra tắm tất niên.*
@@ -1255,30 +1255,32 @@ Tông trầm, chữ trắng trên nền đá, mỗi dòng hiện cách nhau 2 s.
 
 ## 14. Ghi chú lịch sử (trang trong menu M3) [Chuẩn hóa M2/M3]
 
-> Mục `14.1` đã biên tập sạch sẽ, chính xác, tôn trọng lịch sử, không còn dấu `<`, `>`, `→` hay ghi chú nháp, **sẵn sàng nhúng trực tiếp vào UI "Ghi chú lịch sử" của M3**.
-> Mọi đầu mục kiểm chứng chuyên môn của đội trước phát hành được giữ ở `14.2`.
+> **Trạng thái: NHÁP, CHƯA KIỂM CHỨNG.** Chưa có người hiểu sử nào đọc và xác nhận trang này.
+> **Không** được phát hành bản nào có trang này cho tới khi người hiểu sử ký duyệt (cổng trước M2/phát hành).
+> Mọi câu nêu sự thật lịch sử, phong tục hay địa danh có thật đều mang dấu **(cần kiểm chứng)** cho tới khi được xác nhận.
+> Khi nhúng vào UI ở bản thử: phải kèm dòng nháp (`HISTORY_DRAFT_NOTE`), hoặc ẩn trang như code đang làm (T-017).
+> Văn ở `14.1` là **bản đề xuất** (đã biên tập lại ở đợt v1.5); dấu "(cần kiểm chứng)" chỉ được gỡ từng câu một, sau khi có xác nhận.
 
-### 14.1. Nội dung trang (nhúng trực tiếp vào UI M3)
+### 14.1. Nội dung trang — bản đề xuất (nháp, chưa kiểm chứng)
+
+*Bản nháp. Chưa được kiểm chứng.*
 
 **Câu chuyện này là hư cấu.**
 Nhà lao Cửa Lạch, thị xã Cửa Lạch, làng Bến Than, tờ báo "Lạch Xuân" và toàn bộ nhân vật — Tí Sáo, Hai Lò, thầy Khải, Út Rèn, Cai Hứa, Delorme, Marchand, Bảy Thận, Ông Cả Sóng, Tám Mực, Tư Kéo, Ông Đồ Lương, Năm Cười — đều do chúng tôi sáng tác. Không ai trong số họ là người có thật. Cuốn Sổ Chạp và những cái tên trong đó cũng là hư cấu.
 
 **Điều chúng tôi lấy cảm hứng.**
-- Thời Pháp thuộc, nhiều người Việt Nam bị giam trong các nhà lao vì hoạt động yêu nước, viết báo, rải truyền đơn, bên cạnh những người dân nghèo bị bắt vì nấu rượu, buôn muối ngoài quy định độc quyền của chính quyền thuộc địa.
-- Trong nhiều nhà tù thời kỳ này, các tù nhân yêu nước đã chia nhau cái chữ, dạy học, chép sách, làm báo viết tay — truyền thống được lịch sử nhắc tới với tên gọi "biến nhà tù thành trường học".
-- Việc gõ tường để liên lạc qua buồng giam từng xuất hiện ở nhiều nhà tù trên thế giới. Bộ mã gõ 12 từ trong trò chơi là sáng tác riêng để người chơi dễ học và phối hợp, không lấy từ bất kỳ hệ thống mật mã có thật nào.
-- Ký ức Tết trong lao: những gánh cơm Tết, đòn bánh tét người nhà gửi vào, và khoảnh khắc lặng lẽ hướng về quê nhà lúc Giao thừa.
+- Thời Pháp thuộc, nhiều người Việt Nam bị giam trong các nhà lao vì hoạt động yêu nước, viết báo, rải truyền đơn **(cần kiểm chứng)**; bên cạnh họ có cả những người dân nghèo bị bắt vì nấu rượu, buôn muối ngoài quy định độc quyền của chính quyền thuộc địa **(cần kiểm chứng)**.
+- Trong một số nhà tù thời kỳ này, tù nhân đã dạy chữ cho nhau, chép sách, làm báo viết tay **(cần kiểm chứng)**.
+- Việc gõ tường để liên lạc giữa các buồng giam từng xuất hiện ở nhiều nhà tù trên thế giới **(cần kiểm chứng)**. Bộ mã gõ 12 từ trong trò chơi là sáng tác riêng để người chơi dễ học và phối hợp, không lấy từ bất kỳ hệ thống mật mã có thật nào.
+- Ký ức Tết trong lao: gánh cơm Tết, đòn bánh tét người nhà gửi vào **(cần kiểm chứng: việc người nhà được gửi đồ Tết vào nhà lao tỉnh thời đó)**, và khoảnh khắc lặng lẽ hướng về quê nhà lúc Giao thừa.
 
 **Điều chúng tôi cố ý không làm.**
-- Không tái hiện bất kỳ cuộc vượt ngục có thật nào. Trò chơi cũng chủ động không dùng đường cống thoát ra ngoài để giữ sự tách biệt rõ ràng với các sự kiện lịch sử có thật.
+- Không tái hiện bất kỳ cuộc vượt ngục có thật nào. Trò chơi cũng không dùng lối thoát qua đường cống.
 - Không bôi nhọ người thật, không gán tội cho dân tộc nào. Mỗi nhân vật — dù là người tù, người lính, thầy thuốc hay cai ngục — đều được khắc họa như một con người trong hoàn cảnh riêng của mình.
 - Không tô vẽ bạo lực. Không có cái chết nào diễn ra trong quá trình chơi.
 
 **Vì sao là đêm Giao thừa.**
-Vì Giao thừa là lúc người Việt hướng về gia đình nhiều nhất. Và vì trong bối cảnh thập niên 1930, tiếng pháo đêm Giao thừa đủ lớn để che đi tiếng dũa sắt trên song cửa.
-
-**Đọc thêm.**
-Nếu bạn muốn tìm hiểu thêm về lịch sử các nhà tù thời thuộc địa và đời sống tinh thần của những người tù yêu nước Việt Nam đầu thế kỷ XX, có thể tham khảo các khu di tích lịch sử nhà tù (như Hỏa Lò, Côn Đảo, Sơn La, Thừa Phủ) cùng các công trình nghiên cứu, tư liệu trưng bày và hồi ký được lưu giữ tại bảo tàng.
+Vì Giao thừa là lúc người Việt hướng về gia đình nhiều nhất. Và vì trong câu chuyện này, tiếng pháo Giao thừa đủ lớn để che đi tiếng dũa sắt trên song cửa.
 
 ### 14.2. Ghi chú nội bộ cho đội (không hiện trong game)
 - **"Khám" hay "nhà lao":** "khám" (khám đường, Khám Lớn) thiên về Nam Kỳ; ở Trung Kỳ có vẻ quen gọi "nhà lao" (ví dụ cách gọi
@@ -1306,15 +1308,26 @@ Nếu bạn muốn tìm hiểu thêm về lịch sử các nhà tù thời thu�
 - **Mốc 193x:** nếu là 1930–31 (thời Xô viết Nghệ Tĩnh) thì đàn áp rất khắc nghiệt; nếu 1936–39 (báo chí công khai cởi mở hơn) thì
   chuyện Khải viết báo bị bắt hợp lý hơn **(cần kiểm chứng; đề xuất để "193x", không nêu năm)**.
 - **Tha tù vị thành niên sau Tết** (thẻ kết KT5 của Tí) **(cần kiểm chứng; nếu không chắc thì bỏ dòng này)**.
+- **Các khẳng định mới thêm ở v1.5 trong `14.1`** (chưa ai xác nhận, đã gỡ hoặc đổi khung ở trang):
+  "biến nhà tù thành trường học" như cách gọi được lịch sử ghi nhận **(cần kiểm chứng)**; tiếng pháo Giao thừa
+  "trong bối cảnh thập niên 1930" **(cần kiểm chứng)**; vế "không dùng đường cống để tách biệt với sự kiện có thật" **(cần kiểm chứng)**.
+  - Ý "dạy chữ cho nhau": cụm "biến nhà tù thành trường học" đã bỏ khỏi trang; chỉ đưa lại khi người hiểu sử xác nhận và chỉ ra nguồn.
+  - Ý "không dùng đường cống": đã bỏ vế "để tách biệt với các sự kiện lịch sử có thật" vì nó ngầm khẳng định một sự kiện có thật chưa kiểm chứng.
+  - Ý "Vì sao là đêm Giao thừa": đã đổi về khung hư cấu ("trong câu chuyện này"). Nếu muốn nêu tục đốt pháo Giao thừa thời đó thì phải ghi **(cần kiểm chứng)**.
+- **Mục "Đọc thêm" đã tạm bỏ khỏi `14.1`:** bản v1.5 từng tự thêm một danh sách di tích nhà tù có thật vào trang; đã gỡ.
+  Chỉ thêm lại mục này (và đặt sau "Vì sao là đêm Giao thừa") khi có nguồn đã được duyệt.
+- **Nguồn "Đọc thêm":** quy tắc là **không đưa nguồn, tên sách, tên di tích hay nhà tù có thật nào lên trang trước khi có người hiểu sử đọc và xác nhận**.
+  Gợi ý chờ duyệt (không hiện trong game): các khu di tích nhà tù như Hỏa Lò, Côn Đảo, Sơn La, Thừa Phủ **(cần kiểm chứng
+  từng tên, và có nên nêu tên nhà tù có thật cạnh một game vượt ngục hay không)**.
 
 **Lịch sử đối chiếu & rà nội dung (biên kịch):**
 - **§3.8.a ("Tản ra!"):** Đã đối chiếu khớp `docs/GDD.md` v1.5 §5.8.3 (`≥ 2 nhân vật chính` đứng `≤ 2 ô` của nhau; tù nền và nghi phạm không tính; đứng canh 10 s).
-- **Rà 12+ & font `font-vn-18`:** Toàn bộ vè, đố chữ (W1–W4, 2 câu hầm, P5), vật phẩm (§5.1), thoại sự kiện H1–H5, P1–P10, 4 kết thúc và Màn "Sự thật" trong `docs/story.md`, `src/data/puzzles.ts`, `src/data/storyM1.ts` đã rà phù hợp 12+ (không từ tục, không nói lái, không bạo lực phản cảm) và không dùng `<`, `>`, `→` trong các chuỗi hiển thị lên `BitmapText`.
+- **Rà 12+ & font `font-vn-18`:** Toàn bộ vè, đố chữ (W1–W4, 2 câu hầm, P5), vật phẩm (§5.1), thoại Hội ý H1, H3, H5 và các cảnh sự kiện (cảnh "Văn phòng", chuỗi "Trước đêm ba mươi"), P1–P10, 4 kết thúc và Màn "Sự thật" trong `docs/story.md`, `src/data/puzzles.ts`, `src/data/storyM1.ts` đã rà phù hợp 12+ (không từ tục, không nói lái, không bạo lực phản cảm) và không dùng `<`, `>`, `→` trong các chuỗi hiển thị lên `BitmapText`.
 - **Hoàn thiện M2 & M3 (đợt đối chiếu GDD v1.5):**
   - Bổ sung thoại đầy đủ cho **Cai Hứa** (§3.1), **Thư ký văn phòng** (§3.2.a), **Bảy Thận** (§3.4, §7.3), và **3 nghi phạm xoay vòng** ở cả hai trạng thái vô tội vs `chi_diem` (§4.1–§4.4).
   - Bổ sung bảng **tên & mô tả vật phẩm** 12 đồ + dũa cùn + 2 món nấu + 6 vật cốt truyện (§5.1) và bảng **tổng hợp P1–P10 kèm gợi ý Khải** (§7.0).
-  - Chuẩn hóa **H1** (§7.1.b), **H2** cảnh riêng Hai Lò 17:30 (§7.2.d), **H3** đủ 3 phương án A/B/C + lời nhân vật + kết quả (§7.2.e), **H4** giai đoạn giao thời 29–30 (§7.3.a, §7.3.b, §7.4), **H5** kèm thoại dự phòng khi có người vắng (§8.1), và **đối đáp + câu đố hầm** (§10.5).
-  - Bổ sung nhãn 6 điểm bãi lạch W4 (§10.6), nhánh `chi_diem_lo` ở W3 (§10.4), dạy gõ Út (§7.2.g), đầy đủ thẻ kết KT1/KT2/KT4/KT5 (§9), Màn "Sự thật" (§13), và biên tập sạch **§14.1 Ghi chú lịch sử** sẵn sàng nhúng UI M3.
+  - Chuẩn hóa **H1** (§7.1.b), cảnh riêng "Văn phòng" của Hai Lò 17:30 (§7.2.d), **H3** đủ 3 phương án A/B/C + lời nhân vật + kết quả (§7.2.e), chuỗi cảnh "Trước đêm ba mươi" 29–30 (§7.3.a, §7.3.b, §7.4; không có phiếu), **H5** kèm thoại dự phòng khi có người vắng (§8.1), và **đối đáp + câu đố hầm** (§10.5).
+  - Bổ sung nhãn 6 điểm bãi lạch W4 (§10.6), nhánh `chi_diem_lo` ở W3 (§10.4), dạy gõ Út (§7.2.g), đầy đủ thẻ kết KT1/KT2/KT4/KT5 (§9), Màn "Sự thật" (§13), và biên tập lại văn **§14.1 Ghi chú lịch sử** thành bản đề xuất (vẫn **nháp, chưa kiểm chứng**; chưa được nhúng vào bản phát hành).
 - **Kiểm chứng lịch sử (§14.2):** Các mục ghi **(cần kiểm chứng)** giữ nguyên ở danh sách nội bộ để đội nhờ người hiểu sử đọc lại trước khi phát hành.
 
 ---
@@ -1331,6 +1344,6 @@ Nếu bạn muốn tìm hiểu thêm về lịch sử các nhà tù thời thu�
    `voice.ts`, `endings.ts`). Khi có, writer sẽ chuyển các cảnh ở đây sang dữ liệu M2/M3.
 2. Slug: đã dùng `vuot-nguc-giao-thua` (theo GDD).
 3. ~~Gộp Ông Cả Sóng~~ — đã chốt (GDD 5.2.2). ~~Bảng mã 12 từ~~ — đã chốt (GDD 5.5). ~~3 chỗ giấu giả~~ — đã chốt (GDD 5.6).
-   ~~Điều kiện nhánh B đối chất~~ — đã chốt (GDD 7.4). ~~Xưng hô bong bóng khuynh hướng AI (12.2.b)~~ — đã chốt (GDD v1.5 §14 mục 9d).
+   ~~Điều kiện nhánh B đối chất~~ — đã chốt (GDD 7.4). ~~Xưng hô bong bóng khuynh hướng AI (12.2.b)~~ — đã chốt (GDD 5.7, phiếu AI).
 4. Bố cục bãi lạch cho W4 (miếu + 6 gốc cây) và 3 ngăn tủ văn phòng — `level-designer` (GDD 7.1).
 5. Cần người hiểu sử đọc mục 14.1 và toàn bộ danh sách kiểm chứng ở mục 14.2 trước khi phát hành (thêm nguồn đọc thêm cụ thể nếu cần).

@@ -1,4 +1,5 @@
 import { ACTOR_ORDER, RUN_RULES } from '../data/characters';
+import { PATROL } from '../data/enemies';
 import { FULL_GUARD_POSTS, FULL_SEARCHLIGHTS } from '../data/levelsFull';
 import { M1_GUARD_POSTS } from '../data/levelsM1';
 import { M1_START } from '../data/m1Start';
@@ -164,7 +165,7 @@ export function makeEnemyFromSpawn(s: EnemySpawnDef, isM1: boolean): EnemyState 
     returnTrail: [],
     returning: false,
     stuckMs: 0,
-    stuckCheckDist: Infinity,
+    stuckCheckDist: PATROL.stuckDistUnset,
     sight: makeSightMap(),
     peripheralExposure: makeExposureMap(),
     spokenVoiceAccumMs: 0,
@@ -447,7 +448,20 @@ export function controllerOf(state: GameState, actorId: ActorId): PlayerId | nul
 
 /** Bản sao sâu (snapshot/lưu game). */
 export function cloneState(state: GameState): GameState {
-  return JSON.parse(JSON.stringify(state)) as GameState;
+  return normalizeLoadedState(JSON.parse(JSON.stringify(state)) as GameState);
+}
+
+/**
+ * T-020 / L5: sửa trường số bị JSON làm hỏng ở bản lưu/snapshot cũ (`Infinity` → `null`).
+ * Trạng thái mới không còn `Infinity` nên hàm này không đổi gì với ván đang chạy (replay giữ nguyên hash).
+ */
+export function normalizeLoadedState(state: GameState): GameState {
+  for (const e of state.enemies ?? []) {
+    if (typeof e.stuckCheckDist !== 'number' || !Number.isFinite(e.stuckCheckDist)) {
+      e.stuckCheckDist = PATROL.stuckDistUnset;
+    }
+  }
+  return state;
 }
 
 /** Băm FNV-1a của trạng thái — QA so sánh hai lần replay có giống hệt không. */

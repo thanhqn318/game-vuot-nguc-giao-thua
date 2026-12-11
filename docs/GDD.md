@@ -1,7 +1,7 @@
-# Vượt Ngục Giao Thừa — Nhà lao Cửa Lạch · GDD v1.5
+# Vượt Ngục Giao Thừa — Nhà lao Cửa Lạch · GDD v1.6
 
 > Người viết: `game-designer` · Ngày: 2026-12-01 (cập nhật 2026-12-02) · slug: `vuot-nguc-giao-thua`
-> **v1.1 = đã sửa theo `studio/reviews/gdd-vuot-nguc-giao-thua.md` (B1–B6 + một số mục không chặn). v1.2 = sửa đợt 2: rà lại B1–B6, vá "huýt sáo miễn phí", luật "Tản ra", số đo T1–T5, đánh dấu 3 đề xuất cắt. v1.3 = sửa đợt 3: C1–C4 của bản duyệt mục 8 + ghi chú art từ Producer. v1.4 = sửa đợt 4: điều kiện D1 (khóe mắt gác đứng), bổ sung từ spec T-004, chốt âm gõ tường, trả lời 3 câu hỏi level-designer. v1.5 = sửa đợt 5 (`game-designer`): chốt & đóng 6 mục không chặn trước M2 ở §14 mục 9 (a–f).** Danh sách thay đổi kèm số mục: cuối tài liệu, mục **15**.
+> **v1.1 = đã sửa theo `studio/reviews/gdd-vuot-nguc-giao-thua.md` (B1–B6 + một số mục không chặn). v1.2 = sửa đợt 2: rà lại B1–B6, vá "huýt sáo miễn phí", luật "Tản ra", số đo T1–T5, đánh dấu 3 đề xuất cắt. v1.3 = sửa đợt 3: C1–C4 của bản duyệt mục 8 + ghi chú art từ Producer. v1.4 = sửa đợt 4: điều kiện D1 (khóe mắt gác đứng), bổ sung từ spec T-004, chốt âm gõ tường, trả lời 3 câu hỏi level-designer. v1.5 = sửa đợt 5 (`game-designer`): chốt & đóng 6 mục không chặn trước M2 ở §14 mục 9 (a–f). v1.6 = sửa đợt 6 (T-023): R1, E1–E4 của bản duyệt mục 12.** Danh sách thay đổi kèm số mục: cuối tài liệu, mục **15**.
 > Nguồn: `studio/pitches/owner-vuot-nguc-final.md` (bản chốt khái niệm, đã áp phản biện giọng nói — mục 15.2) · `studio/reviews/owner-vuot-nguc.md` · `studio/reviews/owner-vuot-nguc-voice.md` · `studio/tech/voice-netcode-feasibility.md`.
 > **Tài liệu này là nguồn sự thật cho cả đội.** Chỗ nào khác với bản khái niệm thì theo GDD.
 > Tài liệu song song (không viết ở đây): `docs/story.md` (`narrative-writer`: thế giới, lời thoại, 3 nghi phạm Tư Kéo / Ông Đồ Lương / Năm Cười, manh mối, đố chữ, khuynh hướng AI, kết thúc, "Sự thật"), `docs/art-style.md` (`pixel-artist`), `docs/TECH.md` (`tech-lead`). GDD chỉ dẫn chiếu tới `story.md` (ghi "story §x"), không chép lời.
@@ -117,7 +117,7 @@ Cột **Tiếng**: số n = mức tiếng động hành động **Nn** ở bản
 |---|---|---|---|
 | Tí | **Chui** | Qua ô thoáng, lỗ rào, khe ≤ 12 px. Chui mất 1000 ms. Chỉ Tí | 1 |
 | Tí | **Huýt sáo** (Q) | Mọi lính trong 6 ô quay mặt về điểm huýt 4000 ms; **lính gần nhất** trong 6 ô đi xem điểm huýt (60 px/s, nhìn 3000 ms). Hồi 8000 ms. Kéo được cả kẻ chỉ điểm. Không bị hồi "Đi xem do giọng" (20 000 ms mỗi lính, 5.8.3) chặn. Hơn mồi bằng giọng ở 4 chỗ (bảng so sánh ở 5.8.3): **kéo được gác đứng rời chỗ** (giọng thì không), hồi 8 s thay vì 20 s, Tí đứng khuất vẫn huýt được, kéo được nghi phạm. *(Sửa đợt 3)* **Điểm huýt = ô Tí đứng lúc bấm Q** (không chọn điểm khác). Lính quay mặt và đi tới **ô đó**, không bám theo Tí; Tí có thời gian lính đi tới (60 px/s, tối đa 6 ô ≈ 1,6 s) để rời đi trước khi lính tới và quét ±90°. "Đứng khuất" nghĩa là Tí huýt từ chỗ ngoài nón nhìn (sau thùng, góc tường), vì Huýt sáo không cần lính thấy Tí. **Vật cản:** tầm 6 ô nhân hệ số của 5.1 như N2: **không qua tường đá**, qua song sắt/cửa sắt ×0,5 (3 ô), giờ ngủ ×1,5 | 2 tại chỗ Tí (luôn gây phản ứng) |
-| Hai Lò | **Bếp** | Hợp lệ ở bếp + kho bếp trong giờ lao động mọi ngày; hành lang văn phòng 10:00–11:00 **mọi ngày (27–29, đưa trà)** | — |
+| Hai Lò | **Bếp** | Hợp lệ ở bếp + kho bếp trong giờ lao động mọi ngày; hành lang văn phòng 10:00–11:00 **chỉ ngày 28–29 (đưa trà)**. Ngày 27 Hai Lò không đưa trà: hành lang VP là nơi khả nghi với ông như mọi người (sửa đợt 6, E4) | — |
 | Hai Lò | **Nấu** | Ở bếp, 20 000 ms mỗi món (4.4). Trong lúc nấu, bếp là vùng che −1 | 1 |
 | Hai Lò | **Đẩy thùng** | Thùng 16×16, đẩy 32 px/s. Thùng nằm yên chỗ mới đến khi bị đẩy lại (**trạng thái kéo dài**). Chặn tầm nhìn như tường | 1 |
 | Hai Lò | **Nhấc song** | Nhấc thanh song đã dũa đứt: 3000 ms. Chỉ Hai Lò | 1 |
@@ -147,8 +147,8 @@ Cột **Tiếng**: số n = mức tiếng động hành động **Nn** ở bản
 
 | Nhân vật | Thẻ | Luật | Cờ |
 |---|---|---|---|
-| Tí | **Thư cho mạ** (story §2.1) | Bắt đầu ván với vật *thư chưa viết*. Người viết: Khải, hoặc Tí nếu có `day_chu`. Đưa: (a) cho người nhà ở buổi thăm 9:00–10:00 ngày 28 (**bất kỳ thành viên nào** đứng ở ô song phòng thăm đều đưa được nếu giữ thư đã viết; công khai với người đứng ≤ 5 ô *"Tí đưa một lá thư"*; thư là đồ cấm nên lính/gác phòng thăm thấy hành động đưa qua song → **bắt quả tang `+30` Nghi ngờ + ngắt**, 5.3), hoặc (b) đêm 30 Tí chui lỗ rào phía chợ (đi vòng ~60 s) **[Đề xuất cắt — chờ chủ dự án**, 5.5 Dự phòng; nếu cắt thì chỉ còn (a)**]**. Lời trên thẻ: story §2.1. Khi AI cầm Tí, AI **không** tự làm mục tiêu này | `nho_gui_tin` |
-| Hai Lò | **Lời đe dọa** | 17:30 ngày 28, cảnh riêng 25 s. Chọn **Khai** hoặc **Im lặng** (7.4). AI cầm: khai nếu `gan_bo[hai_lo] < 50` lúc đó | `bep_khai` |
+| Tí | **Thư cho mạ** (story §2.1) | Bắt đầu ván với vật *thư chưa viết*. Người viết: Khải, hoặc Tí nếu có `day_chu`. Đưa: (a) cho người nhà ở buổi thăm 9:00–10:00 ngày 28 (**bất kỳ thành viên nào** đứng ở ô song phòng thăm đều đưa được nếu giữ thư đã viết; công khai với người đứng ≤ 5 ô *"Tí đưa một lá thư"*; thư là đồ cấm nên lính/gác phòng thăm thấy hành động đưa qua song → **bắt quả tang `+30` Nghi ngờ + ngắt**, 5.3; **thư không bị tịch thu**, vẫn ở túi người đưa, đưa lại được nếu lượt thăm còn giờ hoặc ở lượt của thành viên khác; thư giấu trong `banh_tet` thì đi theo luật đưa `banh_tet` hợp lệ), hoặc (b) đêm 30 Tí chui lỗ rào phía chợ (đi vòng ~60 s) **[Đề xuất cắt — chờ chủ dự án**, 5.5 Dự phòng; nếu cắt thì chỉ còn (a)**]**. Lời trên thẻ: story §2.1. Khi AI cầm Tí, AI **không** tự làm mục tiêu này | `nho_gui_tin` |
+| Hai Lò | **Lời đe dọa** | 17:30 ngày 28, cảnh riêng 25 s. Chọn **Khai** hoặc **Im lặng** (7.4). AI cầm: khai nếu `gan_bo[hai_lo] < 50` lúc đó (ngưỡng là hằng số dữ liệu `aiConfessBelow`, đòn bẩy cân bằng ở §8) | `bep_khai` |
 | Khải | **Dạy chữ** | Thẻ cho biết **ngăn** (ngăn dưới) của tủ văn phòng chứa Sổ Chạp phần 3 (P8) — chỉ Khải biết, chia sẻ hay không tùy người chơi. Hứa dạy Tí đọc: 3 lần Trò chuyện Khải↔Tí ở 3 ngày khác nhau | `day_chu` |
 | Út | **Dáng đi quen** | Lần đầu Út đứng ≤ 32 px kẻ chỉ điểm thật, **chỉ máy Út** hiện *"Cái dáng đi này…"* + tên người đó. Nói ra hay giữ lại tùy cô. Không có nhánh trả thù ở v1 | — (ghi nhật ký) |
 
@@ -245,8 +245,8 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 | 27 | 14:00 | Ông Cả bị giải xuống hầm (công khai, theo kịch bản: dấu hiệu đầu tiên "tai mắt có thật"; không đổi số liệu nào) | — |
 | 27 | 18:30 | W1 (vè trên tường buồng nam); W2 (Ông Cả gõ từ hầm qua góc gõ buồng nam); sự kiện **Dạy gõ** của Hai Lò: "Bếp", "Đồ" (5.5, không tốn lượt Trò chuyện) | Buồng |
 | 28 | 12:00–14:00 | Sự kiện **Dạy gõ** của Út: "Ai", "Đâu" (5.5, không tốn lượt Trò chuyện) | Xưởng |
-| 28 | 9:00–10:00 | Buổi thăm mang cơm Tết (P5, thư Tí) | Phòng thăm ở cổng chính: mỗi nhân vật được đi 1 lần, ≤ 15 s. **Bất kỳ thành viên nào** ở ô song phòng thăm đều đưa/nhận được (`banh_tet` hợp lệ không bị phạt; đưa `letter_written`/đồ cấm qua song bị lính thấy → bắt quả tang `+30` Nghi ngờ + ngắt) |
-| 27–29 | 10:00–11:00 | Hai Lò đưa trà (**mọi ngày 27–29**, khớp 4.2); ngày 28–29 văn phòng trống (thư ký đi họp) | Hai Lò: hành lang VP |
+| 28 | 9:00–10:00 | Buổi thăm mang cơm Tết (P5, thư Tí) | Phòng thăm ở cổng chính: mỗi nhân vật được đi 1 lần, ≤ 15 s. **Bất kỳ thành viên nào** ở ô song phòng thăm đều **đưa** được cho người nhà (`banh_tet` hợp lệ không bị phạt; đưa `letter_written`/đồ cấm qua song bị lính thấy → bắt quả tang `+30` Nghi ngờ + ngắt, **không tịch thu**: đồ vẫn ở túi người đưa, tiến độ giữ lại, đưa lại được trong ≤ 15 s còn lại của lượt hoặc ở lượt người khác). Buổi thăm **chỉ có chiều đưa** (tù → người nhà): không có gì để nhận qua song; đáp lại của P5 là bánh tét trả về 6:00 ngày 29 ở cổng bếp (W4) |
+| 28–29 | 10:00–11:00 | Hai Lò đưa trà (**chỉ ngày 28–29**, khớp 4.2); văn phòng trống (thư ký đi họp). Ngày 27 không có sự kiện này (ngày hướng dẫn; Hai Lò ở xưởng theo 5.2.1), nên P3 sớm nhất là ngày 28 | Hai Lò: hành lang VP |
 | 28–29 | 14:00–15:00 | Giờ khám ở trạm xá: **1 nhân vật mỗi ngày** xin đi (chọn bằng tương tác ở cổng trạm xá) | Trạm xá |
 | 28 | 11:00 | Manh mối giờ cơm (mảnh giấy dưới bát) | Nhà ăn |
 | 28 | 17:30 | Cảnh riêng Hai Lò (25 s) | — |
@@ -268,7 +268,7 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 |---|---|
 | Bị lính thấy ở nơi khả nghi | +15 ngay, +10/s khi còn trong tầm nhìn |
 | Bị thấy ở nơi cấm | +40, bị dẫn về nơi hợp lệ gần nhất (hoạt cảnh 3 s) |
-| **Bắt quả tang** việc cấm (chui, mở khóa, dũa, ấn khuôn, rèn đồ cấm ngoài giờ búa, ghép đồ cấm, bóc bánh tét, trao đồ cấm — gồm cả đưa thư/đồ cấm qua song ở buổi thăm) | +30, việc bị ngắt (tiến độ cộng dồn giữ lại) |
+| **Bắt quả tang** việc cấm (chui, mở khóa, dũa, ấn khuôn, rèn đồ cấm ngoài giờ búa, ghép đồ cấm, bóc bánh tét, trao đồ cấm — gồm cả đưa thư/đồ cấm qua song ở buổi thăm) | +30, việc bị ngắt (tiến độ cộng dồn giữ lại). **Không tịch thu đồ** (tịch thu chỉ xảy ra khi bị khám, dòng dưới) |
 | Vắng điểm danh | +50 |
 | Bị khám thấy đồ cấm | +30, đồ bị tịch thu |
 | Kẻ chỉ điểm báo cáo | +30 |
@@ -447,7 +447,7 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 | **H5** | 23:55 đêm 30, **chỉ khi** có nhân vật chưa ở trong 3 ô của cửa sổ buồng nam (trong hoặc ngoài song) và chưa bị bắt. Không có pháo (sau 23:50): phải thì thầm. Người ở xa bỏ phiếu mù | **a) Chờ** → `cho_nhau`: các nhân vật ở điểm hẹn **không tương tác được với song** đến khi người muộn vào vòng 3 ô hoặc đã 60 s thực sau H5 · **b) Đi trước** → không khóa; người muộn tự đi | Tí a · Hai Lò a · Khải b · Út a |
 
 - Nếu bẫy tin giả đã làm lộ hắn trước H3, phương án b hiện "Đã rõ" và chắc chắn đúng.
-- **H1 chơi đơn (chốt §14 mục 9f):** lúc 11:00 ngày 27 `gan_bo` ban đầu = 40 (< ngưỡng thuyết phục 50/60), nên trong bỏ phiếu H1 không có nhân vật AI nào bị thuyết phục đổi phiếu "theo bạn" (ai trùng khuynh hướng sẵn thì giữ, không thì giữ khuynh hướng riêng). Ngoài Hội ý, **nhân vật AI không bao giờ tự bật chế độ `Theo` bạn**; người chơi chủ động điều phối đồng đội bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)**.
+- **H1 chơi đơn (chốt §14 mục 9f, sửa đợt 6):** lúc 11:00 ngày 27 `gan_bo[người dẫn]` **thường là 40** (giá trị đầu ván; Trò chuyện chỉ có từ giờ cơm nên chưa dùng được), thấp hơn ngưỡng thuyết phục 50 (Khải dẫn) / 60 (người khác), nên gần như không AI nào bị thuyết phục: AI trùng khuynh hướng với phương án người dẫn thì theo, không thì giữ khuynh hướng riêng. **Ngoại lệ:** Che chở (+10 cho người giúp) làm được trong lao động sáng 27, nên nếu Khải là người dẫn và đã Che chở 1 lần thì `gan_bo[thay_khai] = 50`, đủ ngưỡng Khải dẫn, và AI **sẽ** đổi phiếu (Tí dẫn thì cần 2 lần Che chở bằng huýt sáo để đạt 60; Hai Lò và Út không có kỹ năng Che chở nên ở H1 luôn là 40). Đó là phần thưởng có chủ ý. Nhãn **"theo bạn"** ở đây chỉ là chữ trên bong bóng phiếu của AI khi bị thuyết phục (dòng "Phiếu AI" ở trên), **không liên quan** tới chế độ di chuyển `Theo` của AI (bảng 5.9.7).
 - Bàn bạc tự do ngoài Hội ý: nhóm tự hẹn ở chỗ che tiếng (lò rèn giờ búa, bếp đỏ lửa, bàn ăn). Không phải Hội ý, không có phiếu.
 
 ### 5.8. Giọng nói — "Thì thầm trong lao" (chỉ online)
@@ -786,17 +786,18 @@ Chủ phòng chỉ gửi cho mỗi máy phần riêng của người đó: thẻ
 - Bị bắt đêm 30: mượn nhân vật AI còn tự do; hết nhân vật AI → xem camera một đồng đội (Tab/LB đổi người xem), ping được, không nói được.
 
 #### 5.9.6. Chơi đơn
-- Chọn **nhân vật chính** lúc bắt đầu; thẻ và cảnh riêng của nhân vật đó là của người chơi. Đổi sang 3 nhân vật kia bất cứ lúc nào (1–4). Không mic. Ping chỉ dùng cho "Làm ngay". Nhân vật AI **không bao giờ tự "Theo bạn"** (ban ngày mặc định `Theo lịch`, ban đêm mặc định `Theo`); người chơi chủ động điều phối bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)**.
+- Chọn **nhân vật chính** lúc bắt đầu; thẻ và cảnh riêng của nhân vật đó là của người chơi. Đổi sang 3 nhân vật kia bất cứ lúc nào (1–4). Không mic. Ping chỉ dùng cho "Làm ngay". Chế độ di chuyển của AI theo bảng 5.9.7 (nguồn duy nhất); người chơi điều phối bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)**.
 
 #### 5.9.7. AI tối thiểu
 
 | Trạng thái | Khi nào | Hành vi |
 |---|---|---|
 | **Theo lịch** | Ban ngày, mặc định | Đi theo đường ray vẽ sẵn mỗi ngày (điểm danh → khu làm → nhà ăn → sân → buồng). Không bao giờ tăng Nghi ngờ. Không tự nhặt đồ |
-| **Theo** | Ban đêm mặc định; hoặc phím R | Đi theo vệt bước của người dẫn (hàng đợi vị trí, trễ 20 px). Người dẫn rón rén → AI rón rén. **AI không bị phát hiện chừng nào người dẫn chưa bị phát hiện.** Hành lang hẹp: người chơi đi xuyên AI |
-| **Chờ** | Phím R | Đứng yên; nếu có ô bóng tối đánh dấu trong 3 ô thì vào đó. AI đang Chờ ở nơi khả nghi/cấm **có thể bị thấy** |
+| **Theo** | Chỉ khi người chơi bấm R (ngày hoặc đêm). AI **không tự vào** chế độ này | Đi theo vệt bước của người dẫn (hàng đợi vị trí, trễ 20 px). Người dẫn rón rén → AI rón rén. **AI không bị phát hiện chừng nào người dẫn chưa bị phát hiện.** Hành lang hẹp: người chơi đi xuyên AI |
+| **Chờ** | **Ban đêm mặc định** (đầu mỗi đêm 21:00 ngày 28–29 và đầu đêm 30, mọi AI về Chờ tại chỗ trong buồng); khi vừa bị người chơi rời (5.9.3); hoặc phím R | Đứng yên; nếu có ô bóng tối đánh dấu trong 3 ô thì vào đó. AI đang Chờ ở nơi khả nghi/cấm **có thể bị thấy** |
 | **Làm ngay** | Ping lên điểm tương tác khi AI ≤ 24 px và có kỹ năng phù hợp | Làm ngay tại chỗ |
 
+- **Vì sao ban đêm mặc định Chờ, không phải Theo** (sửa đợt 6, R1): đầu đêm mọi nhân vật ở buồng, là nơi hợp lệ, nên Chờ không gây Nghi ngờ. Nếu mặc định Theo, cả đoàn sẽ tự kéo theo người chơi ra nơi cấm. Ngoài ra Theo cần một người dẫn đang được cầm, mà đổi người thì người theo về Chờ (T-004 §8). Gọi ai đi cùng là quyết định của người chơi (R), đúng trụ 1. Khớp code hiện tại (`wait`).
 - Không A\*, không làm việc từ xa, không tự nhặt đồ. Mục tiêu bí mật: chỉ Hai Lò (7.4).
 - **Luật thiết kế:** không câu đố nào đòi hai nhân vật thao tác chính xác trong cùng một giây; mọi yểm trợ là trạng thái kéo dài ≥ 8000 ms.
 
@@ -843,7 +844,7 @@ Chủ phòng chỉ gửi cho mỗi máy phần riêng của người đó: thẻ
 
 - **Song sắt:** 2 thanh × 30 000 ms dũa cộng dồn; Hai Lò nhấc mỗi thanh 3000 ms. Cần cả 2 thanh để ra.
 - **Dũa ngoài tiếng che:** có 300 ms ân hạn (thanh tiến độ khựng, đèn nháy đỏ); quá 300 ms → Cảnh giác +1 (tối đa 1 lần mỗi 20 s), lính gần nhất đi xem.
-- **Báo động** (Cảnh giác lên 2 trong đêm 30): đồng hồ nhảy tới 0:14 và đứng đó 60 s thực; ai chưa lên thúng khi hết 60 s thì bị bắt; thúng rời. **Chủ ý thiết kế (chốt §14 mục 9c):** nếu báo động xảy ra **trước nửa đêm (0:00)**, nhóm chưa qua song/chưa kịp tới thúng trong 60 s nên `so_nguoi_len_thung == 0` và kết thúc bằng **KT4 ("Tường đá")** — nhấn mạnh sức ép giữ nhịp pháo lẻ trước Giao thừa. Báo động **sau 0:00** khi đã có người tới bãi lạch vẫn có thể lên thúng trong 60 s để đạt KT2.
+- **Báo động** (Cảnh giác lên 2 trong đêm 30): đồng hồ nhảy tới 0:14 và đứng đó 60 s thực; ai chưa lên thúng khi hết 60 s thì bị bắt; thúng rời. **Chủ ý thiết kế (chốt §14 mục 9c, sửa đợt 6 E3):** báo động **trước nửa đêm (0:00)** thường dẫn tới **KT4 ("Tường đá")**, nhấn mạnh sức ép giữ nhịp pháo lẻ trước Giao thừa. **Đây KHÔNG phải luật cứng:** code không cài nhánh riêng "báo động trước 0:00 → KT4". Báo động trước hay sau 0:00 đều chạy cùng một luật (nhảy 0:14, đứng 60 s, ai lên thúng thì tính), KT4 tự xảy ra vì không ai tới kịp thúng. Nếu một nhóm giỏi đã ra khỏi buồng sớm và lên được thúng trong 60 s thì đạt KT2 bình thường. **Ràng buộc cho `level-designer`** để KT4 là kết quả thường gặp: từ **vị trí đầu đêm 30 của bất kỳ nhân vật nào** (buồng nam trong song; Út trong buồng nữ), đường ngắn nhất tới thúng, tính cả thao tác bắt buộc trên đường (mở khóa buồng nữ 8000 ms, chìa xưởng 1000 ms, móc dây 2000 ms, xuống dây 3000 ms, lên thúng 2000 ms; không tính dũa) ở tốc độ chạy của nhân vật đó, phải mất **> 60 s**. Báo động **sau 0:00** khi đã có người tới bãi lạch vẫn có thể lên thúng trong 60 s để đạt KT2.
 - **Bị bắt:** lính/Cai Hứa chạm → rời đêm 30, vật cốt truyện mang theo mất.
 - **Hai đường ra** (chọn bằng cách đi): **mái** (cần chìa xưởng + dây móc) hoặc **cổng phụ** (cần `giup_bay_than` + `fake_pass`; Khải hoặc người mang giấy trình 3000 ms). Ai đi qua ngưỡng ra đầu tiên (đỉnh mái xưởng / cổng phụ) quyết định `duong_ra`.
 - **Phục kích (KT5):** nếu `bep_khai && !bep_thu_nhan`, Cai Hứa đứng ở chân tường biển từ 0:00. `duong_ra == mai` → nhân vật đầu tiên xuống dây móc kích hoạt cảnh phục kích → mọi người bị bắt → KT5. `duong_ra == cong_phu` → không phục kích; ai sau đó vẫn đi mái sẽ gặp Cai Hứa đứng đó (bị bắt từng người nếu bị chạm).
@@ -898,7 +899,7 @@ Màu Tết 3 bậc: xám đá (27) → điểm đỏ, vàng (28–29) → đỏ 
 | `tin_bac_si` | bool | H1 = c | P7, P9, cảnh kết | Marchand đưa `ledger_2` + `medicine` ở giờ khám; ảnh cuối có Marchand |
 | `chi_diem_lo` | bool | Bẫy tin giả trúng kẻ thật lúc 19:00 ngày 28 · H3 = b đúng | Ngày 29, đêm 30, Nghe lỏm, **KT1** | Kẻ chỉ điểm biến mất; không báo động 0:05; Nghe lỏm dừng |
 | `giup_bay_than` | bool | P9: `medicine` trao cho Bảy Thận trước 21:00 ngày 29 | Cổng phụ, dự phòng P5, cảnh kết | Mở đường cổng phụ; Bảy Thận ở cảnh kết |
-| `bep_khai` 🔒 | bool | Cảnh riêng 17:30 ngày 28: người cầm Hai Lò chọn Khai; AI: `gan_bo[hai_lo] < 50` | 2 dấu hiệu ngày 29, đối chất, đêm 30, **KT5**, "Sự thật" | Cai Hứa phục ở chân tường biển |
+| `bep_khai` 🔒 | bool | Cảnh riêng 17:30 ngày 28: người cầm Hai Lò chọn Khai; AI: `gan_bo[hai_lo] < aiConfessBelow` (mặc định 50, §8) | 2 dấu hiệu ngày 29, đối chất, đêm 30, **KT5**, "Sự thật" | Cai Hứa phục ở chân tường biển |
 | `bep_thu_nhan` | bool | Đối chất 19:00 ngày 29, `bep_khai` = true, Hai Lò chọn Thú nhận (AI luôn thú nhận) | Đêm 30, **KT5** | Hai Lò báo Cai Hứa giờ giả 1:00 → không phục kích |
 | `nho_gui_tin` 🔒 | bool | Thư (đã viết) đến tay o Lài ở buổi thăm 28 hoặc mạ Tí (đêm 30, lỗ rào chợ — **[Đề xuất cắt — chờ chủ dự án]**) | Cảnh kết | Mạ Tí trên ghe ở bến (kết có người lên thúng) |
 | `day_chu` 🔒 | bool | Trò chuyện Khải↔Tí ở 3 ngày khác nhau (27, 28, 29) | Thư cho mạ, cảnh kết KT1 | Tí tự viết thư; trong KT1 Tí đọc to những cái tên |
@@ -929,7 +930,7 @@ Màu Tết 3 bậc: xám đá (27) → điểm đỏ, vàng (28–29) → đỏ 
 | Thứ tự | # | Tên | Điều kiện chính xác |
 |---|---|---|---|
 | 1 | **KT5** (bi kịch) | "Kẻng sớm" | `bep_khai && !bep_thu_nhan && duong_ra == mai` (kích hoạt ngay lúc phục kích) |
-| 2 | **KT4** (xấu) | "Tường đá" | `so_nguoi_len_thung == 0` (gồm báo động trước 0:00 — chủ ý thiết kế, 6.3) |
+| 2 | **KT4** (xấu) | "Tường đá" | `so_nguoi_len_thung == 0` (báo động trước 0:00 **thường** dẫn tới đây do quãng đường, không phải luật cứng, 6.3) |
 | 3 | **KT1** (thật) | "Pháo hoa ngoài cửa biển" | `so_nguoi_len_thung == 4 && so_phan_so == 3 && chi_diem_lo && !co_nguoi_bi_thuong` |
 | 4 | **KT2** (buồn–đẹp) | "Ai lên thuyền" | Mọi trường hợp còn lại. Biến thể **4 người** (câu riêng cho từng điều thiếu: sổ / chỉ điểm / bị thương) và **1–3 người** ("Người ở lại": gõ *Đi. Có.*) |
 
@@ -953,7 +954,9 @@ Kẻ chỉ điểm đổi mỗi ván; đổi nhân vật chính / đổi vai gi�
 | Đêm 30 | Nhịp pháo, đèn pha, Cai Hứa, hạn chót cứng | Cảnh giác reset về ≤ 1; 6–8 đối thủ ở K4; bắt khi chạm |
 
 - **Van an toàn:** điểm danh tự động; không khóa câu đố vì trễ giờ; mọi nguyên liệu có dự phòng; gợi ý miễn phí; Cảnh giác tự giảm mỗi sáng; giọng không tăng Cảnh giác; V3 đầu tiên chỉ "!".
-- **Mục tiêu cân bằng (đo ở M3):** lần đầu ≥ 70% nhóm thoát được ít nhất 1 người (KT2 hoặc KT1); KT1 lần đầu ≤ 15%; **tỷ lệ KT5 kỳ vọng lần chơi đơn đầu ~25–35%** (chốt §14 mục 9a: tạo cao trào bi kịch và động lực chơi lại nhánh đối chất/cổng phụ, trong khi đường chính vẫn qua được không kẹt cứng nhờ đối chất ngày 29 hoặc cổng phụ); trung bình mỗi ngày ≤ 1 lần biệt giam cho cả nhóm.
+- **Mục tiêu cân bằng (đo ở M3, sửa đợt 6 E1; ba số cộng lại không quá 100%):** lần chơi đầu **≥ 70%** nhóm thoát được ít nhất 1 người (KT2 hoặc KT1); **KT5 ~15–20%** (lần chơi đơn đầu); **KT4 ≤ 10%**; KT1 lần đầu ≤ 15% (nằm trong phần ≥ 70%). KT5 giữ ở mức này để tạo cao trào bi kịch và động lực chơi lại nhánh đối chất/cổng phụ, nhưng không lấn phần thoát. Trung bình mỗi ngày ≤ 1 lần biệt giam cho cả nhóm.
+  - **Vì sao KT5 dễ vượt mục tiêu nếu không chỉnh:** KT5 = `bep_khai && !bep_thu_nhan && duong_ra == mai`. AI Hai Lò khai khi `gan_bo[hai_lo] < 50` lúc 17:30 ngày 28, mà đầu ván là 40. Muốn Hai Lò đạt 50 trước 17:30 ngày 28 thì cần **đủ 2 lần** Trò chuyện với Hai Lò (giờ cơm/tối 27 và giờ cơm 28, +5 mỗi lần; mỗi nhân vật tối đa 1 lần/ngày). Hai Lò không có kỹ năng Che chở nào, còn Nhận tội ở H3 (+15) thì tới sau 17:30. Người chơi đơn không cầm Hai Lò và không chủ ý làm việc này thì `bep_khai` gần như chắc chắn bật. Khi đó KT5 chỉ còn bị chặn bởi đối chất (cần `gan_bo[hai_lo] ≥ 60` hoặc thấy cả 2 dấu hiệu) hoặc đi cổng phụ.
+  - **Đòn bẩy chỉnh, theo thứ tự thử** (đo bằng sim chơi đơn theo seed trước M3; mỗi lần chỉ đổi một đòn bẩy): (1) ngưỡng khai của AI Hai Lò `aiConfessBelow` (mặc định 50; hạ 45 thì 1 lần Trò chuyện là đủ giữ ông im lặng); (2) độ dễ thấy 2 dấu hiệu ngày 29 (bát cá đặt ở bàn nhân vật chính; điểm dừng chân tường biển nằm trên đường ray lịch của AI) để mở đối chất nhánh A; (3) câu báo trước tối 27 (7.4) rõ hơn. **Không** đổi luật KT5 ở 7.5. Nếu KT4 > 10% thì chỉnh ngưỡng báo động/dũa đêm 30, không chỉnh KT5.
 
 ---
 
@@ -1172,12 +1175,12 @@ Khung thế giới 480×270. **Mọi chữ** (HUD, khung thoại, bong bóng ch�
 7. **(narrative-writer)** Chỉ còn một việc nhỏ: story §3.8.a ghi điều kiện "Tản ra" là "≥ 2 tù đứng trong 1 ô của nhau"; sửa theo 5.8.3 mới (≥ 2 **nhân vật chính** trong **≤ 2 ô**). Nếu chủ dự án cắt đường B: bỏ nhánh "Út từ cửa sổ" ở story §7.3.a. Kiểm chứng lịch sử còn mở: story §14.
 8. **(level-designer)** Các ghi chú bắt buộc ở 7.1, kèm bản đồ K1–K3 cho M1 và lộ trình tăng cường Cảnh giác 1–2. *(Sửa đợt 3)* Thêm cho đêm M1: lộ trình `R_dem30_m1_san` (điểm gần cửa sổ buồng nam 6 ô), vị trí `g_m1_hl` (cách cửa sắt buồng nam 2 ô), mái thấp cách mọi ô đi được của lính ≥ 4 ô; `guardPoint` của từng gác đứng (5.8.3 ý 5).
 9. ~~**(game-designer, mở, phải xong trước M2; critic 8.5)** Sáu mục không chặn còn lại~~ — **Đã đóng (v1.5, chốt trước M2):**
-   - ~~(a) Tỷ lệ KT5 mong muốn khi chơi đơn lần đầu:~~ **~25–35%**, đường chính vẫn qua được không kẹt cứng nhờ đối chất ngày 29 hoặc cổng phụ (§8).
+   - ~~(a) Tỷ lệ KT5 mong muốn khi chơi đơn lần đầu:~~ **KT5 ~15–20%, KT4 ≤ 10%, thoát ≥ 70%**, kèm đòn bẩy `aiConfessBelow` (sửa đợt 6 E1, §8).
    - ~~(b) 7.3 `so_phan_so`:~~ chốt **"tính lúc kết"** khớp 7.5 (§7.3).
-   - ~~(c) Báo động trước nửa đêm ≈ KT4:~~ ghi rõ là **chủ ý thiết kế** (§6.3, §7.5).
-   - ~~(d) Đưa thư ở buổi thăm:~~ **bất kỳ thành viên nào** ở ô song phòng thăm đều đưa/nhận được; lính thấy hành động đưa `letter_written`/đồ cấm qua song → **bắt quả tang `+30` Nghi ngờ + ngắt**, còn `banh_tet` hợp lệ không phạt (§4.3, §5.2.2, §5.3).
-   - ~~(e) Hai Lò ở hành lang VP:~~ chốt **"Mọi ngày (27–29)"** khớp §4.2 (§4.2, §5.2.2).
-   - ~~(f) Ghi chú H1 chơi đơn:~~ ở H1 `gan_bo = 40` (< ngưỡng thuyết phục) nên AI không tự đổi phiếu "theo bạn"; ngoài Hội ý, nhân vật AI **không bao giờ tự "Theo bạn"**, người chơi chủ động điều phối bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)** (§5.7, §5.9.6).
+   - ~~(c) Báo động trước nửa đêm ≈ KT4:~~ **không phải luật cứng**, KT4 tự xảy ra; ràng buộc quãng đường > 60 s cho `level-designer` (sửa đợt 6 E3, §6.3, §7.5).
+   - ~~(d) Đưa thư ở buổi thăm:~~ **bất kỳ thành viên nào** ở ô song phòng thăm đều **đưa** được (buổi thăm chỉ có chiều đưa); lính thấy hành động đưa `letter_written`/đồ cấm qua song → **bắt quả tang `+30` Nghi ngờ + ngắt, không tịch thu**; `banh_tet` hợp lệ không phạt (sửa đợt 6 E2, §4.3, §5.2.2, §5.3).
+   - ~~(e) Hai Lò ở hành lang VP:~~ chốt **chỉ ngày 28–29**; ngày 27 không đưa trà, P3 sớm nhất ngày 28 (sửa đợt 6 E4, §4.2, §5.2.2).
+   - ~~(f) Ghi chú H1 chơi đơn:~~ `gan_bo[người dẫn]` ở H1 **thường là 40**, nên gần như không AI nào bị thuyết phục (ngoại lệ: Khải đã Che chở → 50). Nhãn phiếu "theo bạn" tách khỏi chế độ di chuyển; ban đêm AI mặc định **Chờ** (sửa đợt 6 R1, §5.7, §5.9.6, §5.9.7).
 - ~~`(pixel-artist, sửa đợt 3)` Đèn dầu:~~ đã đóng ở đợt 4 (`art-style.md` §7 dòng 214–230 đã khớp 4 trạng thái và bỏ ví dụ sai ở trạng thái 2).
 
 **Đã đóng (sửa đợt 2):**
@@ -1289,7 +1292,7 @@ Số dòng tính theo file sau khi sửa (v1.3). Mọi đoạn mới đều có 
   - Dòng 1037: **mượn Khải ở M1** = di chuyển, giọng/chữ/ping, hành động chung, bỏ phiếu; không kỹ năng nào.
   - Dòng 1071: ghi cho critic: P3, P4, W3 không đổi gì trong đêm M1.
   - Dòng 1115 (36e): kiểm H3 = a với Út.
-- **Còn mở, đã đưa vào §14:** dòng 1171–1177 (câu 9) là sáu mục trước M2 (KT5 khi chơi đơn, `so_phan_so` "lúc kết", báo động trước nửa đêm ≈ KT4, đưa thư ở buổi thăm, Hai Lò ở hành lang VP, H1 khi chơi đơn).
+- **Còn mở, đã đưa vào §14:** §14 mục 9 (dòng 1177–1183 ở v1.6) là sáu mục trước M2 (KT5 khi chơi đơn, `so_phan_so` "lúc kết", báo động trước nửa đêm ≈ KT4, đưa thư ở buổi thăm, Hai Lò ở hành lang VP, H1 khi chơi đơn).
 
 ### Sửa đợt 4 (theo điều kiện D1 của bản duyệt mục 9, spec T-004, T-003b, và câu hỏi T-002)
 
@@ -1303,9 +1306,30 @@ Số dòng tính theo file sau khi sửa (v1.3). Mọi đoạn mới đều có 
 
 ### Sửa đợt 5 (`game-designer`, v1.5 — chốt 6 mục không chặn trước M2 ở §14 mục 9)
 
-- **(a) Tỷ lệ KT5 chơi đơn lần đầu (`§8`):** chốt kỳ vọng ~25–35%, đường chính vẫn qua được không kẹt cứng nhờ đối chất ngày 29 hoặc cổng phụ.
+- **(a) Tỷ lệ KT5 chơi đơn lần đầu (`§8`):** ~~chốt kỳ vọng ~25–35%~~ *(thay ở đợt 6, E1)*, đường chính vẫn qua được không kẹt cứng nhờ đối chất ngày 29 hoặc cổng phụ.
 - **(b) `so_phan_so` (`§7.3`):** đổi `"tính lúc 0:15"` thành **`"tính lúc kết"`** để khớp §7.5.
-- **(c) Báo động trước nửa đêm ≈ KT4 (`§6.3`, `§7.5`):** ghi rõ đây là **chủ ý thiết kế** (áp lực giữ nhịp pháo lẻ trước 0:00).
-- **(d) Đưa thư ở buổi thăm (`§4.3`, `§5.2.2`, `§5.3`):** chốt bất kỳ thành viên nào đứng ở ô song phòng thăm đều đưa/nhận được; lính thấy hành động đưa `letter_written`/đồ cấm qua song → bắt quả tang `+30` Nghi ngờ + ngắt (`banh_tet` hợp lệ không phạt).
-- **(e) Hai Lò ở hành lang VP (`§4.2`, `§5.2.2`):** chốt **"Mọi ngày (27–29)"** khớp §4.2 (ngày 28–29 thư ký đi họp nên văn phòng trống).
-- **(f) Ghi chú H1 chơi đơn (`§5.7`, `§5.9.6`):** ở H1 `gan_bo = 40` (< 50/60) nên AI không tự đổi phiếu "theo bạn"; ngoài Hội ý, nhân vật AI không bao giờ tự bật chế độ `Theo` bạn, người chơi chủ động điều phối bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)**.
+- **(c) Báo động trước nửa đêm ≈ KT4 (`§6.3`, `§7.5`):** ghi rõ đây là **chủ ý thiết kế** (áp lực giữ nhịp pháo lẻ trước 0:00). *(Làm rõ ở đợt 6, E3: không phải luật cứng.)*
+- **(d) Đưa thư ở buổi thăm (`§4.3`, `§5.2.2`, `§5.3`):** chốt bất kỳ thành viên nào đứng ở ô song phòng thăm đều ~~đưa/nhận~~ đưa được; lính thấy hành động đưa `letter_written`/đồ cấm qua song → bắt quả tang `+30` Nghi ngờ + ngắt (`banh_tet` hợp lệ không phạt). *(Bổ sung ở đợt 6, E2: không tịch thu.)*
+- **(e) Hai Lò ở hành lang VP (`§4.2`, `§5.2.2`):** ~~chốt "Mọi ngày (27–29)" khớp §4.2~~ *(thay ở đợt 6, E4: chỉ 28–29)* (ngày 28–29 thư ký đi họp nên văn phòng trống).
+- **(f) Ghi chú H1 chơi đơn (`§5.7`, `§5.9.6`):** ở H1 ~~`gan_bo = 40`~~ `gan_bo` thường là 40 (< 50/60) nên AI gần như không đổi phiếu "theo bạn"; ~~ngoài Hội ý, nhân vật AI không bao giờ tự bật chế độ `Theo` bạn~~ *(hoàn lại ở đợt 6, R1: câu tự mâu thuẫn, gộp nhầm nhãn phiếu với chế độ di chuyển)*, người chơi chủ động điều phối bằng **R (Theo/Chờ)** hoặc **đổi người (1–4)**.
+
+### Sửa đợt 6 (`game-designer`, v1.6, T-023 — theo bản duyệt mục 12: R1, E1–E4)
+
+Số dòng là số dòng ở v1.6.
+- **R1 (hoàn lại "AI không bao giờ tự Theo"):**
+  - Dòng 450 (§5.7): viết lại ghi chú H1. `gan_bo[người dẫn]` **thường là 40**, nên gần như không AI nào bị thuyết phục. Ngoại lệ: Khải dẫn và đã Che chở 1 lần trong sáng 27 thì được 50, đủ ngưỡng, AI sẽ đổi phiếu. Tí cần 2 lần Che chở; Hai Lò và Út luôn là 40. Nhãn "theo bạn" chỉ là chữ trên bong bóng phiếu, **tách khỏi** chế độ di chuyển `Theo`. Bỏ câu "AI không bao giờ tự bật chế độ `Theo`".
+  - Dòng 789 (§5.9.6): bỏ câu tự mâu thuẫn. Chế độ AI chỉ ghi ở **một nguồn** là bảng 5.9.7.
+  - Dòng 796–797 (bảng 5.9.7): **chốt ban đêm mặc định `Chờ`** (khớp code `wait`). `Theo` chỉ bật khi người chơi bấm R. `Chờ` là mặc định đầu mỗi đêm và khi nhân vật vừa bị người chơi rời. Dòng 800: lý do (đầu đêm ở buồng là nơi hợp lệ; Theo mặc định sẽ kéo cả đoàn ra nơi cấm; trụ 1).
+  - Dòng 1183 (§14 mục 9f) và 1314 (§15 đợt 5 mục f): gạch phần sai, dẫn về đợt 6.
+- **E1 (mục tiêu cân bằng cộng lại được):**
+  - Dòng 957–959 (§8): **KT5 ~15–20%, KT4 ≤ 10%, thoát ≥ 70%** (KT1 ≤ 15% nằm trong phần thoát). Đã phân tích vì sao KT5 dễ vượt: AI Hai Lò cần đủ 2 lần Trò chuyện trước 17:30 ngày 28 mới không khai. Đã liệt kê ba đòn bẩy theo thứ tự thử: `aiConfessBelow` 50 → 45, độ dễ thấy 2 dấu hiệu, câu báo trước tối 27. Không đổi luật KT5.
+  - Dòng 151 (§4.3), 902 (§7.3): ngưỡng khai của AI gọi tên là hằng số dữ liệu `aiConfessBelow` (mặc định 50).
+  - Dòng 1178 (§14 mục 9a): cập nhật số.
+- **E2 (bị thấy khi đưa thư):**
+  - Dòng 150 (§4.3), 248 (§5.2.2): +30 Nghi ngờ, ngắt, giữ tiến độ, **không tịch thu**. Thư vẫn ở túi người đưa, đưa lại được trong lượt còn giờ hoặc ở lượt người khác. Thư giấu trong `banh_tet` đi theo luật `banh_tet` hợp lệ (hệ quả của luật có sẵn, không thêm luật). Buổi thăm **chỉ có chiều đưa**; bỏ chữ "nhận" (đáp lại của P5 là W4, 6:00 ngày 29 ở cổng bếp).
+  - Dòng 271 (§5.3): bắt quả tang **không tịch thu đồ**; tịch thu chỉ xảy ra khi bị khám.
+  - Dòng 1181 (§14 mục 9d), 1312: cập nhật.
+- **E3 (báo động trước 0:00):** dòng 847 (§6.3): **không cài luật cứng**, KT4 tự xảy ra. Thêm ràng buộc cho `level-designer`: từ vị trí đầu đêm 30 của bất kỳ ai, đường ngắn nhất tới thúng (kể cả thao tác bắt buộc, không tính dũa, ở tốc độ chạy) phải mất **> 60 s**. Dòng 933 (§7.5 KT4): đổi chữ "gồm" thành "thường dẫn tới, không phải luật cứng". Dòng 1180, 1311: cập nhật.
+- **E4 (Hai Lò ở hành lang VP):** dòng 120 (§4.2), 249 (§5.2.2): hợp lệ **chỉ ngày 28–29**. Ngày 27 không đưa trà (Hai Lò ở xưởng theo 5.2.1), nên P3 sớm nhất vẫn là ngày 28, khớp bảng câu đố dòng 359 và 6.2 (ngày 27 không có thư ký). Dòng 1182, 1313: cập nhật.
+- **Dẫn chiếu:** dòng 1295 (§15 đợt 3) "dòng 1171–1177" đổi thành "§14 mục 9". Tiêu đề và dòng 4: lên v1.6.
+- **Không đổi:** luật M1a, T-012, ba đề xuất cắt (vẫn chờ chủ dự án). Lệch xưng hô/H2–H4/§14 lịch sử trong `story.md` là việc của `narrative-writer` (R2, XS).

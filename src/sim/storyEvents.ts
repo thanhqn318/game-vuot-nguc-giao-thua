@@ -263,6 +263,20 @@ function tryAdvanceW3Confirm(state: GameState, word: string, log?: LogFn): void 
     cellSpot.y,
     log
   );
+  // T-024: manh mối 2 — Ông Cả gõ lại nhịp bước (W3_STORY.footstepTapDurationsMs).
+  state.knockState.recentWords.push({
+    sender: 'ong_ca',
+    audioKey: KNOCK_RULES.ongCaAudioKey,
+    words: [],
+    label: W3_STORY.footstepLabel,
+    rawPattern: W3_STORY.footstepPattern,
+    tapGapsMs: [...W3_STORY.footstepTapDurationsMs],
+    tick: state.tick,
+    fromTx: cellSpot.x,
+    fromTy: cellSpot.y,
+  });
+  if (state.knockState.recentWords.length > KNOCK_RULES.recentHistoryMax) state.knockState.recentWords.shift();
+  log?.(state, 'knock', `Gõ (Ông Cả): ${W3_STORY.footstepLabel}`);
   log?.(
     state,
     'puzzle',

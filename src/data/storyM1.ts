@@ -77,6 +77,16 @@ export const HAI_LO_PRIVATE_SCENE = {
 } as const;
 
 /** Hội ý H3 rút gọn lúc 19:00 tối 28 (GDD §5.7, §13 M1, story §7.2.e). */
+/**
+ * T-024 (critic GDD 9.3): ngưỡng đo H3 ở M1a. Nếu số ván chọn a mà người nhận KHÔNG phải Út
+ * vượt tỉ lệ này → cho phương án a một cái giá không phụ thuộc người nhận trước M2.
+ */
+export const H3_METRIC_RULES = {
+  aNonUtShareMax: 0.7,
+  /** Người nhận mà phương án a "có giá thật" (critic 9.3). */
+  costlyConfessor: 'ut_ren' as const,
+};
+
 export const H3_RULES = {
   triggerMinutes: 19 * 60, // 1140
   minActorGapTiles: 3,

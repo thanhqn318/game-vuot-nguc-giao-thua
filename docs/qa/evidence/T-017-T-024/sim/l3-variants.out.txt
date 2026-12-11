@@ -1,0 +1,8 @@
+masked (audit3)              out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0
+from36 (audit3)              out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=36.00 sec=90.0
+hold-from-31-in-quiet        out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0
+hold-from-33-warning         out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0
+hold-from-34.95              out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0
+hold-from-29-before-quiet    out=timeout cut=1 canhGiac=1 cgAt35=1 firstFileAfter30s=30.00 sec=90.0
+tap-in-quiet-then-hold       out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0
+release-in-quiet-then-hold   out=timeout cut=1 canhGiac=0 cgAt35=0 firstFileAfter30s=35.00 sec=90.0

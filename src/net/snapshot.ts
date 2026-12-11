@@ -1,4 +1,5 @@
 import { ACTOR_ORDER } from '../data/characters';
+import { PATROL } from '../data/enemies';
 import {
   ActivePairTalk,
   ActorId,
@@ -1512,7 +1513,7 @@ export function applySnapshotToLocalState(
       returnTrail: [],
       returning: pe.returning,
       stuckMs: 0,
-      stuckCheckDist: Infinity,
+      stuckCheckDist: PATROL.stuckDistUnset,
       sight: {
         ti_sao: { exposureMs: 0, seen: false, lostMs: 0 },
         hai_lo: { exposureMs: 0, seen: false, lostMs: 0 },
