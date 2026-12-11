@@ -1,0 +1,110 @@
+{
+ "errors": [],
+ "start": {
+  "tick": 60,
+  "pressTick": null,
+  "taps": "",
+  "mine": 0,
+  "bubble": null,
+  "x": 88,
+  "y": 152
+ },
+ "afterWalk": {
+  "tick": 83,
+  "pressTick": 67,
+  "taps": ".",
+  "mine": 0,
+  "bubble": "Đứng sát góc gõ tường để gõ.",
+  "x": 136,
+  "y": 152
+ },
+ "series": [
+  {
+   "tick": 93,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": "Đứng sát góc gõ tường để gõ.",
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 104,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": "Đứng sát góc gõ tường để gõ.",
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 114,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 124,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 135,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 145,
+   "pressTick": 67,
+   "taps": ".",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 155,
+   "pressTick": null,
+   "taps": "",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 165,
+   "pressTick": null,
+   "taps": "",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  },
+  {
+   "tick": 176,
+   "pressTick": null,
+   "taps": "",
+   "mine": 0,
+   "bubble": null,
+   "x": 136,
+   "y": 152
+  }
+ ],
+ "knockCmds": [
+  "61:knock_press",
+  "64:knock_tap(117)",
+  "67:knock_press",
+  "76:knock_tap(433)"
+ ]
+}

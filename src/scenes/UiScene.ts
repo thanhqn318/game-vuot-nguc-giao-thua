@@ -74,6 +74,7 @@ export class UiScene extends Phaser.Scene {
   private micPromptContainer!: Phaser.GameObjects.Container;
   private micPromptMs = 0;
   private micNoticeText!: Phaser.GameObjects.BitmapText;
+  private micNoticeBg!: Phaser.GameObjects.Rectangle;
   private micNoticeMs = 0;
   private lastReportedMicError: string | null = null;
   private pausedForMicConsent = false;
@@ -482,7 +483,9 @@ export class UiScene extends Phaser.Scene {
     this.pausedForMicConsent = false;
     this.micPrivacyModal = new M3PrivacyModal(this);
 
-    this.micNoticeText = createVnText(this, 436, 438, '', 0xffd35c, 500).setDepth(53).setVisible(false);
+    // T-030 Q2: thông báo mic có nền tối, đặt trên dải HUD; vị trí/kích thước tính lại theo số dòng khi hiện.
+    this.micNoticeBg = this.add.rectangle(480, 440, 10, 10, 0x14101a, 0.92).setStrokeStyle(1, 0xffd35c).setDepth(52).setVisible(false);
+    this.micNoticeText = createVnText(this, 200, 438, '', 0xffd35c, MIC_HUD_TEXT.noticeMaxWidth).setDepth(53).setVisible(false);
 
     const promptBg = this.add.rectangle(560, 424, 520, 50, 0x14101a, 0.95).setStrokeStyle(1, 0xffd35c);
     const promptTxt = createVnText(this, 312, 403, MIC_HUD_TEXT.promptLine, 0xf2e8d0, 500);
@@ -502,7 +505,7 @@ export class UiScene extends Phaser.Scene {
     });
     laterBg.on('pointerdown', () => {
       this.hideMicPrompt();
-      this.showMicNotice(MIC_HUD_TEXT.declined);
+      this.showMicNotice(MIC_HUD_TEXT.later);
     });
     this.micPromptContainer = this.add
       .container(0, 0, [promptBg, promptTxt, acceptBg, acceptTxt, laterBg, laterTxt])
@@ -530,6 +533,14 @@ export class UiScene extends Phaser.Scene {
 
   private showMicNotice(text: string): void {
     this.micNoticeText.setText(text).setVisible(true);
+    const b = this.micNoticeText.getTextBounds(true).local;
+    const w = Math.ceil(b.width);
+    const h = Math.ceil(b.height);
+    const pad = MIC_HUD_TEXT.noticePad;
+    const tx = Math.round(480 - w / 2);
+    const ty = Math.round(MIC_HUD_TEXT.noticeBottomY - pad - h);
+    this.micNoticeText.setPosition(tx, ty);
+    this.micNoticeBg.setPosition(480, ty + h / 2).setSize(w + pad * 2, h + pad * 2).setVisible(true);
     this.micNoticeMs = MIC_HUD_TEXT.noticeMs;
   }
 
@@ -644,7 +655,10 @@ export class UiScene extends Phaser.Scene {
     }
     if (this.micNoticeMs > 0) {
       this.micNoticeMs -= delta;
-      if (this.micNoticeMs <= 0) this.micNoticeText.setVisible(false);
+      if (this.micNoticeMs <= 0) {
+        this.micNoticeText.setVisible(false);
+        this.micNoticeBg.setVisible(false);
+      }
     }
 
     const isOnline = Boolean(ps);

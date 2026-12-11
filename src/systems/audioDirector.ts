@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { KNOCK_AUDIO } from '../data/knockInput';
 import { NIGHT30_FULL } from '../data/night30';
 import { KNOCK_RULES } from '../data/puzzles';
 import { ROLLCALL_RULES } from '../data/schedule';
@@ -40,6 +41,8 @@ export class AudioDirector {
   private lastGameAudioDbfs = -40;
   private knockTapQueue: Array<{ delayMs: number; key: string; volume: number; detune: number }> = [];
   private n30FiredEvents = new Set<string>();
+  /** T-030: tiếng gõ tường đang ngân (để tắt dần khi tiếng gõ sau bắt đầu, không chồng tiếng). */
+  private knockVoice: Phaser.Sound.BaseSound | null = null;
 
   constructor(private scene: Phaser.Scene, initState: GameState) {
     this.lastPhase = initState.phase;
@@ -57,6 +60,45 @@ export class AudioDirector {
     const vol = (cfg?.volume ?? 1) * sfxScale;
     if (vol <= 0.001) return;
     this.scene.sound.play(key, { ...cfg, volume: vol });
+  }
+
+  /**
+   * T-030: phát một tiếng gõ tường. Tiếng gõ trước còn ngân (vd đuôi ~0,24 s của `knock_cellar` ở nhịp bước
+   * 150–220 ms) thì tắt dần trong `KNOCK_AUDIO.prevVoiceFadeMs` thay vì để chồng lên nhau. Chỉ âm thanh.
+   */
+  private playKnockTap(key: string, volume: number, detune: number): void {
+    if (!this.scene.cache.audio.exists(key)) return;
+    const s = loadSettings();
+    const vol = volume * s.masterVolume * s.sfxVolume;
+    if (vol <= 0.001) return;
+    this.fadeOutKnockVoice();
+    const snd = this.scene.sound.add(key, { volume: vol, detune });
+    snd.once(Phaser.Sound.Events.COMPLETE, () => {
+      if (this.knockVoice === snd) this.knockVoice = null;
+      snd.destroy();
+    });
+    snd.play();
+    this.knockVoice = snd;
+  }
+
+  private fadeOutKnockVoice(): void {
+    const prev = this.knockVoice;
+    this.knockVoice = null;
+    if (!prev) return;
+    prev.removeAllListeners(Phaser.Sound.Events.COMPLETE);
+    if (!prev.isPlaying) {
+      prev.destroy();
+      return;
+    }
+    this.scene.tweens.add({
+      targets: prev,
+      volume: 0,
+      duration: KNOCK_AUDIO.prevVoiceFadeMs,
+      onComplete: () => {
+        prev.stop();
+        prev.destroy();
+      },
+    });
   }
 
   private ensureLoop(
@@ -200,7 +242,7 @@ export class AudioDirector {
       for (const item of this.knockTapQueue) {
         item.delayMs -= deltaMs;
         if (item.delayMs <= 0) {
-          this.playOne(item.key, { volume: item.volume, detune: item.detune });
+          this.playKnockTap(item.key, item.volume, item.detune);
         } else {
           nextQueue.push(item);
         }
@@ -222,7 +264,7 @@ export class AudioDirector {
           const detune = Math.round((Math.random() * 2 - 1) * KNOCK_RULES.detuneMaxCents);
           const volume = tap.entry.sender === 'ong_ca' ? 0.65 : 0.85;
           if (tap.offsetMs === 0) {
-            this.playOne(key, { volume, detune });
+            this.playKnockTap(key, volume, detune);
           } else {
             this.knockTapQueue.push({ delayMs: tap.offsetMs, key, volume, detune });
           }
@@ -326,6 +368,11 @@ export class AudioDirector {
     ];
     for (const s of loops) {
       if (s) s.stop();
+    }
+    if (this.knockVoice) {
+      this.knockVoice.stop();
+      this.knockVoice.destroy();
+      this.knockVoice = null;
     }
   }
 }

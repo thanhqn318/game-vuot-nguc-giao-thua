@@ -181,11 +181,21 @@ export interface KnockWordEntry {
   tapGapsMs?: number[];
   /** T-024: nhãn hiển thị thay cho `words` (lượt gõ không phải từ, vd nhịp bước). */
   label?: string;
+  /** T-030: từ cuối của một câu gõ tay (sau nó im ≥ sentenceBreakMs) — UI hiện dấu "/". */
+  sentenceEnd?: boolean;
 }
 
 export interface KnockState {
   taps: KnockTap[];
+  /** Tick NHẢ phím của tiếng gõ tay gần nhất (mốc đo im lặng ngắt từ/hết câu). */
   lastTapTick: number;
+  /**
+   * T-030: tick người chơi BẤM xuống (lệnh `knock_press`) mà chưa nhả. Có mặt = đang giữ phím →
+   * không ngắt từ/câu. Tùy chọn (vắng mặt khi không giữ) để hash các ván cũ không đổi.
+   */
+  pressTick?: number;
+  /** T-030: đang trong một câu gõ tay (đã chốt ≥ 1 từ, chưa im ≥ sentenceBreakMs). Vắng mặt = không. */
+  sentenceOpen?: boolean;
   recentWords: KnockWordEntry[];
   w3Stage: 'not_started' | 'part1_waiting_confirm' | 'part2_done';
   confirmBuffer: string[];
@@ -435,6 +445,8 @@ export type Command =
   | (CommandBase & { type: 'place_herb_pot'; bagIndex?: number })
   | (CommandBase & { type: 'knock_tap'; durationMs?: number; quickWord?: string })
   | (CommandBase & { type: 'knock_flush' })
+  /** T-030: bấm xuống nút gõ (bắt đầu giữ). `knock_tap` với `durationMs` là lúc nhả. */
+  | (CommandBase & { type: 'knock_press' })
   | (CommandBase & { type: 'w3_start' })
   | (CommandBase & { type: 'pair_talk'; targetActorId: ActorId })
   | (CommandBase & { type: 'hai_lo_choice'; choice: 'khai' | 'im' })

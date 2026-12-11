@@ -1,0 +1,6 @@
+footstep [180,180,450,180,180] ......
+m1a-kb-title-escape.json hash f9797913 file f9797913 out success esc hai_lo+ti_sao W3 undefined phase night30_m1 tick 2206 cg 1 P {"W1":true,"W2":true,"P1":true,"P2":true}
+m1a-kb-title-wait.json hash cc023ada file cc023ada out timeout esc  W3 undefined phase night30_m1 tick 2589 cg 0 P {"W1":true,"W2":true,"P1":true,"P2":true}
+m1a-script-file-dull-success.json hash 62549175 file 62549175 out success esc hai_lo+ti_sao W3 undefined phase night30_m1 tick 5404 cg 1 P {"W1":true,"W2":true,"P1":true,"P2":true,"P5":true}
+m1a-script-main-p3p4w3-success.json hash 1a379c33 file 75746489 out success esc hai_lo+ti_sao W3 true phase night30_m1 tick 6785 cg 0 P {"W1":true,"W2":true,"P1":true,"P2":true,"P5":true,"P3":true,"P4":true,"W3":true}
+  footEntries {"sender":"ong_ca","audioKey":"cellar","words":[],"label":"nhịp bước ···  ··· (bước ngắn, nhanh, dồn)","rawPattern":"......","tapGapsMs":[180,180,450,180,180],"tick":5356,"fromTx":3,"fromTy":11}

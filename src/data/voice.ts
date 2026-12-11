@@ -145,6 +145,12 @@ export const MIC_HUD_TEXT = {
   noticeMs: 6000,
   enabled: 'Mic đã bật. Nói nhỏ thôi, lính đang nghe.',
   declined: 'Đang chơi Không mic: [C] thì thầm bằng chữ, [Z] ping.',
+  /** T-030 G2: bấm "Để sau" ở lời nhắc — KHÔNG chuyển sang Không mic, nhãn HUD vẫn "Bấm bật Mic". */
+  later: 'Bật mic lúc nào cũng được: bấm thanh Mic ở dưới. Chưa bật thì vẫn chơi được: [C] thì thầm bằng chữ, [Z] ping.',
+  /** T-030 Q2: khung thông báo mic có nền, đáy ở y=410 — trên dải HUD (466), nút hành động (416) và dòng gợi ý âm thanh (444). */
+  noticeMaxWidth: 520,
+  noticeBottomY: 410,
+  noticePad: 6,
   deniedPrefix: 'Không mở được mic',
   deniedSuffix: 'Vẫn chơi được: [C] thì thầm bằng chữ, [Z] ping.',
   tierNoMic: 'Bản này không dùng mic (bậc C).',

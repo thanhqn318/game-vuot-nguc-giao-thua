@@ -23,6 +23,8 @@ const config: Phaser.Types.Core.GameConfig = {
   height: GAME_H,
   backgroundColor: '#14101a',
   pixelArt: true,
+  // T-030: tay cầm (nút A = tương tác / gõ tường, GDD §3.1).
+  input: { gamepad: true },
   roundPixels: true,
   scale: {
     mode: Phaser.Scale.NONE,

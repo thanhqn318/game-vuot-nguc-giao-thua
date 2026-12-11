@@ -15,6 +15,22 @@ interface BtnEntry {
   onClick: () => void;
 }
 
+/** T-030 Q3: bố cục dọc bàn gõ (px, khung 960×540). Đáy bảng tối đa ≈ 462, trên dải HUD 466. */
+const KNOCK_BOARD_LAYOUT = {
+  panelTop: 115,
+  textTop: 146,
+  textGap: 6,
+  /** Mép trên lưới nút từ: mặc định 217 (như cũ), dời xuống khi chữ dài, không quá `gridTopMax`. */
+  gridTopMin: 217,
+  gridTopMax: 294,
+  cols: 3,
+  rowStep: 28,
+  btnH: 22,
+  /** Từ tâm hàng nút từ cuối tới tâm hàng điều khiển. */
+  ctrlGap: 50,
+  bottomPad: 12,
+} as const;
+
 function makeButton(
   scene: Phaser.Scene,
   x: number,
@@ -73,6 +89,11 @@ export class T006Panels {
   private knockTapStartMs = 0;
   private knockWordButtons: Array<{ word: string; btn: BtnEntry }> = [];
   private knockW3Btn: BtnEntry;
+  /** T-030 Q3: hàng nút điều khiển (giữ để gõ / chốt từ / W3) — dời xuống theo chiều cao phụ đề. */
+  private knockHoldBtn: Phaser.GameObjects.Rectangle;
+  private knockHoldTxt: Phaser.GameObjects.BitmapText;
+  private knockFlushBtn: BtnEntry;
+  private knockLayoutTop = -1;
   /** T-024: phụ đề W3 phần 1 — hiện lần lượt đủ 4 câu part1Frames (tự sang câu, bấm chữ để sang nhanh). */
   private sceneRef: Phaser.Scene;
   private w3SubStartMs = -1;
@@ -160,14 +181,21 @@ export class T006Panels {
     const holdTxt = createVnText(scene, 700, 354, 'Giữ để gõ (. / —)', 0xf2e8d0).setOrigin(0.5, 0).setDepth(56);
     holdBtn.on('pointerdown', () => {
       this.knockTapStartMs = Date.now();
+      // T-030: báo sim đang giữ phím → không ngắt từ giữa lúc giữ (ngắt từ chỉ tính im lặng).
+      this.sessionRef?.enqueue({ type: 'knock_press', playerId: this.localPlayerId });
     });
-    holdBtn.on('pointerup', () => {
+    const release = (): void => {
       if (this.knockTapStartMs > 0) {
         const dur = Date.now() - this.knockTapStartMs;
         this.knockTapStartMs = 0;
         this.sessionRef?.enqueue({ type: 'knock_tap', playerId: this.localPlayerId, durationMs: dur });
       }
-    });
+    };
+    holdBtn.on('pointerup', release);
+    // Nhả ngón ra ngoài nút / ngoài canvas vẫn tính là nhả (không để sim tưởng còn giữ).
+    // InputPlugin tự gỡ listener khi scene shutdown.
+    scene.input.on('pointerup', release);
+    scene.input.on('pointerupoutside', release);
     const flushBtn = makeButton(scene, 822, 362, 82, 22, 'Chốt từ', 0x2c3a48, 0xf2e8d0, () => {
       this.sessionRef?.enqueue({ type: 'knock_flush', playerId: this.localPlayerId });
     });
@@ -176,6 +204,9 @@ export class T006Panels {
     });
 
     this.knockGroup = [this.knockBg, this.knockTitle, this.knockSubText, holdBtn, holdTxt, flushBtn.bg, flushBtn.txt];
+    this.knockHoldBtn = holdBtn;
+    this.knockHoldTxt = holdTxt;
+    this.knockFlushBtn = flushBtn;
 
     KNOCK_WORDS.forEach((kw, idx) => {
       const col = idx % 3;
@@ -195,6 +226,31 @@ export class T006Panels {
       .setDepth(54)
       .setVisible(false);
     this.noteText = createVnText(scene, 28, 120, '', 0xf2e8d0, 412).setDepth(55).setVisible(false);
+  }
+
+  /**
+   * T-030 Q3: lưới nút từ luôn nằm DƯỚI khung chữ (phụ đề W3 + "Xác nhận…" + 2 dòng gõ gần đây);
+   * hàng nút điều khiển và nền bảng dời theo. Chỉ đặt lại khi mép trên lưới đổi.
+   */
+  private layoutKnockBoard(textH: number): void {
+    const L = KNOCK_BOARD_LAYOUT;
+    const gridTop = Math.min(L.gridTopMax, Math.max(L.gridTopMin, L.textTop + textH + L.textGap));
+    if (gridTop === this.knockLayoutTop) return;
+    this.knockLayoutTop = gridTop;
+    const row0 = gridTop + L.btnH / 2;
+    const placeBtn = (b: BtnEntry, y: number) => {
+      b.bg.setPosition(b.bg.x, y);
+      b.txt.setPosition(b.txt.x, y - 8);
+    };
+    this.knockWordButtons.forEach((wb, idx) => placeBtn(wb.btn, row0 + Math.floor(idx / L.cols) * L.rowStep));
+    const rows = Math.ceil(this.knockWordButtons.length / L.cols);
+    const ctrlY = row0 + (rows - 1) * L.rowStep + L.ctrlGap;
+    this.knockHoldBtn.setPosition(this.knockHoldBtn.x, ctrlY);
+    this.knockHoldTxt.setPosition(this.knockHoldTxt.x, ctrlY - 8);
+    placeBtn(this.knockFlushBtn, ctrlY);
+    placeBtn(this.knockW3Btn, ctrlY);
+    const h = ctrlY + L.btnH / 2 + L.bottomPad - L.panelTop;
+    this.knockBg.setSize(this.knockBg.width, h).setPosition(this.knockBg.x, L.panelTop + h / 2);
   }
 
   private setBtnVisible(btn: BtnEntry, vis: boolean): void {
@@ -324,7 +380,7 @@ export class T006Panels {
             ? `${W3_STORY.part2Frames[2]} ${W3_STORY.part2Frames[3]}`
             : state.clockMinutes >= W3_STORY.unlockMinutes
               ? 'Bấm W3 20h hoặc E ở góc gõ để nghe Ông Cả.'
-              : 'Nhấn từ đã học hoặc giữ để gõ (. / —).';
+              : 'Nhấn từ đã học, hoặc giữ E / A / nút để gõ (. / —).';
 
       const lastLines = state.knockState.recentWords
         .slice(-2)
@@ -334,11 +390,12 @@ export class T006Panels {
           if (e.label) return `${e.sender === 'ong_ca' ? 'Ông Cả' : CHARACTERS[e.sender].name}: ${e.label}`;
           const shown = e.words.map((w) => (state.wordsLearned.includes(w) ? w : '?')).join(' · ');
           const name = e.sender === 'ong_ca' ? 'Ông Cả' : CHARACTERS[e.sender].name;
-          return `${name}: ${shown}`;
+          return `${name}: ${shown}${e.sentenceEnd ? ' /' : ''}`;
         })
         .join('\n');
 
       this.knockSubText.setText(`Nhịp: ${buf} · ${w3Hint}\n${lastLines}`);
+      this.layoutKnockBoard(Math.ceil(this.knockSubText.getTextBounds(true).local.height));
       const isW3Confirm = state.knockState.w3Stage === 'part1_waiting_confirm';
       for (const wb of this.knockWordButtons) {
         const learned = state.wordsLearned.includes(wb.word);

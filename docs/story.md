@@ -347,7 +347,7 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
 - **Vào tù công khai:** đánh nhau với chủ nhà xe vì bị quỵt tiền.
 - **Động cơ nếu là chỉ điểm:** vợ thuê lại chiếc xe kéo để nuôi con. Cai Hứa xóa nợ thuê xe tháng Chạp nếu Tư báo tin.
   Năm ngoái, chánh tổng thuê Tư kéo xe, rồi bắt Tư dẫn lính đi tắt vào Bến Than.
-- **Dáng đi:** bước ngắn, nhanh, hơi chúi người tới trước, như đang kéo xe.
+- **Dáng đi:** bước ngắn, nhanh, dồn từng chặp, hơi chúi người tới trước, như đang kéo xe. Nhịp bước (GDD 5.5): `··· ···`.
 - **Giọng & thoại chung (dùng cả khi vô tội lẫn khi là `chi_diem`, để không lộ sớm):**
   - Cửa miệng: *"Đời phu xe, chạy hoài mà không tới đâu."*
   - Đời thường (giờ cơm / sân): *"Cơm lao ngày mô cũng nguội. Đạp xe ngoài chợ còn ấm hơn."*
@@ -359,7 +359,7 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
   - Sau khi kẻ chỉ điểm thật lộ (`chi_diem_lo`, ngày 29): *"Té ra là hắn. Làm hại anh em mình nhìn nhau dè chừng."*
 - **Khi là `chi_diem`:**
   - Manh mối 1 (dưới bát): mảnh biên nhận nhàu: *"Nhà xe Phước Thạnh — miễn tiền thuê tháng Chạp cho vợ Tư. Theo lời thầy Cai."*
-  - Manh mối 2 (gõ ở hầm): Ông Cả gõ *Ai · Đi · Đêm* rồi gõ lại tiếng bước chân: **ba nhịp ngắn, nhanh, liền nhau**.
+  - Manh mối 2 (gõ ở hầm): Ông Cả gõ *Ai · Đi · Đêm* rồi gõ lại tiếng bước chân: **hai chặp, mỗi chặp ba tiếng ngắn dồn rất nhanh** (`··· ···`).
     Ông Cả thì thầm thêm: *"Bước người kéo xe. Tui nghe hoài ngoài chợ."*
   - Bị vạch đúng (H3): *"Vợ con tui… cũng phải ăn Tết chớ."*
 
@@ -367,7 +367,8 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
 - **Vào tù công khai:** viết câu đối Tết cho chợ, có câu bị cho là "xúc phạm nhà nước".
 - **Động cơ nếu là chỉ điểm:** ho lâu ngày, sợ chết trong lao. Cai Hứa hứa thả ông về trước rằm tháng Giêng.
   Năm ngoái, ông viết giấy tờ cho chánh tổng, và chỉ đường vào Bến Than để được trả công.
-- **Dáng đi:** chống gậy, bước chân phải trước, gậy chạm đất sau, nhịp lệch.
+- **Dáng đi:** chống gậy, bước chân phải rồi gậy chạm đất liền sau — hai tiếng dính sát — rồi dừng lâu lấy hơi; nhịp lệch.
+  Nhịp bước (GDD 5.5): `·· ··` (chân-gậy, nghỉ, chân-gậy).
 - **Giọng & thoại chung (dùng cả khi vô tội lẫn khi là `chi_diem`):**
   - Cửa miệng: *"Lão già rồi, chữ nghĩa cũng chẳng nuôi nổi cái thân."*
   - Đời thường: *"Mùa chạp gió lạnh quá. Đêm ho không chợp mắt nổi."*
@@ -380,7 +381,7 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
 - **Khi là `chi_diem`:**
   - Manh mối 1 (dưới bát): mảnh giấy hồng điều cắt dở, mặt sau chép tên mấy người buồng nam bằng **nét chữ thảo** — trong lao
     chỉ ông Đồ viết kiểu chữ này.
-  - Manh mối 2 (gõ ở hầm): *Ai · Đi · Đêm*, rồi **một nhịp dài, một nhịp ngắn, nghỉ, lặp lại**.
+  - Manh mối 2 (gõ ở hầm): *Ai · Đi · Đêm*, rồi **chân-gậy — nghỉ lâu — chân-gậy**: hai cặp tiếng ngắn dính sát, chỗ nghỉ giữa dài hơn hẳn (`·· ··`).
     Ông Cả: *"Một bước chân, một tiếng gậy. Người già như tui."*
   - Bị vạch đúng (H3): *"Lão chỉ muốn chết ở nhà. Có tội lắm không?"*
 
@@ -388,7 +389,8 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
 - **Vào tù công khai:** gánh muối không có tem, bị bắt ở trạm **(cần kiểm chứng: độc quyền muối và mức phạt thời đó)**.
 - **Động cơ nếu là chỉ điểm:** vợ vừa sinh con trai, Năm chưa thấy mặt. Cai Hứa hứa cho thăm nuôi riêng mùng hai Tết.
   Năm ngoái, Năm gánh muối lậu qua Bến Than, quen đường bờ tre. Lính bắt được, Năm phải dẫn đường để được tha.
-- **Dáng đi:** lệch vai phải (quen gánh nặng), bước đều, vừa đi vừa ngân nga.
+- **Dáng đi:** lệch vai phải (quen gánh nặng), bước đều, vừa đi vừa ngân nga — hai bước nhẹ, một bước nhún đòn gánh, lặp lại.
+  Nhịp bước (GDD 5.5): `··— ··—`.
 - **Giọng & thoại chung (dùng cả khi vô tội lẫn khi là `chi_diem`):**
   - Cửa miệng: *"Hề hề, muối mặn mà đời còn mặn hơn."*
   - Đời thường: *"Tết nhất rồi, ai còn nhắc chuyện mấy gánh muối chi nữa, hề hề."*
@@ -400,7 +402,7 @@ Hết 10 s đứng canh, lính đi tiếp, bong bóng tùy chọn: *"Rứa đó.
   - Sau khi kẻ chỉ điểm thật lộ (`chi_diem_lo`, ngày 29): (không cười) *"Tui bán muối lậu thiệt, chớ không bán bạn tù mô."*
 - **Khi là `chi_diem`:**
   - Manh mối 1 (dưới bát): giấy phép thăm nuôi ngoài giờ: *"Ngày mùng hai Tết, cho vợ con Năm vô thăm. — Hứa."*
-  - Manh mối 2 (gõ ở hầm): *Ai · Đi · Đêm*, rồi **ngắn, ngắn, dài** như nhịp một câu hò.
+  - Manh mối 2 (gõ ở hầm): *Ai · Đi · Đêm*, rồi **hai bước nhanh, một tiếng ngân — nghỉ — hai bước nhanh, một tiếng ngân**, như hai câu hò nối nhau (`··— ··—`).
     Ông Cả: *"Hắn ngân nga ngoài hành lang. Câu hò gánh muối."*
   - Bị vạch đúng (H3): *"Thằng nhỏ tui… tui chưa thấy mặt nó."*
 
@@ -1028,6 +1030,8 @@ Gõ sai bất kỳ bước nào: Ông Cả gõ lại từ đó, không phạt �
   1. **ÔNG CẢ:** (gõ) *Không · Ai · Đâu.*
   2. **ÔNG CẢ:** Hắn bị giải đi lúc tối rồi. Không còn ai đi đêm ngang hầm nữa.
 → Bảng kế hoạch ghi: *"Manh mối 2 (Nhịp bước W3): [mô tả ngắn]."* Người chơi so với dáng đi 3 nghi phạm ban ngày.
+  [mô tả ngắn] theo `chi_diem_id`: Tư Kéo *"Hai chặp, ba bước dồn nhanh."* · Ông Đồ Lương *"Chân-gậy, nghỉ lâu, chân-gậy."* ·
+  Năm Cười *"Hai bước nhanh, một tiếng ngân. Hai lần."*
 **Ghi chú cho sound/level:** tiếng bước chân 3 nghi phạm ngoài đời phải khớp với nhịp ông Cả gõ.
 
 ### 10.5. Đối đáp & câu đố gõ ở hầm biệt giam (2 câu) → manh mối còn thiếu [Chuẩn hóa M2/M3]

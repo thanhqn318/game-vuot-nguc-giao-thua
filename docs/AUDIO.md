@@ -55,8 +55,9 @@ GDD (§11 và art-style) ghi 4 âm sắc gỗ, đá, sắt, bát nhưng chưa gh
 
 **Cách nối (gameplay-programmer):**
 - Người chơi gõ: khi **thả phím**, xếp loại theo `KNOCK_TIMING`. < 200 ms thì phát bản ngắn, ≥ 350 ms thì bản dài. Khoảng 200–349 ms thì phát theo cách code xếp loại (nếu không khớp thì phát bản ngắn kèm "?").
-- Ông Cả / phát lại cụm gõ: khoảng cách khởi phát gợi ý **ngắn 300 ms, dài 600 ms, ngắt từ 900 ms** (> `wordBreakMs` 700), **hết câu 1800 ms**.
-- Manh mối 2 "ngắn, ngắn, dài như câu hò" dùng cùng file `cellar`, chỉ đổi nhịp.
+- Ông Cả / phát lại cụm gõ: theo `KNOCK_PLAYBACK` (GDD §5.5 "Nhịp phát lại"), tính **từ khởi phát tiếng này tới khởi phát tiếng sau**: sau tiếng ngắn **300 ms**, sau tiếng dài **650 ms**, ngắt từ **1200 ms**, hết câu **2400 ms**. Đo với mẫu: ngắn (file 0,16 s, nghe rõ ~120 ms) còn ~180 ms lặng; dài (file 0,48 s, ngân ~440 ms) còn ~170 ms lặng; `cellar` ngắn 0,24 s / dài 0,56 s còn 60 / 90 ms, vẫn tách rời vì đuôi vang đã xuống rất thấp. Không cần cắt tiếng trước.
+- Nhịp bước chân (manh mối 2, `footstepTapDurationsMs`, ví dụ Tư Kéo 180/180/450/180/180): **chỉ dùng mẫu ngắn**, bước cách nhau 150–220 ms. Với `knock_cellar` (0,24 s) thì đuôi vang chồng lên tiếng sau ở 150–220 ms. Tiếng gõ đầu vẫn nghe rõ nhưng dễ nhòe, nhất là nhịp 150 ms của Đồ Lương. Khi phát nhịp bước: **dừng voice trước bằng fade 20–30 ms** lúc khởi phát tiếng sau, hoặc hạ `volume` của voice trước còn ~0.5. Không dùng `rate` để làm ngắn. Lưu ý: GDD ghi "tiếng dài chỉ ở cuối chu kỳ" (Năm Cười `··—`), trái với "chỉ mẫu ngắn". Nếu giữ tiếng dài thì dùng `knock_cellar_long` và để ≥ 650 ms sau nó (khớp chu kỳ nghỉ 450–650 ms chỉ khi nghỉ = 650).
+- Manh mối 2 dùng cùng file `cellar`, chỉ đổi nhịp.
 - Gõ qua tường là kênh duy nhất xuyên buồng: người ở buồng bên phát âm của người gõ với `volume 0.6–0.7`. Có thể thêm phụ đề "Gõ: Đợi" (GDD 5.8.10).
 - **Đổi cao độ ngẫu nhiên:** `detune ±25 cent` mỗi lần gõ cho bớt máy móc. **Không** dùng `rate` để làm dài/ngắn tiếng. Không đổi quá ±40 cent để âm sắc vẫn nhận ra được.
 

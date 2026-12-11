@@ -396,6 +396,25 @@ Hệ số nhân tầm (nhân dồn): giờ ngủ ×1,5 (đêm 21:00–4:30 ngày
 | Bếp | · — — | Hai Lò dạy, tối 27 |
 
 - Mọi từ là chuỗi 2–3 nhịp duy nhất, không từ nào là tiền tố gây nhầm khi đã **ngắt từ**: một từ kết thúc khi ngừng gõ ≥ 700 ms; ngừng ≥ 1500 ms = hết câu. Chuỗi không khớp từ nào: hiện "?" (không phạt).
+- **Nhịp phát lại** (Ông Cả, phát lại cụm gõ; `KNOCK_PLAYBACK`, tính khởi phát → khởi phát). Mẫu âm (AUDIO.md): ngắn tắt ~120 ms (cellar 0,24 s), dài ngân ~440–480 ms (cellar 0,56 s).
+
+  | Khoảng | ms | Vì sao |
+  |---|---|---|
+  | Sau tiếng ngắn (trong từ) | **300** | ~120–180 ms im giữa hai tiếng, tách rời rõ |
+  | Sau tiếng dài (trong từ) | **650** | tiếng ngân tắt hẳn trước tiếng sau; < 700 nên vẫn cùng từ |
+  | Giữa hai từ | **1200** | ≈ 1,85 × 650; sau tiếng dài vẫn còn ~640 ms im; > 700, < 1500 |
+  | Giữa hai câu | **2400** | = 2 × ngắt từ; ≥ 1500 |
+
+  Ngắn/dài nghe ra bằng **hai dấu hiệu cùng lúc**: độ dài tiếng (mẫu dài ngân, mẫu ngắn tắt) và khoảng chờ sau nó (650 so với 300). Từ dài nhất ("Đêm" — — —) phát trong ~1,9 s. Khi người chơi bắt chước: giữ ngắn ~100 ms rồi nhả, gõ tiếp sau ~200 ms (nhả → nhả ~300); giữ dài ~400 ms, nghỉ ~200 ms (nhả → nhả ~600–650) — khớp ngưỡng nhập < 200 / ≥ 350 / ngắt từ 700 / hết câu 1500 (không đổi).
+- **Nhịp bước (manh mối 2, W3 phần 2)** — không phải từ, phải nghe khác hẳn 12 từ. Luật: **4–6 tiếng** (từ chỉ có 2–3 nhịp), gồm **2 chu kỳ bước lặp lại**; bước trong chu kỳ cách **150–220 ms** (nhanh hơn mọi từ, 300 ms, nhưng ≥ 150 ms vì mẫu ngắn tắt ~120 ms — không dính thành một tiếng); nghỉ giữa 2 chu kỳ **450–650 ms** (≥ 2 × khoảng bước, < 700 ms ngắt từ, nên nghe là một cụm liền, không thành hai từ). Sau tiếng **dài** luôn chờ ≥ 650 ms (tiếng ngân phải tắt), nên tiếng dài chỉ được đứng **cuối chu kỳ**. Phụ đề là nhãn nhịp, không hiện "?". Âm sắc `sfx-knock_cellar`. Dữ liệu: `W3_STORY.footstepPattern` + `footstepTapDurationsMs` (khoảng cách sau mỗi tiếng, ms).
+
+  | Nghi phạm | Dáng đi (story §4) | Mẫu | Khoảng cách (ms) | Vì sao không nhầm |
+  |---|---|---|---|---|
+  | Tư Kéo (**đã cài, M1**) | bước ngắn, nhanh, chúi tới như kéo xe | `··· ···` | 180, 180, **450**, 180, 180 | 6 tiếng, chỉ mẫu ngắn; 180 ms nhanh hơn mọi từ (300 ms) — nghe như chạy lúp xúp, khác hẳn "Ai" (· · · ở 300 ms) gõ ngay trước đó |
+  | Ông Đồ Lương [M2] | chân trước, gậy sau, nhịp lệch | `·· ··` | 150, **520**, 150 | 4 tiếng, chỉ mẫu ngắn; cặp chân-gậy dính sát rồi nghỉ dài — lệch nhịp; không phải "Có" (· · ở 300 ms). Story ghi "dài, ngắn" (= "Đợi") → `narrative-writer` sửa lời tả thành "chân-gậy, nghỉ" |
+  | Năm Cười [M2] | bước đều, ngân nga như câu hò | `··— ··—` | 200, 200, **650**, 200, 200 | 6 tiếng; tiếng dài cuối mỗi chu kỳ là "ngân"; hai bước ngắn 200 ms nhanh hơn từ — không phải "Đâu" (3 nhịp, 300 ms) |
+
+  Kiểm tra: phát W3 phần 2, nghe "Ai · Đi · Đêm" rồi nhịp bước — người nghe phân biệt được nhịp bước không phải một từ đã học (sim: `T024-W3-footstep-rhythm-used` so 6 tiếng, 5 khoảng cách).
 - **Số** (giờ): chuỗi nhịp ngắn đều, cách nhau 250–450 ms, đếm số tiếng (1–12); chỉ dùng trong W3 và câu chuyện, người chơi không cần gõ số.
 - Từ chưa học: người chơi gõ được, máy người nhận hiện "?" nếu chính họ chưa học từ đó (bảng mã theo **người chơi**, chơi đơn dùng chung).
 - **Ai học được từ nào:**
@@ -1333,3 +1352,7 @@ Số dòng là số dòng ở v1.6.
 - **E4 (Hai Lò ở hành lang VP):** dòng 120 (§4.2), 249 (§5.2.2): hợp lệ **chỉ ngày 28–29**. Ngày 27 không đưa trà (Hai Lò ở xưởng theo 5.2.1), nên P3 sớm nhất vẫn là ngày 28, khớp bảng câu đố dòng 359 và 6.2 (ngày 27 không có thư ký). Dòng 1182, 1313: cập nhật.
 - **Dẫn chiếu:** dòng 1295 (§15 đợt 3) "dòng 1171–1177" đổi thành "§14 mục 9". Tiêu đề và dòng 4: lên v1.6.
 - **Không đổi:** luật M1a, T-012, ba đề xuất cắt (vẫn chờ chủ dự án). Lệch xưng hô/H2–H4/§14 lịch sử trong `story.md` là việc của `narrative-writer` (R2, XS).
+
+### Sửa đợt 7 (`game-designer`, T-030 G1 — QA `docs/qa/T-017-T-024.md`)
+- **G1 (nhịp bước trùng từ "Ai"):** §5.5 thêm mục **Nhịp bước**: luật 4–6 tiếng, 2 chu kỳ, nghỉ giữa chu kỳ 240–450 ms; bảng nhịp 3 nghi phạm. Tư Kéo đổi từ `···` 90/90/90 (= "Ai") thành `··· ···` 60/60/240/60/60 (`puzzles.ts` `W3_STORY`). Nhịp của Đồ Lương (story "dài, ngắn" = "Đợi") và Năm Cười ("ngắn, ngắn, dài" = "Đâu") cũng trùng từ → đã chốt nhịp mới cho M2.
+- **Nghe được bằng tai (T-012/T-030):** khoảng 90/220 ms trong từ ngắn hơn tiếng ngân mẫu dài (~0,48 s) nên chồng tiếng. `KNOCK_PLAYBACK` đổi 90/220/900/1800 → **300/650/1200/2400** (bảng "Nhịp phát lại" ở §5.5). Nhịp bước Tư Kéo 60/60/240/60/60 → **180/180/450/180/180**; luật nhịp bước: bước 150–220 ms, nghỉ chu kỳ 450–650 ms, tiếng dài chỉ ở cuối chu kỳ; Đồ Lương [M2] → `·· ··` 150/520/150, Năm Cười [M2] → `··— ··—` 200/200/650/200/200. Ngưỡng nhập của người chơi (`KNOCK_TIMING`) không đổi.

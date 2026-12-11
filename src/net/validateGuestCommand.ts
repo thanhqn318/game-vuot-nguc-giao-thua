@@ -202,6 +202,7 @@ function validateInner(raw: unknown, ctx: GuestCommandContext): GuestCommandVerd
     case 'ai_order':
     case 'skill':
     case 'knock_flush':
+    case 'knock_press':
     case 'w3_start':
     case 'confront_start':
     case 'request_clinic_visit':

@@ -57,20 +57,37 @@ export const W3_STORY = {
   /**
    * Manh mối 2: nhịp bước Ông Cả gõ lại sau câu xác nhận — khoảng cách (ms) sau mỗi tiếng gõ.
    * T-024: được đọc bởi `tryAdvanceW3Confirm` (gắn vào lượt gõ) và `buildKnockPlayback` (phát âm thanh).
+   * T-030 G1 (GDD §5.5 "Nhịp bước"): Tư Kéo = 2 chu kỳ × 3 bước NGẮN (chỉ dùng mẫu ngắn), cách 180 ms
+   * (nhanh hơn mọi từ — từ dùng 300 ms — nhưng mẫu ngắn tắt ~120 ms nên vẫn đếm được từng bước, không dính),
+   * nghỉ 450 ms giữa 2 chu kỳ (= 2,5 × 180; < 700 ms ngắt từ → nghe là MỘT cụm). 6 tiếng: không trùng từ nào.
    */
-  footstepTapDurationsMs: [90, 90, 90] as const,
-  footstepPattern: '...',
-  footstepLabel: 'nhịp bước · · · (ngắn, nhanh, liền nhau)',
+  footstepTapDurationsMs: [180, 180, 450, 180, 180] as const,
+  footstepPattern: '......',
+  footstepLabel: 'nhịp bước ···  ··· (bước ngắn, nhanh, dồn)',
   /** T-024: bảng gõ hiện lần lượt 4 câu part1Frames, mỗi câu (ms); bấm vào chữ để sang câu sau. */
   subtitleFrameMs: 5000,
 } as const;
 
-/** T-024: nhịp phát lại tiếng gõ (ms) khi không có `tapGapsMs` riêng. */
+/**
+ * T-024 / T-030: nhịp phát lại tiếng gõ (ms, khởi phát → khởi phát) khi không có `tapGapsMs` riêng (GDD §5.5).
+ * Mẫu âm: ngắn tắt ~120 ms (cellar 0,24 s kể cả vang), dài còn nghe tới ~440–480 ms (cellar 0,56 s).
+ */
 export const KNOCK_PLAYBACK = {
-  shortGapMs: 90,
-  longGapMs: 220,
-  /** Nghỉ giữa hai lượt gõ liền nhau trong cùng một tick (vd Ông Cả gõ 2–3 câu một lúc). */
-  entryGapMs: 700,
+  /** Sau tiếng NGẮN: 300 ms → ~120–180 ms im lặng, hai tiếng tách rời. */
+  shortGapMs: 300,
+  /** Sau tiếng DÀI: 650 ms → tiếng ngân dài tắt hẳn (kể cả cellar 0,56 s) trước tiếng sau. Phải < wordBreakMs 700. */
+  longGapMs: 650,
+  /**
+   * T-030 Q1: khoảng khởi phát giữa tiếng cuối của một từ và tiếng đầu của từ sau (trong cùng một câu,
+   * `rawPattern` tách từ bằng dấu cách). Phải ≥ `KNOCK_TIMING.wordBreakMs`; ≈ 1,85 × longGapMs để nghe rõ là hết từ
+   * (sau tiếng dài vẫn còn ~640 ms im lặng). Phải < `KNOCK_TIMING.sentenceBreakMs`.
+   */
+  wordGapMs: 1200,
+  /**
+   * T-030 Q1: khoảng khởi phát giữa hai câu — giữa hai lượt gõ liền nhau trong cùng một tick (vd Ông Cả gõ
+   * 2–3 câu một lúc) hoặc dấu `/` trong `rawPattern`. Phải ≥ `KNOCK_TIMING.sentenceBreakMs`; = 2 × wordGapMs.
+   */
+  sentenceGapMs: 2400,
 } as const;
 
 // Đã rà 12+

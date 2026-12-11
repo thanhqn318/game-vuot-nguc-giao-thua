@@ -3,6 +3,7 @@ import { ACTOR_ORDER, CHARACTERS, MOVE_NOISE } from '../data/characters';
 import { INTERACT_RULES, ITEMS } from '../data/items';
 import { FULL_H3_LINE } from '../data/levelsFull';
 import { M1_H3_LINE } from '../data/levelsM1';
+import { KNOCK_INPUT } from '../data/knockInput';
 import { KNOCK_RULES, KNOCK_TIMING, KNOCK_WORDS, W2_STORY, W3_CONFIRM_SEQUENCE, W3_STORY } from '../data/puzzles';
 import { SUSPECT_INFO } from '../data/storyFull';
 import { H3_RULES, HAI_LO_PRIVATE_SCENE, PAIR_TALK_RULES, PAIR_TALKS_DAY28 } from '../data/storyM1';
@@ -304,6 +305,8 @@ export function flushKnockWord(state: GameState, actor: ActorState, log?: LogFn)
   if (state.knockState.taps.length === 0) return;
   const pattern = state.knockState.taps.map((t) => t.kind).join('');
   state.knockState.taps = [];
+  // T-030: một từ gõ tay đã chốt → đang trong câu, tới khi im ≥ sentenceBreakMs (stepKnockTimers).
+  state.knockState.sentenceOpen = true;
   const matched = pattern.includes('?') ? null : KNOCK_WORDS.find((w) => w.pattern === pattern);
   const word = matched ? matched.word : '?';
   const tile = pxToTile(actor.x, actor.y);
@@ -319,6 +322,9 @@ export function flushKnockWord(state: GameState, actor: ActorState, log?: LogFn)
   );
   if (word !== '?') tryAdvanceKnockStory(state, actor, word, log);
 }
+
+/** Một tick sim = 50 ms (trùng `TICK_MS` của engine; khai báo lại để không vòng import engine ↔ storyEvents). */
+const SIM_TICK_MS = 50;
 
 export function handleKnockTap(
   state: GameState,
@@ -351,6 +357,14 @@ export function handleKnockTap(
   }
 
   const ms = durationMs ?? 100;
+  const ks = state.knockState;
+  // T-030: ngắt từ chỉ tính IM LẶNG (nhả trước → bấm sau), không tính thời gian đang giữ phím.
+  // Không có `knock_press` (bản cũ/debug) thì suy lúc bấm = lúc nhả − thời lượng giữ.
+  const pressTick = ks.pressTick ?? state.tick - Math.round(ms / SIM_TICK_MS);
+  delete ks.pressTick;
+  if (ks.taps.length > 0 && (pressTick - ks.lastTapTick) * SIM_TICK_MS >= KNOCK_TIMING.wordBreakMs) {
+    flushKnockWord(state, actor, log);
+  }
   const kind: '.' | '-' | '?' =
     ms < KNOCK_TIMING.shortMaxMs ? '.' : ms >= KNOCK_TIMING.longMinMs ? '-' : '?';
   state.knockState.taps.push({ kind, atTick: state.tick });
@@ -360,15 +374,42 @@ export function handleKnockTap(
   }
 }
 
+/** T-030: người chơi bấm xuống nút gõ — từ giờ tới lúc nhả (`knock_tap`) không ngắt từ/câu. */
+export function handleKnockPress(state: GameState, actor: ActorState): void {
+  if (!isAtKnockSpot(state, actor)) return;
+  state.knockState.pressTick = state.tick;
+}
+
+/**
+ * Ngắt từ (im ≥ wordBreakMs) và hết câu (im ≥ sentenceBreakMs), GDD §5.5. Im lặng = từ lúc NHẢ tiếng gõ
+ * trước (`lastTapTick`) tới bây giờ, và chỉ khi KHÔNG có ai đang giữ phím (`pressTick`).
+ */
 export function stepKnockTimers(state: GameState, log?: LogFn): void {
-  if (state.knockState.taps.length === 0) return;
-  const gapMs = (state.tick - state.knockState.lastTapTick) * 50;
-  if (gapMs >= KNOCK_TIMING.wordBreakMs) {
+  const ks = state.knockState;
+  if (ks.pressTick !== undefined) {
+    if ((state.tick - ks.pressTick) * SIM_TICK_MS < KNOCK_INPUT.maxHoldMs) return;
+    delete ks.pressTick; // giữ quá lâu mà không thấy nhả → coi như đã buông
+  }
+  if (ks.taps.length === 0 && !ks.sentenceOpen) return;
+  const silenceMs = (state.tick - ks.lastTapTick) * SIM_TICK_MS;
+  if (ks.taps.length > 0) {
+    if (silenceMs < KNOCK_TIMING.wordBreakMs) return;
     const learner =
       (Object.values(state.players)
         .map((p) => (p.actorId ? state.actors[p.actorId] : null))
         .find((a) => a && isAtKnockSpot(state, a)) ?? state.actors.hai_lo);
     if (learner) flushKnockWord(state, learner, log);
+    return;
+  }
+  if (ks.sentenceOpen && silenceMs >= KNOCK_TIMING.sentenceBreakMs) {
+    delete ks.sentenceOpen;
+    for (let i = ks.recentWords.length - 1; i >= 0; i--) {
+      if (ks.recentWords[i].sender !== 'ong_ca') {
+        ks.recentWords[i].sentenceEnd = true;
+        break;
+      }
+    }
+    log?.(state, 'knock', 'Gõ tường: hết câu.');
   }
 }
 

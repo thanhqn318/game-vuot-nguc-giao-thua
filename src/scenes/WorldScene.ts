@@ -7,7 +7,9 @@ import { FULL_DOCK_SPOTS } from '../data/levelsFull';
 import { loadSettings } from '../data/settings';
 import { SUSPICION } from '../data/suspicion';
 import { TILE_DEFS } from '../data/tiles';
-import { getInteractPrompt } from '../sim/interact';
+import { W3_STORY } from '../data/puzzles';
+import { findNearestInteractable, getInteractPrompt } from '../sim/interact';
+import { isAtKnockSpot } from '../sim/storyEvents';
 import { getLevel, levelSizePx, pxToTile, TILE, tileCenterPx, tileCharAt, tileDefAt } from '../sim/level';
 import { EndingTruthPayload, PeerSession } from '../net';
 import { Recording, SimSession } from '../sim/session';
@@ -88,6 +90,10 @@ export class WorldScene extends Phaser.Scene {
   private replaying = false;
   private lastSentInput: HeldInput | null = null;
   private requireInteractRelease = false;
+  /** T-030: phím gõ (E / tay cầm A) khung trước — bắt cạnh bấm xuống. */
+  private prevKnockKeyHeld = false;
+  /** T-030: `this.time.now` lúc bấm xuống để gõ; −1 = không đang giữ để gõ. */
+  private knockPressAt = -1;
   private lastVoiceLevel: VoiceLevel = 0;
   private followed: ActorId | null = null;
   private activeSaveSlot: SaveSlotIndex = 1;
@@ -211,6 +217,8 @@ export class WorldScene extends Phaser.Scene {
     });
     this.lastSentInput = null;
     this.requireInteractRelease = false;
+    this.prevKnockKeyHeld = false;
+    this.knockPressAt = -1;
     this.lastVoiceLevel = 0;
     this.followed = null;
     this.switching = false;
@@ -449,6 +457,62 @@ export class WorldScene extends Phaser.Scene {
     return this.currentState().players[this.localPlayerId()]?.actorId ?? null;
   }
 
+  /** Nút A tay cầm đầu tiên (GDD §3.1: A = Tương tác / gõ). */
+  private padAHeld(): boolean {
+    const pad = this.input.gamepad?.pad1;
+    return Boolean(pad && pad.A);
+  }
+
+  /**
+   * T-030: gõ tường bằng E / tay cầm A (GDD §3.1, §5.5).
+   * - Đứng ở góc gõ (tương tác gần nhất là dấu gõ), bàn gõ đang đóng: nhấn E = mở bàn gõ
+   *   (từ 20:00, W3 chưa xong: đồng thời bắt đầu W3 với Ông Cả).
+   * - Bàn gõ đang mở và đứng ở góc gõ: mỗi lần bấm E là một tiếng gõ — bấm xuống gửi `knock_press`, nhả gửi
+   *   `knock_tap` kèm thời lượng giữ (giống nút "Giữ để gõ"). E không gây tương tác nào khác lúc này.
+   */
+  private handleKnockKeys(state: GameState, heldIn: HeldInput): HeldInput {
+    const pid = this.localPlayerId();
+    const padA = this.padAHeld();
+    let held = padA && !heldIn.interact ? { ...heldIn, interact: true } : heldIn;
+    const keyHeld = held.interact;
+    const justDown = keyHeld && !this.prevKnockKeyHeld;
+    this.prevKnockKeyHeld = keyHeld;
+
+    const aid = this.localActor();
+    const actor = aid ? state.actors[aid] : null;
+    const atKnock = Boolean(actor && isAtKnockSpot(state, actor));
+    const boardOpen = Boolean(this.registry.get(REGISTRY_KNOCK_PANEL));
+
+    if (boardOpen && atKnock) {
+      if (justDown && this.knockPressAt < 0) {
+        this.knockPressAt = this.time.now;
+        this.sendCmd({ type: 'knock_press', playerId: pid });
+      } else if (!keyHeld && this.knockPressAt >= 0) {
+        this.releaseKnockKey();
+      }
+      return { ...held, interact: false };
+    }
+    // Rời góc gõ / đóng bàn gõ khi đang giữ → coi như nhả.
+    if (this.knockPressAt >= 0) this.releaseKnockKey();
+
+    if (!boardOpen && justDown && actor && findNearestInteractable(state, actor)?.kind === 'knock') {
+      this.registry.set(REGISTRY_KNOCK_PANEL, true);
+      if (state.clockMinutes >= W3_STORY.unlockMinutes && !state.puzzlesSolved.W3) {
+        this.sendCmd({ type: 'w3_start', playerId: pid });
+      }
+      // Cú nhấn này chỉ để mở bàn; phải nhả E rồi bấm lại mới gõ / tương tác.
+      this.requireInteractRelease = true;
+      held = { ...held, interact: false };
+    }
+    return held;
+  }
+
+  private releaseKnockKey(): void {
+    const dur = Math.max(0, Math.round(this.time.now - this.knockPressAt));
+    this.knockPressAt = -1;
+    this.sendCmd({ type: 'knock_tap', playerId: this.localPlayerId(), durationMs: dur });
+  }
+
   private readInputIntoCommands(deltaMs: number): void {
     if (this.replaying) return;
     const whisperOpen = Boolean(this.registry.get(REGISTRY_WHISPER_OPEN));
@@ -513,6 +577,8 @@ export class WorldScene extends Phaser.Scene {
     if (acts.chillToggle) {
       this.sendCmd({ type: 'set_ears_on', playerId: pid, earsOn: !state.earsOn });
     }
+
+    held = this.handleKnockKeys(state, held);
 
     if (this.requireInteractRelease) {
       if (!held.interact) this.requireInteractRelease = false;

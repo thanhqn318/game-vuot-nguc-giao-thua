@@ -48,3 +48,6 @@ export const M1_START: M1StartConfig = {
   ignoreH1bReportBlock: true,
   puzzlesSolved: { W1: true, W2: true, P1: true, P2: true },
 };
+
+/** T-030 G4: nhãn chế độ ở màn Tiêu đề — số nhân vật lấy từ `playableActors` (chơi đơn đổi được 3 người). */
+export const M1_MODE_LABEL = `Lát cắt M1a (Ngày ${M1_START.day} · ${M1_START.playableActors.length} nhân vật)`;

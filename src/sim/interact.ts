@@ -717,7 +717,7 @@ export function getInteractPrompt(state: GameState, actor: ActorState): Interact
     label =
       state.clockMinutes >= W3_STORY.unlockMinutes && !state.puzzlesSolved.W3
         ? '[E] Gõ W3 với Ông Cả'
-        : '[K] Bàn gõ tường';
+        : '[E] Bàn gõ tường';
   }
   return { label, x: p.x, y: p.y, w: 20, h: 20 };
 }

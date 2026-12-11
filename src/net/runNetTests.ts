@@ -471,6 +471,7 @@ function makeOnlineParams(): NewGameParams {
     place_herb_pot: { bagIndex: 0 },
     knock_tap: { durationMs: 120, quickWord: 'Không' },
     knock_flush: {},
+    knock_press: {},
     w3_start: {},
     pair_talk: { targetActorId: 'ut_ren' },
     hai_lo_choice: { choice: 'khai' },

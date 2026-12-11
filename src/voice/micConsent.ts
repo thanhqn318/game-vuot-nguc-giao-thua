@@ -28,7 +28,12 @@ export function describeMicError(err: unknown): string {
     case 'TrackStartError':
     case 'AbortError':
       return 'micro đang bị ứng dụng khác dùng.';
+    case 'NotSupportedError':
+    case 'TypeError':
+      return 'trình duyệt này không hỗ trợ micro (thử Chrome/Edge/Safari bản mới, trang https).';
     default:
-      return err instanceof Error && err.message ? err.message : 'không mở được micro.';
+      // T-030 G3: lỗi lạ không hiện nguyên văn tiếng Anh cho người chơi; giữ lỗi gốc ở console để gỡ lỗi.
+      if (typeof console !== 'undefined') console.warn('[mic] lỗi getUserMedia không xác định:', err);
+      return 'trình duyệt không mở được micro (lỗi không rõ).';
   }
 }

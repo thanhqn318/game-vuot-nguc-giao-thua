@@ -60,6 +60,7 @@ import {
   applyHaiLoChoice,
   executePairTalk,
   flushKnockWord,
+  handleKnockPress,
   handleKnockTap,
   isClockFrozenByStory,
   recordVoiceForEavesdrop,
@@ -245,6 +246,11 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
       if (a && !a.inCellar && !a.caughtNight30 && !a.escort) {
         handleKnockTap(state, a, cmd.durationMs, cmd.quickWord, pushLog);
       }
+      break;
+    }
+    case 'knock_press': {
+      const a = player.actorId ? state.actors[player.actorId] : null;
+      if (a && !a.inCellar && !a.caughtNight30 && !a.escort) handleKnockPress(state, a);
       break;
     }
     case 'knock_flush': {

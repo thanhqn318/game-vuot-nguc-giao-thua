@@ -2,7 +2,7 @@
 import Phaser from 'phaser';
 import { BUILD_CONFIG } from '../config';
 import { ACTOR_ORDER, CHARACTERS } from '../data/characters';
-import { M1_START } from '../data/m1Start';
+import { M1_MODE_LABEL, M1_START } from '../data/m1Start';
 import { loadSettings, saveSettings, SettingsData } from '../data/settings';
 import { VOICE_PARAMS } from '../data/voice';
 import { ActorId, GameState } from '../sim/types';
@@ -263,8 +263,8 @@ export class TitleScene extends Phaser.Scene {
         this.selectedMode === 'full'
           ? '[M] Chế độ: Đầy đủ (27–Đêm 30 · 4 nhân vật)'
           : BUILD_CONFIG.m2Unlocked
-            ? '[M] Chế độ: Lát cắt M1a (Ngày 28 · 2 nhân vật)'
-            : 'Chế độ: Lát cắt M1a (Ngày 28 · 2 nhân vật)'
+            ? `[M] Chế độ: ${M1_MODE_LABEL}`
+            : `Chế độ: ${M1_MODE_LABEL}`
       );
     }
     if (this.startBtnText) {

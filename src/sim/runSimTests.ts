@@ -15,12 +15,13 @@ import { prepareNight30File } from './interact';
 import { buildKnockPlayback, w3SubtitleIndex } from './knockSchedule';
 import { summarizeH3Decisions } from './metrics';
 import { PATROL } from '../data/enemies';
-import { W3_STORY } from '../data/puzzles';
+import { KNOCK_PLAYBACK, KNOCK_TIMING, W3_STORY } from '../data/puzzles';
 import { describeMicError, shouldShowSoloMicPrompt } from '../voice/micConsent';
 import { onNewDayStartFull, solveNextCellarRiddle } from './m2Features';
 import { getNight30MaskLevel, isNight30Quiet } from './night30';
 import { evaluateFullEnding, getFullNight30MaskLevel, getFullNight30MatchWarning } from './night30Full';
 import { countObstaclesOnRay, getLevel, isSolidTile, rectHitsSolid, TILE, tileCenterPx, tileCharAt, tileDefAt } from './level';
+import { KNOCK_INPUT } from '../data/knockInput';
 import { Recording, replayRecording, SimSession } from './session';
 import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams, stateHash } from './state';
 import { computeSafeCeilingState, getActorZone, getMaskReductionAt } from './stealth';
@@ -750,6 +751,111 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
     lastK?.words[0] === 'Đi' && lastK.audioKey === 'wood',
     `lastK=${JSON.stringify(lastK)}`
   );
+
+  // T-030: ngắt từ / hết câu chỉ tính IM LẶNG (nhả → bấm), không tính lúc đang giữ phím (GDD §5.5).
+  // Dùng lệnh thật: `knock_press` (bấm xuống) + `knock_tap` có durationMs (nhả). 1 tick = 50 ms.
+  {
+    const mk = () => {
+      const s = makeM1('ti_sao');
+      setClock(s, 12, 30); step(s, 1);
+      teleportPx(s, 'ti_sao', knockSpot.x, knockSpot.y); step(s, 1);
+      return s;
+    };
+    const tap = (s: SimSession, holdMs: number) => {
+      s.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
+      step(s, Math.round(holdMs / 50));
+      s.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: holdMs });
+      step(s, 1);
+    };
+    const playerWords = (s: SimSession) =>
+      s.state.knockState.recentWords.filter((e) => e.sender === 'ti_sao').map((e) => `${e.words.join('|')}:${e.rawPattern}`);
+
+    // (1) gõ ngắn, nghỉ ~200 ms, giữ dài 500 ms: nghỉ + giữ > 700 nhưng im lặng chỉ ~200 → KHÔNG tách từ → "Đi" (.-)
+    const k1 = mk();
+    tap(k1, 100);
+    step(k1, 4); // nghỉ ~200–250 ms (nghỉ + giữ 500 vượt 700 ms)
+    tap(k1, 500);
+    const midHold = playerWords(k1).length;
+    step(k1, 15); // im 750 ms → chốt từ
+    const w1 = playerWords(k1);
+    check('T030-knock-hold-no-split', midHold === 0 && w1.length === 1 && w1[0] === 'Đi:.-', `mid=${midHold} words=${JSON.stringify(w1)}`);
+
+    // (1b) giữ rất dài (1000 ms) sau khi nghỉ 600 ms: tổng 1600 nhưng không tách từ, không hết câu giữa chừng
+    const k1b = mk();
+    tap(k1b, 100);
+    step(k1b, 11); // 600 ms im
+    k1b.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
+    step(k1b, 20); // đang giữ 1000 ms
+    const midB = playerWords(k1b).length;
+    k1b.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 1000 });
+    step(k1b, 16);
+    const w1b = playerWords(k1b);
+    check('T030-knock-long-hold-no-split', midB === 0 && w1b.length === 1 && w1b[0] === 'Đi:.-', `mid=${midB} words=${JSON.stringify(w1b)}`);
+
+    // (2) im lặng thật 700 ms vẫn ngắt từ: "." | "-" thành hai lượt riêng
+    //   (2a) chỉ đồng hồ: im đủ 700 ms là chốt "." ngay, không chờ tiếng sau
+    const k2a = mk();
+    tap(k2a, 100);
+    step(k2a, 13); // đồng hồ mới đo được 650 ms im
+    const before700 = playerWords(k2a).length;
+    step(k2a, 1); // 700 ms im
+    const at700 = playerWords(k2a);
+    check('T030-knock-silence-700-timer', before700 === 0 && at700.length === 1 && at700[0] === '?:.', `before=${before700} at=${JSON.stringify(at700)}`);
+    //   (2b) bấm tiếng sau đúng lúc im 700 ms → "." và "-" vẫn là hai lượt riêng
+    const k2 = mk();
+    tap(k2, 100);
+    step(k2, 13); // bấm ở tick thứ 14 sau lúc nhả = 700 ms im lặng
+    tap(k2, 400);
+    step(k2, 15);
+    const w2 = playerWords(k2);
+    check(
+      'T030-knock-silence-700-breaks-word',
+      w2.length === 2 && w2[0] === '?:.' && w2[1] === '?:-',
+      `words=${JSON.stringify(w2)}`
+    );
+
+    // (3) im lặng 1500 ms sau từ cuối → hết câu; 1000 ms im + đang giữ → chưa hết câu
+    const k3 = mk();
+    tap(k3, 100);
+    tap(k3, 100); // ".." → giữ 100 ms, im 50 ms
+    step(k3, 14); // im 750 ms → chốt "Có"
+    const openAfterWord = k3.state.knockState.sentenceOpen === true;
+    step(k3, 10); // tổng im 1250 ms
+    const openBefore = k3.state.knockState.sentenceOpen === true;
+    k3.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
+    step(k3, 10); // giữ thêm 500 ms (1250 + 500 ≥ 1500 nhưng không phải im lặng)
+    const openWhileHeld = k3.state.knockState.sentenceOpen === true;
+    k3.enqueue({ type: 'knock_tap', playerId: LOCAL_PLAYER, durationMs: 500 });
+    step(k3, 1);
+    step(k3, 30); // im 1550 ms
+    const closed = k3.state.knockState.sentenceOpen === undefined;
+    const sentenceLogs = k3.state.logs.filter((l) => l.tag === 'knock' && l.message.includes('hết câu')).length;
+    const w3w = playerWords(k3);
+    const k3Entries = k3.state.knockState.recentWords.filter((e) => e.sender === 'ti_sao');
+    const sepOk = k3Entries.length === 2 && !k3Entries[0].sentenceEnd && k3Entries[1].sentenceEnd === true;
+    check(
+      'T030-knock-silence-1500-breaks-sentence',
+      openAfterWord && openBefore && openWhileHeld && closed && sentenceLogs === 1 &&
+        w3w.length === 2 && w3w[0] === 'Có:..' && w3w[1] === '?:-' && sepOk,
+      `sep=${sepOk} afterWord=${openAfterWord} before=${openBefore} held=${openWhileHeld} closed=${closed} logs=${sentenceLogs} words=${JSON.stringify(w3w)}`
+    );
+  }
+
+  // T-030: `knock_press` ở xa góc gõ bị bỏ qua (không treo đồng hồ ngắt từ); giữ quá maxHoldMs thì tự coi như nhả
+  {
+    const kp = makeM1('ti_sao');
+    setClock(kp, 12, 30); step(kp, 1);
+    kp.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
+    step(kp, 1);
+    const ignoredAway = kp.state.knockState.pressTick === undefined;
+    teleportPx(kp, 'ti_sao', knockSpot.x, knockSpot.y); step(kp, 1);
+    kp.enqueue({ type: 'knock_press', playerId: LOCAL_PLAYER });
+    step(kp, 1);
+    const heldAtSpot = kp.state.knockState.pressTick !== undefined;
+    step(kp, Math.ceil(KNOCK_INPUT.maxHoldMs / 50) + 1);
+    const autoReleased = kp.state.knockState.pressTick === undefined;
+    check('T030-knock-press-guards', ignoredAway && heldAtSpot && autoReleased, `away=${ignoredAway} held=${heldAtSpot} auto=${autoReleased}`);
+  }
 
   // Dạy gõ Ai/Đâu tại xưởng 12:30 (4000 ms, không đổi ganBo)
   const ganBefore = kb.state.actors.ti_sao.ganBo;
@@ -1837,6 +1943,43 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
       new Set(part1Taps.map((t) => t.entry)).size === 2,
     `foot=${JSON.stringify(foot)} gaps=${JSON.stringify(footGaps)} p2=${part2Entries.length} p1=${part1Entries.length} W3=${w3b.state.puzzlesSolved.W3}`
   );
+  // T-030 Q1: phát lại nhiều từ phải giữ khoảng ngắt từ (≥ wordBreakMs) và ngắt câu (≥ sentenceBreakMs), GDD §5.5
+  {
+    const onsetGaps = (taps: { offsetMs: number }[]) => taps.slice(1).map((t, i) => t.offsetMs - taps[i].offsetMs);
+    const coEntry = part2Entries.find((e) => e.words.join('|') === 'Có');
+    const aiEntry = part2Entries.find((e) => e.words.join('|') === 'Ai|Đi|Đêm');
+    const aiTaps = sched.filter((t) => t.entry === aiEntry);
+    const aiGaps = onsetGaps(aiTaps);
+    // "... .- ---": ranh giới từ sau tiếng thứ 3 và thứ 5
+    const wordIdx = [2, 4];
+    const wordGapsOk = wordIdx.every((i) => aiGaps[i] >= KNOCK_TIMING.wordBreakMs);
+    const intraOk = aiGaps.every((g, i) => wordIdx.includes(i) || g < KNOCK_TIMING.wordBreakMs);
+    const coLast = sched.filter((t) => t.entry === coEntry).pop();
+    const sentenceGap = coLast && aiTaps[0] ? aiTaps[0].offsetMs - coLast.offsetMs : -1;
+    // Câu gõ tổng hợp có dấu "/" trong rawPattern (hai câu trong một lượt)
+    const synth = buildKnockPlayback([
+      { sender: 'ong_ca', audioKey: 'cellar', words: ['Lính', 'Không', 'Mái'], rawPattern: '-.. -- / --.', tick: 0, fromTx: 0, fromTy: 0 },
+    ]);
+    const synthGaps = onsetGaps(synth);
+    // Part 1 (W3): "Giờ · Đêm" rồi "Lính · Không · Mái" là 2 câu
+    const p1Gaps = onsetGaps(part1Taps);
+    const p1Boundary = part1Taps.findIndex((t) => t.entry === part1Entries[1]) - 1;
+    check(
+      'T030-Q1-knock-word-and-sentence-gaps',
+      KNOCK_PLAYBACK.wordGapMs >= KNOCK_TIMING.wordBreakMs &&
+        KNOCK_PLAYBACK.sentenceGapMs >= KNOCK_TIMING.sentenceBreakMs &&
+        aiTaps.length === 8 &&
+        wordGapsOk &&
+        intraOk &&
+        sentenceGap >= KNOCK_TIMING.sentenceBreakMs &&
+        synth.length === 8 &&
+        synthGaps[2] >= KNOCK_TIMING.wordBreakMs && synthGaps[2] < KNOCK_TIMING.sentenceBreakMs &&
+        synthGaps[4] >= KNOCK_TIMING.sentenceBreakMs &&
+        p1Boundary >= 0 && p1Gaps[p1Boundary] >= KNOCK_TIMING.sentenceBreakMs &&
+        p1Gaps.filter((g) => g >= KNOCK_TIMING.wordBreakMs).length === 4,
+      `ai=${JSON.stringify(aiGaps)} sent=${sentenceGap} synth=${JSON.stringify(synthGaps)} p1=${JSON.stringify(p1Gaps)}`
+    );
+  }
   // Bảng gõ hiện đủ 4/4 câu part1Frames theo thời gian và khi bấm
   const nFrames = W3_STORY.part1Frames.length;
   const seenAuto = new Set<number>();
@@ -1854,7 +1997,11 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
       !shouldShowSoloMicPrompt({ online: false, metersMic: true, consentAccepted: true, noMicMode: false }) &&
       !shouldShowSoloMicPrompt({ online: false, metersMic: true, consentAccepted: false, noMicMode: true }) &&
       describeMicError({ name: 'NotAllowedError', message: 'Permission denied' }).includes('từ chối') &&
-      describeMicError({ name: 'NotFoundError' }).includes('không tìm thấy'),
+      describeMicError({ name: 'NotFoundError' }).includes('không tìm thấy') &&
+      // T-030 G3: lỗi lạ → câu tiếng Việt chung, không lộ nguyên văn tiếng Anh
+      describeMicError({ name: 'NotSupportedError', message: 'Not supported' }).includes('không hỗ trợ') &&
+      !describeMicError(new Error('Weird failure')).includes('Weird') &&
+      describeMicError(new Error('Weird failure')).includes('micro'),
     'luật lời nhắc / thông báo lỗi mic'
   );
 
@@ -1943,7 +2090,10 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
     },
     {
       file: 'm1a-script-main-p3p4w3-success.json',
-      hash: '75746489',
+      // T-030 (qa 2026-12-11): 75746489 -> 1a379c33. Chỉ do dữ liệu nhịp bước Tư Kéo (G1) lưu trong
+      // knockState.recentWords (tapGapsMs 90/90/90 -> 180/180/450/180/180, rawPattern '...' -> '......', label mới).
+      // Trả 3 dòng footstep* trong puzzles.ts về cũ thì hash lại đúng 75746489; kết quả/mốc không đổi (docs/qa/T-030.md).
+      hash: '1a379c33',
       ticks: 6785,
       fromTitle: false,
       outcome: 'success',
