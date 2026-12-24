@@ -189,6 +189,11 @@ export interface KnockWordEntry {
   label?: string;
   /** T-030: từ cuối của một câu gõ tay (sau nó im ≥ sentenceBreakMs) — UI hiện dấu "/". */
   sentenceEnd?: boolean;
+  /**
+   * T-045 (D4, chỉ bản full): lượt gõ nói lên kẻ chỉ điểm là ai (nhịp bước, manh mối 2) — chỉ gửi tới máy của những
+   * người NGHE ĐƯỢC lúc gõ. Vắng = mọi máy. Snapshot lọc theo trường này rồi bỏ nó đi (`net/snapshot.ts`).
+   */
+  privateTo?: PlayerId[];
 }
 
 export interface KnockState {
@@ -242,6 +247,8 @@ export interface H3State {
   tieBrokenByMatch: boolean;
   winningChoice: 'none' | 'a' | 'b' | 'c';
   winningSuspect?: SuspectId;
+  /** T-045 #2 (c): chỉ có trên máy khách khi phiếu còn kín — ai đã chọn (không nói chọn gì). Sim không ghi. */
+  votedActors?: ActorId[];
 }
 
 export interface SearchlightState {
@@ -267,6 +274,74 @@ export interface VoteCouncilState<TChoice extends string> {
   aiVotes: Partial<Record<ActorId, { choice: TChoice; persuaded: boolean }>>;
   tieBrokenByMatch: boolean;
   winningChoice: TChoice | 'none';
+  /** T-045 #2 (c): như `H3State.votedActors`. */
+  votedActors?: ActorId[];
+}
+
+/* ---------------- T-045: kẻ chỉ điểm bản full ---------------- */
+
+/**
+ * Trạng thái riêng của hệ kẻ chỉ điểm (chỉ bản full). CHỈ nằm trên máy chủ phòng: không trường nào ở đây được đưa vào
+ * snapshot công khai. Phần mỗi máy được biết đi qua `InformerView` trong gói riêng.
+ */
+export interface InformerState {
+  /** Quãng hắn đang đi ngoài lộ trình tuần: `out` đi báo, `back` về lại lộ trình, `led` bị lính dẫn đi (D17). */
+  walk?: { phase: 'out' | 'back' | 'led'; path: Vec2[]; planned: boolean; stuckMs: number };
+  /** D3: những máy đã hiện dòng "[Tên] đi về phía văn phòng." (≥ 1 → nhóm có manh mối). */
+  walkSeenBy?: PlayerId[];
+  /** D4 (online): máy được đọc chữ của manh mối 1 (người đọc) / manh mối 2 (người nghe được tiếng gõ). */
+  clueReaders?: { clue_1?: PlayerId[]; clue_2?: PlayerId[] };
+  /** D4: máy đã hiện dòng "Cái dáng đi này…" (người cầm ban đầu Út). */
+  utShownTo?: PlayerId;
+  /** Hàng đợi dòng HUD của từng máy; phần tử đầu là dòng đang hiện. */
+  notices?: Record<PlayerId, Array<{ text: string; remainingMs: number }>>;
+  /** #8: tick của lần "xột xoạt" gần nhất (sự kiện âm thanh). */
+  rustleTick?: number;
+  /** #8: ngày thanh Nghe lỏm đầy (nơi ở `eavesdropSpotLabel`) — cho màn "Sự thật". */
+  eavesdropDay?: number;
+  /** D17: hoạt cảnh lính dẫn đi đã bắt đầu / Ông Cả đã báo chuyển trại. */
+  ledAway?: boolean;
+  transferred?: boolean;
+  /** T-042 #7 (m): đang là đêm 28–29, 3 nghi phạm ngủ trong buồng (không có trên bản đồ). */
+  suspectsLockedUp?: boolean;
+}
+
+/** T-045: phần về kẻ chỉ điểm mà MỘT máy được biết (D3, D4). Giao diện chỉ đọc cái này, không đọc `chiDiemId`. */
+export interface InformerView {
+  clue1Text?: string;
+  clue2Text?: string;
+  /** Khung lời W3 phần 2 theo thứ tự hiện (chỉ người nghe được, hoặc nhánh `chi_diem_lo`). */
+  w3Frames?: string[];
+  utText?: string;
+  walkText?: string;
+  /** Dòng HUD đang hiện. */
+  notice?: string;
+}
+
+/** T-045: chỉ có trên bản sao trạng thái của MÁY KHÁCH (`applySnapshotToLocalState` ghi). Sim không bao giờ ghi hay đọc. */
+export interface GuestView {
+  informer: InformerView;
+  /** Công khai (D4): nhóm có ≥ 1 manh mối. */
+  groupHasClue: boolean;
+  /** Tick của tiếng "xột xoạt" gần nhất; null = chưa có. */
+  rustleTick: number | null;
+}
+
+/** T-038 #13: các cờ dừng đồng hồ truyện (W2 dạy gõ của Ông Cả, cảnh Dạy gõ Hai Lò — D22). */
+export type StoryPauseKey = 'w2' | 'teach';
+
+/** T-038 #6: rọi đèn buồng một đêm 28–29 (chỉ số lần rọi = chỉ số trong `NIGHT_PHASE_RULES.nightLampSweep.sweeps`). */
+export interface NightLampState {
+  /** Ngày của đêm (28 | 29). */
+  day: number;
+  /** Lần rọi đang chạy (-1 = không có). */
+  active: number;
+  /** Các lần rọi đã xong (đã xét giường trống). */
+  finished: number[];
+  /** Người bị bắt quả tang trong lần rọi đang chạy → không tính giường trống ở chính lần đó (D15, review 15.5 #6). */
+  caughtThisSweep: ActorId[];
+  /** Người đã bị tính giường trống trong đêm này (tối đa 1 lần mỗi người). */
+  emptyBed: ActorId[];
 }
 
 export interface ConfrontationState {
@@ -352,6 +427,10 @@ export interface ActorState {
   disperseOrderRemainingMs: number;
   disperseOrderPos: Vec2 | null;
   disperseOrderGuardUid: string | null;
+  /** T-039 (chỉ bản full, Khải): ms đã giữ Q (D10). Không có = không giữ. */
+  qHoldMs?: number;
+  /** T-039 (chỉ bản full, Khải): uid lính đang được Ăn nói. Không có = không nói. */
+  talkingTo?: string;
 }
 
 export interface EnemyState {
@@ -364,7 +443,10 @@ export interface EnemyState {
   angleDeg: number;
   patrolId: string;
   waypointIndex: number;
-  alertState: 'idle' | 'pause' | 'suspicious' | 'investigate' | 'chase' | 'chatted' | 'guarding';
+  /** T-039: `chatted` = đang bị Khải Ăn nói, `downed` = bị Hai Lò Vật ngã — cả hai: không nhìn, không nghe, đứng yên. */
+  alertState: 'idle' | 'pause' | 'suspicious' | 'investigate' | 'chase' | 'chatted' | 'guarding' | 'downed';
+  /** T-039 #1: nhân vật đang Ăn nói với lính này (chỉ có khi `alertState === 'chatted'`; T-045 đọc để hủy báo cáo). */
+  talkedBy?: ActorId;
   stateTimerMs: number;
   investigateTarget: Vec2 | null;
   /** Chỗ đứng gốc của lính canh (quay về đây sau Đi xem, kẹp rời <= 6 ô). */
@@ -404,6 +486,8 @@ export interface EnemyState {
   /** Đuổi theo giọng ở Đêm 30 (chaseSpeed 85 px/s trong trackMs 5000 ms). */
   chaseTargetActorId: ActorId | null;
   chaseRemainingMs: number;
+  /** T-045 #8 (nghi phạm, bản full): ms còn lại của tư thế khựng lại, nghiêng tai. Vắng = không. */
+  listenMs?: number;
 }
 
 export interface GameFlags {
@@ -448,6 +532,8 @@ export type Command =
   | (CommandBase & { type: 'switch_actor'; actorId: ActorId })
   | (CommandBase & { type: 'ai_order' })
   | (CommandBase & { type: 'skill' })
+  /** T-039 (D10): nhả phím Q. `cancel` = hủy cú giữ (mở chat, tạm dừng) — không tính là chạm. */
+  | (CommandBase & { type: 'skill_release'; cancel?: boolean })
   | (CommandBase & { type: 'skip_phase' })
   | (CommandBase & { type: 'give_item'; targetActorId: ActorId; bagIndex?: number; storyItemId?: StoryItemId })
   | (CommandBase & { type: 'handoff_bars'; targetActorId: ActorId; bagIndex?: number; storyItemId?: StoryItemId })
@@ -608,8 +694,35 @@ export interface GameState {
   puzzleFirstOpenTick: Record<string, number>;
   clinicPassActorToday: ActorId | null;
   searchlights: SearchlightState[];
+  /**
+   * T-038 #13: móc dừng đồng hồ truyện theo cờ (chỉ bản full; T-040 bật/tắt từ storyEvents.ts qua `setStoryPause`).
+   * Có ít nhất một cờ `true` → đồng hồ truyện đứng, lính vẫn đi tuần, phím Đợi không tua. Vắng = không dừng (M1 không bao giờ có).
+   */
+  storyPause?: Partial<Record<StoryPauseKey, boolean>>;
+  /** T-038 #6: trạng thái rọi đèn của đêm 28–29 đang chạy (đặt lại mỗi lần vào đêm). Vắng = chưa có đêm nào. */
+  nightLamp?: NightLampState;
+  /** T-038 #3: hôm nay (từ 5:30) đã có lần tăng Cảnh giác chưa — sáng mai −1 chỉ khi `false`. Vắng = chưa. */
+  canhGiacRaisedToday?: boolean;
   puzzlesDone: Record<string, 'none' | 'done' | 'backup'>;
   playableActors: ActorId[];
   nextFollowSeq: number;
+  /** T-039 #5 (chỉ bản full): số lần Vật ngã trong ván (D14, log số đo). Không có = 0. */
+  vatNgaCount?: number;
+  /** T-039 #5: đã hiện bong bóng nhắc Vật ngã lần đầu của ván. */
+  vatNgaHintShown?: boolean;
+  /** T-039 #4: bậc gợi ý đã mở nhờ Khải đứng gần (giữ luôn), theo id câu đố. */
+  khaiHintLevels?: Record<string, number>;
+  /**
+   * T-037 #5: ghi đè cờ tính năng lúc tạo ván (`NewGameParams.featureFlags`, chỉ ca thử công tắc khẩn dùng). Vắng = theo
+   * `FEATURE_FLAGS` (`data/schedule.ts`). Đọc qua `isFeatureEnabled` (`sim/featureFlags.ts`), không đọc thẳng trường này.
+   */
+  featureFlagOverrides?: Partial<Record<FeatureFlagKey, boolean>>;
+  /** T-045 (chỉ bản full, chỉ máy chủ phòng / chơi đơn). Vắng = chưa có gì; bản M1 không bao giờ tạo. */
+  informer?: InformerState;
+  /** T-045: chỉ trên máy khách (xem `GuestView`). */
+  guestView?: GuestView;
   logs: SimLogEntry[];
 }
+
+/** Khóa cờ tính năng (`FEATURE_FLAGS`, `data/schedule.ts`) — viết lại ở đây để `types.ts` không nhập từ `data/`. */
+export type FeatureFlagKey = 'enableNightPathB' | 'enableMarketFenceHole';

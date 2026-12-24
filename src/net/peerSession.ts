@@ -4,6 +4,7 @@ import { TICK_MS } from '../sim/engine';
 import { cloneState, NewGameParams } from '../sim/state';
 import { SimSession } from '../sim/session';
 import { ActorId, Command, CommandDraft, GameState, HeldInput, PhaseId, PlayerId, VoiceLevel } from '../sim/types';
+import { AudioMesh } from './audioMesh';
 import { ChunkReassembler, isChunkPacket, splitRelMessage } from './chunking';
 import { ClientPredictor, EntityInterpolator, ReconcileReport } from './prediction';
 import {
@@ -55,7 +56,10 @@ export interface PeerSessionEvents {
   onNatStats?: (stats: PeerNatStats) => void;
   onSecurityReject?: (info: { peerId: PlayerId; reason: string }) => void;
   onPeerPresence?: (info: { peerId: PlayerId; status: 'connected' | 'disconnected' | 'ai_takeover' | 'rejoined' }) => void;
+  /** T-029: luồng giọng của một người (qua lưới âm thanh, mọi cặp). Có thể bắn lại cùng luồng sau khi kết nối dữ liệu hồi lại. */
   onRemoteAudioStream?: (info: { peerId: PlayerId; stream: MediaStream }) => void;
+  /** T-029: luồng giọng của người đó đã dừng (rời phòng, mất báo hiệu, vào lại bằng kết nối mới). */
+  onRemoteAudioStreamEnded?: (info: { peerId: PlayerId }) => void;
   onError?: (code: string, message: string) => void;
 }
 
@@ -91,12 +95,38 @@ interface RemotePeerConn {
   relChunks?: ChunkReassembler;
 }
 
+/**
+ * T-045 #2: tham số ván gửi cho máy khách KHÔNG có seed thật. Kẻ chỉ điểm chọn thẳng từ seed (`createInitialState`), nên có
+ * seed là tính ra hắn. Máy khách không mô phỏng, chỉ cần dựng khung trạng thái; lúc "Làm chủ phòng" seed lấy từ `stage_save`.
+ */
+export function toGuestMatchParams(params: NewGameParams): NewGameParams {
+  return { ...params, seed: 0 };
+}
+
 interface LobbyPeerMeta {
   playerId: PlayerId;
   name: string;
   connected: boolean;
   leftExternalCall: boolean;
   ready: boolean;
+}
+
+/** Opus: DTX, 32 kbps, mono, 20 ms (T-011) — dùng cho kết nối âm thanh của lưới (T-029). */
+export function mungeOpusSdp(desc: RTCSessionDescription | null): RTCSessionDescriptionInit | undefined {
+  if (!desc) return undefined;
+  let sdp = desc.sdp;
+  if (sdp && /a=fmtp:111 /i.test(sdp)) {
+    sdp = sdp.replace(/a=fmtp:111 ([^\r\n]+)/i, (_m, params: string) => {
+      const extras = ['usedtx=1', 'maxaveragebitrate=32000', 'stereo=0', 'ptime=20'];
+      let next = params;
+      for (const kv of extras) {
+        const k = kv.split('=')[0];
+        if (!next.includes(k)) next += `;${kv}`;
+      }
+      return `a=fmtp:111 ${next}`;
+    });
+  }
+  return { type: desc.type, sdp };
 }
 
 /** Đọc hoặc sinh `playerId` bền vững trong `localStorage['vngt.playerId']` (§2.1). */
@@ -266,8 +296,9 @@ export class PeerSession {
   private watchdogTimerHandle: ReturnType<typeof setInterval> | null = null;
   private wsHeartbeatHandle: ReturnType<typeof setInterval> | null = null;
   private visibilityListener: (() => void) | null = null;
-  private localAudioStream: MediaStream | null = null;
   private remoteAudioStreams = new Map<PlayerId, MediaStream>();
+  /** T-029: lưới âm thanh đầy đủ (mỗi cặp một RTCPeerConnection chỉ có audio), độc lập với hình sao dữ liệu. */
+  private readonly audioMesh: AudioMesh;
   private destroyed = false;
   /** T-028: id tăng dần cho tin `rel` bị chia mảnh. */
   private relChunkSeq = 0;
@@ -284,6 +315,22 @@ export class PeerSession {
     this.now = opts.now ?? (() => Date.now());
     this.wsFactory = opts.wsFactory ?? ((url) => new WebSocket(url));
     this.rtcFactory = opts.rtcFactory ?? ((cfg) => new RTCPeerConnection(cfg));
+    this.audioMesh = new AudioMesh({
+      selfId: this.playerId,
+      rtcFactory: (cfg) => this.rtcFactory(cfg),
+      rtcConfig: () => this.rtcConfig(),
+      sendSignal: (to, payload) => this.sendWs({ type: 'signal', roomCode: this.roomCode, to, payload }),
+      onRemoteStream: (peerId, stream) => {
+        this.remoteAudioStreams.set(peerId, stream);
+        this.events.onRemoteAudioStream?.({ peerId, stream });
+      },
+      onRemoteStreamEnded: (peerId) => {
+        this.remoteAudioStreams.delete(peerId);
+        this.events.onRemoteAudioStreamEnded?.({ peerId });
+      },
+      now: () => this.now(),
+      mungeSdp: mungeOpusSdp,
+    });
 
     this.installVisibilityListener();
   }
@@ -304,17 +351,24 @@ export class PeerSession {
     return this.playerId;
   }
 
+  /**
+   * T-029: luồng mic cục bộ (chỉ gọi sau đồng thuận mic — `WorldScene` mở mic khi `micConsentAccepted`). Gắn vào MỌI kết nối
+   * âm thanh của lưới (khách ↔ khách và khách ↔ chủ phòng); kết nối dữ liệu không mang âm thanh. `null` = thôi gửi.
+   */
   attachLocalAudioStream(stream: MediaStream | null): void {
-    this.localAudioStream = stream;
-    if (!stream) return;
-    for (const conn of this.peers.values()) {
-      for (const track of stream.getAudioTracks()) {
-        const hasTrack = conn.pc.getSenders?.().some((s) => s.track === track);
-        if (!hasTrack) {
-          conn.pc.addTrack(track, stream);
-        }
-      }
-    }
+    this.audioMesh.setLocalStream(stream);
+  }
+
+  /** T-029: chẩn đoán lưới âm thanh (ai đã nối, gửi/nhận) — cho test, HUD gỡ rối. Không chứa dữ liệu âm thanh. */
+  getAudioMeshInfo(): ReturnType<AudioMesh['info']> {
+    return this.audioMesh.info();
+  }
+
+  private rtcConfig(): RTCConfiguration {
+    return {
+      iceServers: this.iceServers,
+      ...(this.relayForced ? { iceTransportPolicy: 'relay' as RTCIceTransportPolicy } : {}),
+    };
   }
 
   get currentRoomCode(): string {
@@ -512,7 +566,7 @@ export class PeerSession {
     this.broadcastLobbyState();
 
     for (const conn of this.peers.values()) {
-      this.sendRelToGuest(conn, { type: 'start_match', params });
+      this.sendRelToGuest(conn, { type: 'start_match', params: toGuestMatchParams(params) });
       this.sendRelToGuest(conn, {
         type: 'private_info',
         data: buildPrivatePlayerInfo(this.hostSession.state, conn.peerId),
@@ -638,7 +692,8 @@ export class PeerSession {
       }
     }
 
-    const params: NewGameParams = this.matchParams ?? {
+    // T-045: `start_match` không gửi seed thật → lấy lại từ điểm lưu.
+    const params: NewGameParams = this.matchParams ? { ...this.matchParams, seed: restored.seed } : {
       seed: restored.seed,
       mainActor: restored.mainActor,
       levelId: restored.levelId,
@@ -689,6 +744,7 @@ export class PeerSession {
       night30Outcome: st.night30Outcome,
       night30EscapedActors: [...st.night30EscapedActors],
       endingId: st.endingId,
+      eavesdropMeter: st.eavesdropMeter,
     };
     for (const conn of this.peers.values()) {
       this.sendRelToGuest(conn, { type: 'ending_truth', truth });
@@ -883,7 +939,7 @@ export class PeerSession {
       conn.aiTakenOver = false;
       conn.disconnectedAtMs = null;
       if (this.matchParams) {
-        this.sendRelToGuest(conn, { type: 'start_match', params: this.matchParams });
+        this.sendRelToGuest(conn, { type: 'start_match', params: toGuestMatchParams(this.matchParams) });
       }
       if (this.lastStageSave) {
         this.sendRelToGuest(conn, {
@@ -949,6 +1005,10 @@ export class PeerSession {
         this.stopHostMigrationTimer();
         this.ensurePeerConnection(msg.hostId, msg.hostId);
         this.startGuestLoops();
+        // T-029: nối âm thanh tới mọi người đang ở phòng (kể cả chủ phòng). Vào lại = kết nối cũ đã chết → tạo mới.
+        for (const p of msg.peers) {
+          if (p.connected && p.playerId !== this.playerId) this.audioMesh.peerJoined(p.playerId);
+        }
         this.events.onJoined?.({
           roomCode: msg.roomCode,
           hostId: msg.hostId,
@@ -970,6 +1030,8 @@ export class PeerSession {
           leftExternalCall: existingLobby?.leftExternalCall ?? false,
           ready: existingLobby?.ready ?? false,
         });
+        // T-029: mọi máy (chủ phòng lẫn khách) nối âm thanh tới người mới / người vào lại.
+        this.audioMesh.peerJoined(msg.playerId);
 
         if (this.role === 'host') {
           this.ensurePeerConnection(msg.playerId, msg.name);
@@ -984,6 +1046,8 @@ export class PeerSession {
       case 'peer_disconnected': {
         const lp = this.lobbyPeers.get(msg.playerId);
         if (lp) lp.connected = false;
+        // T-029: không còn báo hiệu thì không thương lượng / ICE restart được → đóng kết nối âm thanh; vào lại sẽ nối mới.
+        this.audioMesh.peerLeft(msg.playerId);
         const conn = this.peers.get(msg.playerId);
         if (conn) {
           conn.connected = false;
@@ -1029,12 +1093,18 @@ export class PeerSession {
             }
           }
         }
+        // T-029: lưới âm thanh không phụ thuộc vai — chỉ đồng bộ thành viên (không đóng kết nối đang chạy).
+        this.audioMesh.syncMembers(msg.peers);
         this.events.onHostMigrated?.(msg.newHostId);
         this.events.onLobbyChanged?.(this.getLobbyState());
         break;
       }
       case 'signal': {
-        void this.handleIncomingSignal(msg.from, msg.payload);
+        if (msg.payload && msg.payload.channel === 'audio') {
+          void this.audioMesh.handleSignal(msg.from, msg.payload);
+        } else {
+          void this.handleIncomingSignal(msg.from, msg.payload);
+        }
         break;
       }
       case 'error': {
@@ -1053,11 +1123,7 @@ export class PeerSession {
       return existing;
     }
 
-    const config: RTCConfiguration = {
-      iceServers: this.iceServers,
-      ...(this.relayForced ? { iceTransportPolicy: 'relay' as RTCIceTransportPolicy } : {}),
-    };
-    const pc = this.rtcFactory(config);
+    const pc = this.rtcFactory(this.rtcConfig());
     // Perfect negotiation: bên polite = playerId nhỏ hơn theo thứ tự từ điển (§2.1)
     const polite = this.playerId < peerId;
 
@@ -1094,18 +1160,7 @@ export class PeerSession {
 
     this.wireDataChannel(conn, stateDc, 'state');
     this.wireDataChannel(conn, relDc, 'rel');
-    if (this.localAudioStream && typeof pc.addTrack === 'function') {
-      for (const track of this.localAudioStream.getAudioTracks()) {
-        pc.addTrack(track, this.localAudioStream);
-      }
-    }
-    pc.ontrack = (ev) => {
-      const remoteStream = ev.streams?.[0] ?? (typeof MediaStream !== 'undefined' ? new MediaStream([ev.track]) : null);
-      if (remoteStream) {
-        this.remoteAudioStreams.set(peerId, remoteStream);
-        this.events.onRemoteAudioStream?.({ peerId, stream: remoteStream });
-      }
-    };
+    // T-029: kết nối dữ liệu KHÔNG mang âm thanh — giọng đi lưới riêng (`audioMesh`), kể cả giữa khách và chủ phòng.
     pc.ondatachannel = (ev) => {
       if (ev.channel.label === 'state') {
         conn.stateDc = ev.channel;
@@ -1116,23 +1171,6 @@ export class PeerSession {
       }
     };
 
-    const mungeOpusSdp = (desc: RTCSessionDescription | null): RTCSessionDescriptionInit | undefined => {
-      if (!desc) return undefined;
-      let sdp = desc.sdp;
-      if (sdp && /a=fmtp:111 /i.test(sdp)) {
-        sdp = sdp.replace(/a=fmtp:111 ([^\r\n]+)/i, (_m, params: string) => {
-          const extras = ['usedtx=1', 'maxaveragebitrate=32000', 'stereo=0', 'ptime=20'];
-          let next = params;
-          for (const kv of extras) {
-            const k = kv.split('=')[0];
-            if (!next.includes(k)) next += `;${kv}`;
-          }
-          return `a=fmtp:111 ${next}`;
-        });
-      }
-      return { type: desc.type, sdp };
-    };
-
     pc.onnegotiationneeded = async () => {
       try {
         conn.makingOffer = true;
@@ -1141,7 +1179,7 @@ export class PeerSession {
           type: 'signal',
           roomCode: this.roomCode,
           to: peerId,
-          payload: { description: mungeOpusSdp(pc.localDescription) },
+          payload: { description: pc.localDescription ?? undefined, channel: 'data' },
         });
       } catch {
         // Bỏ qua xung đột khi đang đóng
@@ -1155,7 +1193,7 @@ export class PeerSession {
         type: 'signal',
         roomCode: this.roomCode,
         to: peerId,
-        payload: { candidate: ev.candidate ? ev.candidate.toJSON() : null },
+        payload: { candidate: ev.candidate ? ev.candidate.toJSON() : null, channel: 'data' },
       });
     };
 
@@ -1167,6 +1205,10 @@ export class PeerSession {
         if (this.role === 'host' && conn.aiTakenOver && this.matchStarted) {
           this.restoreRejoinedPlayer(peerId);
         }
+        // T-029: lúc kết nối dữ liệu chập chờn, scene có thể đã gỡ luồng giọng (onPeerPresence 'disconnected') dù lưới âm thanh
+        // vẫn chạy → bắn lại luồng đang có để scene gắn lại.
+        const audio = this.remoteAudioStreams.get(peerId);
+        if (audio) this.events.onRemoteAudioStream?.({ peerId, stream: audio });
         void this.measureStatsFor(conn);
       } else if (st === 'disconnected') {
         conn.connected = false;
@@ -1214,7 +1256,7 @@ export class PeerSession {
             type: 'signal',
             roomCode: this.roomCode,
             to: fromId,
-            payload: { description: pc.localDescription ?? undefined },
+            payload: { description: pc.localDescription ?? undefined, channel: 'data' },
           });
         }
       } else if (payload.candidate !== undefined) {
@@ -1260,7 +1302,7 @@ export class PeerSession {
           if (conn.aiTakenOver) {
             this.restoreRejoinedPlayer(conn.peerId);
           } else if (this.matchParams) {
-            this.sendRelToGuest(conn, { type: 'start_match', params: this.matchParams });
+            this.sendRelToGuest(conn, { type: 'start_match', params: toGuestMatchParams(this.matchParams) });
             this.sendRelToGuest(conn, {
               type: 'private_info',
               data: buildPrivatePlayerInfo(this.hostSession.state, conn.peerId),
@@ -1864,6 +1906,8 @@ export class PeerSession {
       this.sendWs({ type: 'leave_room', roomCode: this.roomCode, playerId: this.playerId });
     }
     this.closeAllPeerConnections();
+    this.audioMesh.close();
+    this.remoteAudioStreams.clear();
 
     if (this.ws) {
       try {

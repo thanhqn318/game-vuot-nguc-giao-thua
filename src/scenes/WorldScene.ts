@@ -1,19 +1,20 @@
 import Phaser from 'phaser';
 import { BUILD_CONFIG } from '../config';
 import { CAMERA_RULES } from '../data/camera';
-import { ACTOR_ORDER, RUN_RULES } from '../data/characters';
+import { ACTOR_ORDER, KHAI_SKILL, RUN_RULES } from '../data/characters';
 import { ENEMY_STATS } from '../data/enemies';
 import { FULL_DOCK_SPOTS } from '../data/levelsFull';
 import { loadSettings } from '../data/settings';
 import { SUSPICION } from '../data/suspicion';
 import { TILE_DEFS } from '../data/tiles';
+import { isSuspectListening } from '../sim/full/informer';
 import { getInteractPrompt } from '../sim/interact';
 import { getLevel, levelSizePx, pxToTile, TILE, tileCenterPx, tileCharAt, tileDefAt } from '../sim/level';
 import { EndingTruthPayload, PeerSession } from '../net';
 import { Recording, SimSession } from '../sim/session';
 import { cloneState, fullParams, LOCAL_PLAYER, soloParams } from '../sim/state';
 import { ActorId, CommandDraft, EnemyState, GameState, HeldInput, PhaseId, PingKind, PlayerId, VoiceLevel } from '../sim/types';
-import { castSightRay, enemyVisionRangePx, hasLineOfSight } from '../sim/vision';
+import { castSightRay, enemyVisionRangePx, hasLineOfSight, isEnemyDisabled } from '../sim/vision';
 import { isSoundMaskActive } from '../sim/zones';
 import { AudioDirector } from '../systems/audioDirector';
 import { installDebugHook } from '../systems/debug';
@@ -37,8 +38,8 @@ export const REGISTRY_STAGE_SNAPSHOT = 'stageSnapshot';
 export const REGISTRY_APPLY_SETTINGS = 'applySettingsFn';
 
 const SPRITE_FOOT_OFFSET = 3;
-const VIEW_W = 480;
-const VIEW_H = 270;
+const VIEW_W = CAMERA_RULES.viewW;
+const VIEW_H = CAMERA_RULES.viewH;
 
 export interface WorldInitData {
   mainActor?: ActorId;
@@ -88,6 +89,8 @@ export class WorldScene extends Phaser.Scene {
   private audio!: AudioDirector;
   private replaying = false;
   private lastSentInput: HeldInput | null = null;
+  /** T-039 (D10): đã gửi `skill` cho Khải bản full và chưa gửi `skill_release` (đang giữ Q). */
+  private qHoldSent = false;
   /** T-030/T-031/T-032: E / tay cầm A — gõ tường, mở bàn gõ, khóa "nhả rồi bấm lại" (systems/knockKeys.ts). */
   private readonly interactKeys = new InteractKeys();
   private readonly sendCmdFn = (cmd: CommandDraft): void => this.sendCmd(cmd);
@@ -469,6 +472,13 @@ export class WorldScene extends Phaser.Scene {
     return Boolean(pad && pad.A);
   }
 
+  /** T-039: hủy cú giữ Q đang dở (mở chat, tạm dừng, đổi nhân vật). */
+  private cancelQHold(pid: PlayerId): void {
+    if (!this.qHoldSent) return;
+    this.qHoldSent = false;
+    this.sendCmd({ type: 'skill_release', playerId: pid, cancel: true });
+  }
+
   private readInputIntoCommands(deltaMs: number): void {
     if (this.replaying) return;
     const whisperOpen = Boolean(this.registry.get(REGISTRY_WHISPER_OPEN));
@@ -476,6 +486,8 @@ export class WorldScene extends Phaser.Scene {
     const pid = this.localPlayerId();
     // T-031: mở ô chat khi đang giữ E gõ → hủy cú giữ (bàn phím bị khóa nên sẽ không thấy lệnh nhả thật).
     if (whisperOpen) this.interactKeys.onKeyboardBlocked(this.sendCmdFn, pid);
+    // T-039: mở ô chat khi đang giữ Q của Khải → hủy cú giữ (không tính là chạm, không ra Giải thích giúp).
+    if (whisperOpen) this.cancelQHold(pid);
 
     const state = this.currentState();
     const acts = this.keyboard.actions();
@@ -498,6 +510,7 @@ export class WorldScene extends Phaser.Scene {
     if (pausedOnline || pausedSolo) {
       // T-031: tạm dừng khi đang giữ E gõ → hủy cú giữ; sau khi tiếp tục phải nhả E rồi bấm lại.
       this.interactKeys.onPause(this.sendCmdFn, pid);
+      this.cancelQHold(pid);
       return;
     }
 
@@ -505,6 +518,7 @@ export class WorldScene extends Phaser.Scene {
     if (acts.switchTo) {
       // T-031/T-032: hủy cú giữ của nhân vật cũ TRƯỚC lệnh đổi; E / A còn giữ thì nhân vật mới phải chờ nhả rồi bấm lại.
       this.interactKeys.onSwitchActor(held.interact || padA, this.sendCmdFn, pid);
+      this.cancelQHold(pid);
       this.sendCmd({ type: 'switch_actor', playerId: pid, actorId: acts.switchTo });
     }
     if (acts.aiOrder) this.sendCmd({ type: 'ai_order', playerId: pid });
@@ -515,7 +529,15 @@ export class WorldScene extends Phaser.Scene {
         this.sendCmd({ type: 'skip_phase', playerId: pid });
       }
     }
-    if (acts.skill) this.sendCmd({ type: 'skill', playerId: pid });
+    if (acts.skill) {
+      this.sendCmd({ type: 'skill', playerId: pid });
+      // T-039 (D10): Q của Khải bản full tách chạm / giữ — phải báo lúc nhả.
+      this.qHoldSent = !state.isM1 && this.localActor() === 'thay_khai';
+    }
+    if (acts.skillUp && this.qHoldSent) {
+      this.sendCmd({ type: 'skill_release', playerId: pid });
+      this.qHoldSent = false;
+    }
     if (acts.knock) {
       this.registry.set(REGISTRY_KNOCK_PANEL, !Boolean(this.registry.get(REGISTRY_KNOCK_PANEL)));
     }
@@ -801,7 +823,8 @@ export class WorldScene extends Phaser.Scene {
     const periphR = SUSPICION.peripheralTiles * TILE;
     for (const enemy of state.enemies) {
       if (!m3Opts.showVisionCones || enemy.kind !== 'guard_post') continue;
-      const away = enemy.alertState === 'investigate' || enemy.returning;
+      // T-039: gác đang bị Ăn nói / Vật ngã → khóe mắt tắt (vòng chấm chuyển nét đứt như khi rời chỗ).
+      const away = enemy.alertState === 'investigate' || enemy.returning || isEnemyDisabled(enemy);
       let checkPt = enemy.guardPoint;
       const gpTile = pxToTile(enemy.guardPoint.x, enemy.guardPoint.y);
       if (tileDefAt(level, state, gpTile.x, gpTile.y).crawl) {
@@ -874,15 +897,22 @@ export class WorldScene extends Phaser.Scene {
 
       vis.searchLamp.setVisible(a.searchLampActive).setPosition(rx, ry - 32);
 
-      const showProg = a.busyActionId !== null && a.busyTargetMs > 0;
+      // T-039 (D10): giữ Q của Khải → thanh Giải thích giúp hiện từ 300 ms (dùng chung chỗ thanh tiến độ).
+      const qHold = a.busyActionId === null && a.qHoldMs !== undefined && a.qHoldMs >= KHAI_SKILL.tapMaxMs ? a.qHoldMs : null;
+      const showProg = (a.busyActionId !== null && a.busyTargetMs > 0) || qHold !== null;
+      const progFrac = qHold !== null ? Math.min(1, qHold / KHAI_SKILL.explainHoldMs) : showProg ? a.busyProgressMs / a.busyTargetMs : 0;
       const isFileFail = a.busyActionId === 'file_bars' && state.night30FileUncoveredFlashMs > 0;
       vis.progressBg.setVisible(showProg).setPosition(rx, ry - 31);
       vis.progressFill
         .setVisible(showProg)
         .setPosition(rx - 8, ry - 31)
-        .setFillStyle(isFileFail ? 0xe23b2b : 0xf0b838)
-        .setSize(showProg ? Math.max(1, Math.round((16 * a.busyProgressMs) / a.busyTargetMs)) : 0, 2);
-      if (showProg && a.busyActionId === 'unlock') {
+        .setFillStyle(isFileFail ? 0xe23b2b : qHold !== null ? 0xfff6d8 : 0xf0b838)
+        .setSize(showProg ? Math.max(1, Math.round(16 * progFrac)) : 0, 2);
+      if (qHold !== null) {
+        vis.progressTag.setVisible(true).setPosition(rx, ry - 35).setText('giải thích');
+      } else if (showProg && a.busyActionId === 'craft_R5') {
+        vis.progressTag.setVisible(true).setPosition(rx, ry - 35).setText('việc cấm');
+      } else if (showProg && a.busyActionId === 'unlock') {
         vis.progressTag.setVisible(true).setPosition(rx, ry - 35).setText('cộng dồn');
       } else if (showProg && a.busyActionId === 'file_bars') {
         vis.progressTag.setVisible(true).setPosition(rx, ry - 35).setText(isFileFail ? 'ngoài pháo!' : 'dũa song');
@@ -960,6 +990,9 @@ export class WorldScene extends Phaser.Scene {
       vis.prevY = ey;
       vis.sprite.setPosition(rx, ry);
       vis.shadow.setPosition(rx, ry - 1);
+      // T-039: lính bị Vật ngã nằm xuống (xoay 90°, mờ đi), đứng lại khi hết 30 s.
+      const downed = enemy.alertState === 'downed';
+      vis.sprite.setAngle(downed ? 90 : 0).setAlpha(downed ? 0.75 : 1);
       if (enemy.bubble) {
         vis.bubbleText.setVisible(true).setPosition(rx, ry - 27).setText(enemy.bubble.text);
       } else {
@@ -970,7 +1003,7 @@ export class WorldScene extends Phaser.Scene {
       const eSuffix = deg >= 45 && deg < 135 ? 'down' : deg >= 225 && deg < 315 ? 'up' : 'side';
       vis.sprite.setFlipX(deg >= 135 && deg < 225);
       const tex = this.enemyTexKey(enemy);
-      if (enemy.kind === 'suspect' && !moving && (enemy.alertState === 'pause' || state.eavesdropMeter > 50) && this.anims.exists(`${tex}-listen`)) {
+      if (enemy.kind === 'suspect' && !moving && (enemy.alertState === 'pause' || isSuspectListening(state, enemy)) && this.anims.exists(`${tex}-listen`)) {
         this.playIfExists(vis.sprite, `${tex}-listen`);
       } else {
         this.playIfExists(vis.sprite, `${tex}-${moving ? 'walk' : 'idle'}_${eSuffix}`);
@@ -979,7 +1012,8 @@ export class WorldScene extends Phaser.Scene {
       const cfg = ENEMY_STATS[enemy.kind];
       const range = enemyVisionRangePx(state, enemy);
       vis.cone.clear();
-      if (m3Opts.showVisionCones && range > 0 && cfg.visionAngleDeg > 0) {
+      // T-039: đang bị Ăn nói / Vật ngã → không nhìn, không vẽ nón.
+      if (m3Opts.showVisionCones && range > 0 && cfg.visionAngleDeg > 0 && !isEnemyDisabled(enemy)) {
         const halfDeg = cfg.visionAngleDeg / 2;
         const pts: { x: number; y: number }[] = [{ x: ex, y: ey }];
         for (let a = -halfDeg; a <= halfDeg; a += 2) {

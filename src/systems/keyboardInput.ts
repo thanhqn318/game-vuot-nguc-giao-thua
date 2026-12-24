@@ -44,6 +44,8 @@ const DIR_FALLBACK: Partial<Record<Action, string>> = {
 export interface FrameActions {
   switchTo: ActorId | null;
   skill: boolean;
+  /** T-039 (D10): vừa nhả Q (Khải: chạm = Ăn nói, giữ 800 ms = Giải thích giúp). */
+  skillUp: boolean;
   aiOrder: boolean;
   wait: boolean;
   knock: boolean;
@@ -112,6 +114,11 @@ export class KeyboardInput {
     return this.keys[a].some((k) => Phaser.Input.Keyboard.JustDown(k));
   }
 
+  private justUp(a: Action): boolean {
+    if (this.blocked) return false;
+    return this.keys[a].some((k) => Phaser.Input.Keyboard.JustUp(k));
+  }
+
   pttHeld(): boolean {
     return this.down('ptt');
   }
@@ -141,6 +148,7 @@ export class KeyboardInput {
     return {
       switchTo,
       skill: this.justDown('skill'),
+      skillUp: this.justUp('skill'),
       aiOrder: this.justDown('aiOrder'),
       wait: this.justDown('wait'),
       knock: this.justDown('knock'),

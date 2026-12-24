@@ -1,22 +1,24 @@
 /**
  * T-033 — Kiểm bản đồ `full` (level-designer): đường thoát Đêm 30 cho cả 4 nhân vật (L1), tường biển (L2),
- * lộ trình lính (L4), và luật GDD §6.3 "đường ngắn nhất từ vị trí đầu Đêm 30 tới thúng > 60 s".
+ * lộ trình lính (L4), và cận trên đường thoát D5 (GDD §6.3: từ ô ngoài cửa sổ buồng nam tới thúng ≤ 60 s).
  *
  * Chạy trong games/vuot-nguc-giao-thua (Node ≥ 20):
  *   node scripts/ssr-test.mjs docs/qa/evidence/T-033/pathcheck.ts
  *
- * Thoát ≠ 0 nếu bản đồ hỏng (L1/L2/L4). Luật > 60 s chỉ IN RA kết quả (đã biết KHÔNG đạt trên lưới 80×39 —
- * xem docs/levels/k1-k4.md §8). Chỉ đọc dữ liệu, không chạy mô phỏng, không đổi code game.
+ * Thoát ≠ 0 nếu bản đồ hỏng (L1/L2/L4) hoặc cận trên D5 vượt 60 s.
+ * T-035 #11 (2026-12-24, tech-lead): bỏ bảng thời gian cũ "từ đầu Đêm 30 tới thúng" (luật E3 đã bỏ ở D5). Bảng thời gian
+ * nay là `npm run sim:paths` (T-035 #4); phần cận trên ở đây gọi CHÍNH hàm `measureUpperBound` của nó
+ * (src/sim/tools/simPaths.ts) nên ra cùng số. Ô dành sẵn có `onTile`/`when` (T-036b #22: `^`, lỗ rào) được áp vào
+ * trạng thái ô ngày / đêm 30 trước khi kiểm lộ trình lính và liên thông. Đường B (D26) và lỗ rào (D27) cũng gọi chính hàm của
+ * `sim:paths` (e), (f) (cảnh gặp mạ tính từ chữ FENCE_HOLE_STORY, GDD v2.1 §6.3); chưa có dữ liệu thì chỉ in, không hỏng.
  *
- * Mô hình đường đi: Dijkstra trên tâm ô, 8 hướng (chéo √2, cấm cắt góc khi một trong hai ô kề cạnh là ô đặc),
- * ô 'V' chỉ Tí chui được (1 hoặc 2 ô, mất CRAWL_RULES.durationMs). Đích "trong R px" = tâm ô cách tâm mốc ≤ R.
- * Khoảng cách lưới (octile) dài hơn đường thật ~0–8 %, nên thời gian in ra là CẬN TRÊN nhẹ của đường ngắn nhất thật.
+ * Kiểm liên thông L1/L2: Dijkstra trên tâm ô, 8 hướng (chéo √2, cấm cắt góc khi một trong hai ô kề cạnh là ô đặc),
+ * ô 'V' chỉ Tí chui được (1 hoặc 2 ô). Đích "trong R px" = tâm ô cách tâm mốc ≤ R.
  */
-import { FULL_DOCK_SPOTS, FULL_REINFORCEMENTS, FULL_SEARCHLIGHTS, FULL_TIMED_GUARDS, LEVEL_FULL } from '../../../../src/data/levelsFull';
+import { FULL_DOCK_SPOTS, FULL_REINFORCEMENTS, FULL_RESERVED_TILES, FULL_SEARCHLIGHTS, FULL_TIMED_GUARDS, LEVEL_FULL } from '../../../../src/data/levelsFull';
 import { OUT_OF_BOUNDS_TILE, TILE_DEFS } from '../../../../src/data/tiles';
-import { CHARACTERS, CRAWL_RULES, FOOT_HITBOX, RUN_RULES } from '../../../../src/data/characters';
-import { NIGHT30_FULL } from '../../../../src/data/night30';
-import { INTERACT_RULES } from '../../../../src/data/items';
+import { CHARACTERS, CRAWL_RULES, FOOT_HITBOX } from '../../../../src/data/characters';
+import { measureFence, measureRouteB, measureUpperBound } from '../../../../src/sim/tools/simPaths';
 
 type Pt = { x: number; y: number };
 type Ov = Record<string, string>;
@@ -90,6 +92,13 @@ function routeLen(pts: Pt[]): number {
 const DAY: Ov = { '9,13': 'V' };
 // = sim/night30Full.ts enterNight30Full (thay TOÀN BỘ tileOverrides).
 const N30: Ov = { '9,21': 'i', '9,24': 'i', '45,13': 'i', '30,8': 'i', '15,17': '=' };
+// T-036b #22: ô dành sẵn có trạng thái bật (`^` mọi lúc, lỗ rào 'V' đêm 30) — như hàm dựng của T-047 #20.
+for (const r of FULL_RESERVED_TILES as unknown as Array<{ at: Pt; onTile?: string; when?: string }>) {
+  if (typeof r.onTile !== 'string') continue;
+  const k = `${r.at.x},${r.at.y}`;
+  if (r.when === 'always') DAY[k] = r.onTile;
+  if (r.when === 'always' || r.when === 'night30') N30[k] = r.onTile;
+}
 const NIGHT_ROUTES = new Set([
   'R_dem30_k1_san',
   'R_dem30_k2_ngoai',
@@ -257,85 +266,10 @@ function dijkstra(
 const near = (p: Pt, rPx: number) => (x: number, y: number): boolean =>
   Math.hypot((x - p.x) * T, (y - p.y) * T) <= rPx + 1e-6;
 
-/* ---------------- Kế hoạch đường thoát ---------------- */
-
-type Step = { label: string; goal?: (x: number, y: number) => boolean; actionSec?: number; actionLabel?: string; set?: Ov; teleport?: Pt };
-
-function runPlan(who: Who, start: Pt, steps: Step[], base: Ov, tilesPerSec: number) {
-  let ov: Ov = { ...base };
-  let pos = start;
-  let sec = 0;
-  let tiles = 0;
-  let actions = 0;
-  const legs: string[] = [];
-  for (const st of steps) {
-    if (st.goal) {
-      const r = dijkstra(ov, who === 'ti_sao', tilesPerSec, pos, st.goal);
-      if (!r) return { ok: false, sec, tiles, actions, legs: [...legs, `KHÔNG TỚI ĐƯỢC: ${st.label}`] };
-      sec += r.sec;
-      tiles += r.tiles;
-      pos = r.at;
-      legs.push(`${st.label}: ${r.tiles.toFixed(2)} ô -> (${pos.x},${pos.y})`);
-    }
-    if (st.actionSec) {
-      sec += st.actionSec;
-      actions += st.actionSec;
-      legs.push(`  + ${st.actionSec} s ${st.actionLabel ?? ''}`);
-    }
-    if (st.set) ov = { ...ov, ...st.set };
-    if (st.teleport) pos = st.teleport;
-  }
-  return { ok: true, sec, tiles, actions, legs };
-}
-
-const runTiles = (who: Who): number => CHARACTERS[who].runSpeed / T;
-/** Chạy liền tối đa RUN_RULES.maxStaminaMs rồi đi thường RUN_RULES.cooldownMs → tốc trung bình thực tế. */
-const sustainedTiles = (who: Who): number =>
-  (CHARACTERS[who].runSpeed * RUN_RULES.maxStaminaMs + CHARACTERS[who].walkSpeed * RUN_RULES.cooldownMs) /
-  (RUN_RULES.maxStaminaMs + RUN_RULES.cooldownMs) /
-  T;
+/* ---------------- Mốc đêm 30 ---------------- */
 
 const coracle = FULL_DOCK_SPOTS.find((s) => s.isCoracle)!.at;
 const R28 = 28; // night30Full.ts: cửa sổ, cửa buồng nữ, thang xưởng, điểm móc, thúng
-const R32 = 32; // night30Full.ts: cổng phụ
-const sec = (ms: number): number => ms / 1000;
-
-const stepLift = (withLift: boolean): Step => ({
-  label: 'tới cửa sổ (trong buồng)',
-  goal: near({ x: 15, y: 17 }, R28),
-  actionSec: withLift ? 2 * sec(NIGHT30_FULL.liftBarDurationMs) : 0,
-  actionLabel: 'Hai Lò nhấc 2 thanh song (dũa không tính)',
-  set: { '15,17': '.' },
-});
-const stepNuDoor: Step = {
-  label: 'tới cửa buồng nữ',
-  goal: near({ x: 9, y: 24 }, R28),
-  actionSec: sec(NIGHT30_FULL.unlockNuDurationMs),
-  actionLabel: 'Út mở khóa buồng nữ',
-  set: { '9,24': 'I' },
-};
-const stepsRoof: Step[] = [
-  { label: 'tới chân thang xưởng', goal: near({ x: 45, y: 14 }, R28), actionSec: sec(NIGHT30_FULL.unlockWorkshopDurationMs), actionLabel: 'chìa xưởng', set: { '45,13': 'I' } },
-  {
-    label: 'lên mái xưởng tới mép tường biển',
-    goal: near({ x: 45, y: 8 }, R28),
-    actionSec: sec(NIGHT30_FULL.attachGrappleDurationMs + NIGHT30_FULL.descendWallDurationMs),
-    actionLabel: 'móc dây + tụt dây (đáp 45,6)',
-    teleport: { x: 45, y: 6 },
-  },
-  { label: 'qua bãi lạch tới thúng', goal: near(coracle, R28), actionSec: sec(NIGHT30_FULL.boardCoracleDurationMs), actionLabel: 'lên thúng' },
-];
-const stepBarGate: Step = {
-  label: 'tới cổng song (phía sân trong)',
-  goal: (x, y) => y >= 14 && near({ x: 30, y: 13 }, INTERACT_RULES.interactRadiusPx)(x, y),
-  actionSec: sec(INTERACT_RULES.unlockIronMs),
-  actionLabel: 'Út mở khóa cổng song',
-  set: { '30,13': 'I' },
-};
-const stepsSide: Step[] = [
-  { label: 'tới cổng phụ', goal: near({ x: 30, y: 8 }, R32), actionSec: sec(NIGHT30_FULL.showPassDurationMs), actionLabel: 'trình giấy thông hành', set: { '30,8': 'I' } },
-  { label: 'qua bãi lạch tới thúng', goal: near(coracle, R28), actionSec: sec(NIGHT30_FULL.boardCoracleDurationMs), actionLabel: 'lên thúng' },
-];
 
 const START: Record<Who, Pt> = {
   ti_sao: { x: 10, y: 17 },
@@ -343,29 +277,6 @@ const START: Record<Who, Pt> = {
   thay_khai: { x: 10, y: 19 },
   ut_ren: { x: 9, y: 28 },
 }; // = sim/night30Full.ts
-
-type Plan = { name: string; who: Who; steps: Step[]; base: Ov; note?: string };
-const plans: Plan[] = [];
-for (const who of ['hai_lo', 'thay_khai', 'ti_sao'] as Who[]) {
-  for (const withLift of [true, false]) {
-    const tag = withLift ? 'tính nhấc song' : 'không tính nhấc song';
-    plans.push({
-      name: `${CHARACTERS[who].name} · mái (${tag})`,
-      who,
-      steps: [stepLift(withLift), ...stepsRoof],
-      base: N30,
-      note: who === 'ti_sao' ? 'Tí không mang được dây móc (đồ nặng) — cần người khác móc trước' : undefined,
-    });
-    plans.push({
-      name: `${CHARACTERS[who].name} · cổng phụ (${tag}; cổng song đã do Út mở)`,
-      who,
-      steps: [stepLift(withLift), ...stepsSide],
-      base: { ...N30, '30,13': 'I' },
-    });
-  }
-}
-plans.push({ name: 'Út Rèn · mái', who: 'ut_ren', steps: [stepNuDoor, ...stepsRoof], base: N30 });
-plans.push({ name: 'Út Rèn · cổng phụ (tự mở cổng song)', who: 'ut_ren', steps: [stepNuDoor, stepBarGate, ...stepsSide], base: N30 });
 
 /* ---------------- L1 / L2: liên thông ---------------- */
 
@@ -405,30 +316,39 @@ const backyard = (x: number, y: number): boolean => x >= 1 && x <= 39 && y >= 9 
   }
 }
 
-/* ---------------- Thời gian & luật > 60 s ---------------- */
+/* ---------------- Cận trên đường thoát (D5, T-035 #11) ---------------- */
 
-console.log('\n[L1 + GDD §6.3] Đường ngắn nhất từ vị trí đầu Đêm 30 tới thúng (không tính dũa)');
-let minPure = Infinity;
-let minPureName = '';
-for (const p of plans) {
-  const pure = runPlan(p.who, START[p.who], p.steps, p.base, runTiles(p.who));
-  const sus = runPlan(p.who, START[p.who], p.steps, p.base, sustainedTiles(p.who));
-  if (!pure.ok) {
-    bad(`${p.name}: ${pure.legs[pure.legs.length - 1]}`);
-    continue;
-  }
-  good(
-    `${p.name}: ${pure.tiles.toFixed(1)} ô + ${pure.actions} s thao tác = ${pure.sec.toFixed(1)} s (chạy liền ${CHARACTERS[p.who].runSpeed} px/s) · ${sus.sec.toFixed(1)} s (chạy theo thể lực)`
-  );
-  for (const l of pure.legs) info(l);
-  if (p.note) info(`(ghi chú) ${p.note}`);
-  if (pure.sec < minPure) {
-    minPure = pure.sec;
-    minPureName = p.name;
+// Bảng thời gian cũ của T-033 (từ đầu Đêm 30 tới thúng, luật E3 đã bỏ ở D5) thay bằng cận trên D5,
+// tính bằng CHÍNH hàm của `npm run sim:paths` (a) → cùng số, cùng mô hình (lưới 2 px, luật thể lực engine).
+console.log('\n[D5] Cận trên đường thoát: từ ô ngoài cửa sổ buồng nam (song đã nhấc) tới lúc lên xong thúng = npm run sim:paths (a)');
+{
+  const ub = measureUpperBound();
+  for (const w of ub.warnings) info(`CẢNH BÁO: ${w}`);
+  for (const r of ub.rows) {
+    const name = `${CHARACTERS[r.actor].name} · ${r.exit === 'mai' ? 'mái' : 'cổng phụ'}`;
+    if (!r.route.ok) {
+      bad(`${name}: ${r.route.reason ?? 'không tới được thúng'}`);
+      continue;
+    }
+    const s = (r.route.totalMs / 1000).toFixed(1);
+    const legs = r.route.actions.map((l) => `${l.label} ${(l.ms / 1000).toFixed(1)} s`).join(' + ');
+    if (r.route.totalMs > ub.limitMs) bad(`${name}: ${s} s vượt cận trên ${ub.limitMs / 1000} s`);
+    else good(`${name}: ${s} s ≤ ${ub.limitMs / 1000} s (${legs})`);
   }
 }
-console.log(`\n  Luật GDD §6.3 (> 60 s): nhỏ nhất ${minPure.toFixed(1)} s — ${minPureName}`);
-console.log(minPure > 60 ? '  => ĐẠT' : '  => KHÔNG ĐẠT (đã biết; lưới 80×39 không đủ chỗ — xem docs/levels/k1-k4.md §8, chờ game-designer chọn hướng)');
+
+/* ---------------- Đường B, lỗ rào (D26, D27) = sim:paths (e), (f) ---------------- */
+
+console.log('\n[D26/D27] Đường B khứ hồi và đường vòng lỗ rào = npm run sim:paths (e), (f)');
+{
+  const b = measureRouteB();
+  if (b.status === 'missing') info(`(e) chưa có dữ liệu: ${b.missing.join('; ')}`);
+  for (const c of b.checks) (c.ok ? good : bad)(`(e) ${c.id}: ${c.detail}`);
+  const fz = measureFence();
+  if (fz.status === 'missing') info(`(f) chưa có dữ liệu: ${fz.missing.join('; ')}`);
+  else info(`(f) cảnh gặp mạ ${(fz.sceneMs / 1000).toFixed(1)} s (${fz.timingSource})`);
+  for (const c of fz.checks) (c.ok ? good : bad)(`(f) ${c.id}: ${c.detail}`);
+}
 
 console.log(`\n${failures === 0 ? 'Bản đồ: ĐẠT mọi kiểm L1/L2/L4' : `Bản đồ: ${failures} lỗi`}`);
 if (failures > 0) process.exit(1);

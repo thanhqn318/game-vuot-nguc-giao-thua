@@ -84,7 +84,8 @@ export function run(): void {
     `rightLo=${h3Right.state.flags.chi_diem_lo} rem=${susRemoved} wrongCg=${h3Wrong.state.canhGiac}`
   );
 
-  // G-M2-04: Kỹ năng Khải (giải thích -30, viết thư/P5/thông hành R5 P10), H1=c khám Trạm xá 14h P7 -> Bảy Thận P9
+  // G-M2-04: Kỹ năng Khải (giải thích -30), H1=c khám Trạm xá 14h P7 -> Bảy Thận P9
+  // T-039: bỏ phần viết thư / P5 / R5 "xong ngay lập tức" — luật mới là giữ E 5000/5000/8000 ms ở bàn viết (t039.test.ts #3).
   const ks = new SimSession(fullParams('thay_khai', 4401));
   jumpPhase(ks, 'meal');
   step(ks, 2);
@@ -96,11 +97,6 @@ export function run(): void {
   setPath(ks, 'actors.ti_sao.suspicion', 50);
   step(ks, 1);
   ks.enqueue({ type: 'khai_explain', playerId: LOCAL_PLAYER, targetActorId: 'ti_sao' });
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'letter' });
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'p5_note' });
-  setPath(ks, 'actors.thay_khai.bag', ['paper', 'potato_stamp']);
-  setPath(ks, 'actors.thay_khai.bagPayloads', [null, null]);
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'fake_pass' });
   setPath(ks, 'day', 28);
   jumpPhase(ks, 'work_afternoon');
   setClock(ks, 14, 5);
@@ -118,14 +114,10 @@ export function run(): void {
   check(
     'G-M2-04-khai-skills-clinic-p7-p9-p10',
     ks.state.actors.ti_sao.suspicion === 20 &&
-      ks.state.actors.ti_sao.storyItems.includes('letter_written') &&
-      ks.state.actors.thay_khai.storyItems.includes('p5_note') &&
-      ks.state.puzzlesSolved.P10 &&
-      ks.state.actors.thay_khai.bag.includes('fake_pass') &&
       gotP7 &&
       ks.state.puzzlesSolved.P9 &&
       ks.state.flags.giup_bay_than,
-    `sus=${ks.state.actors.ti_sao.suspicion} p10=${ks.state.puzzlesSolved.P10} p7=${gotP7} p9=${ks.state.puzzlesSolved.P9}`
+    `sus=${ks.state.actors.ti_sao.suspicion} p7=${gotP7} p9=${ks.state.puzzlesSolved.P9}`
   );
 
   // G-M2-05: W1 (gạch 2), W2 (2 câu đố hầm), W4 (cây 2), Đối chất ngày 29

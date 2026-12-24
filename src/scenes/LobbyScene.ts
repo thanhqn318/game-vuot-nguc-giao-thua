@@ -8,6 +8,8 @@ import {
   shouldForceRelay,
 } from '../net';
 import { loadSettings } from '../data/settings';
+import { DEVICE_TEXT } from '../data/device';
+import { detectTouchOnlyDevice } from '../systems/deviceCaps';
 import { TILE } from '../sim/level';
 import { VoiceLevel } from '../sim/types';
 import { createVnText } from '../ui/bitmapFont';
@@ -28,6 +30,8 @@ function resolveSignalingUrl(): string {
  * - Tạo / vào phòng 5 ký tự, duyệt người vào, log NAT (`?relay=1` TURN).
  * - Sân thử mini với Lính rơm (`scarecrow`, giữ H hiện vòng tai V2 = 3 ô, không phạt nghi ngờ).
  * - Kênh ngoài lề + nút bắt buộc `"Đã rời gọi ngoài"` cho 100% người chơi trước khi mở `Bắt đầu trận`.
+ * - T-037 #3 (D28): thiết bị CHỈ cảm ứng (`pointer: coarse` và không có `any-pointer: fine`) không tạo/vào phòng được,
+ *   không điều kiện, không đọc cờ nào. Laptop màn cảm ứng vẫn vào được.
  */
 export class LobbyScene extends Phaser.Scene {
   private peerSession: PeerSession | null = null;
@@ -78,6 +82,7 @@ export class LobbyScene extends Phaser.Scene {
     this.pendingRequests = [];
     this.sideChatLines = [];
     this.lobbyState = null;
+    if (detectTouchOnlyDevice()) this.statusMsg = DEVICE_TEXT.touchOnlyOnlineBlocked;
 
     this.voice = createVoiceModule(BUILD_CONFIG.voiceTier);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
@@ -259,7 +264,20 @@ export class LobbyScene extends Phaser.Scene {
     return ps;
   }
 
+  /**
+   * T-037 #3 (D28): điện thoại chỉ chơi đơn. Chặn TRƯỚC khi tạo PeerSession (không mở WebSocket báo hiệu, không xin mic).
+   * Trả `true` nếu đã chặn.
+   */
+  private blockTouchOnlyOnline(): boolean {
+    if (!detectTouchOnlyDevice()) return false;
+    this.statusMsg = DEVICE_TEXT.touchOnlyOnlineBlocked;
+    this.cameras.main.shake(120, 0.003);
+    this.refreshUi();
+    return true;
+  }
+
   private handleCreateRoom(): void {
+    if (this.blockTouchOnlyOnline()) return;
     const ps = this.ensurePeerSession();
     void ps.createRoom(loadEarsOnPref()).catch((err) => {
       this.statusMsg = `Không nối được máy chủ báo hiệu (${err instanceof Error ? err.message : String(err)}).`;
@@ -268,6 +286,7 @@ export class LobbyScene extends Phaser.Scene {
   }
 
   private handleJoinRoom(): void {
+    if (this.blockTouchOnlyOnline()) return;
     const code = (this.roomInputEl?.value ?? '').trim().toUpperCase();
     if (code.length !== 5) {
       this.statusMsg = 'Nhập đủ 5 ký tự mã phòng trước khi vào.';

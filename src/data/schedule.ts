@@ -1,4 +1,4 @@
-import { ActorId, PhaseId } from '../sim/types';
+import { ActorId, FeatureFlagKey, PhaseId } from '../sim/types';
 
 export interface PhaseDefinition {
   id: PhaseId;
@@ -99,12 +99,23 @@ export type LaborZoneId =
   | 'tram_xa'
   | 'bailach_k4';
 
-/** Cổng cờ 3 mục [Đề xuất cắt — chờ chủ dự án] theo GDD §12 / §14.4. */
-export const FEATURE_FLAGS = {
-  enableNightPathB: false,
-  enableMarketFenceHole: false,
-  enableMobileOnlineClient: false,
-} as const;
+/**
+ * T-037 — Hai cờ tính năng chủ dự án giữ (2026-12-24, spec M2 §1.3, D2, D26, D27). **Bật mặc định**; chỉ là
+ * CÔNG TẮC KHẨN: nếu tới T-059 một tính năng còn lỗi chặn, Producer đổi giá trị ở đây thành `false` và đóng M2 với ghi chú
+ * "chưa xong", không sửa code.
+ * - `enableNightPathB` (D26): đêm 28–29 Út mở cửa buồng nữ (9,24), mép mái `^` (16..18,21), đối chất mở tới hết đêm 29.
+ * - `enableMarketFenceHole` (D27): đêm 30 ô lỗ rào thành ô thoáng, ngõ chợ cụt, gặp mạ.
+ *
+ * Code KHÔNG đọc hằng số này trực tiếp: đọc qua `isFeatureEnabled(state, cờ, móc)` (`src/sim/featureFlags.ts`), để ca thử
+ * ghi đè được lúc tạo ván (`NewGameParams.featureFlags`) và ca T-037 #2/#5 biết móc nào đã nối.
+ * (Cờ điện thoại online đã bỏ, D28: `LobbyScene` chặn thiết bị chỉ cảm ứng không điều kiện.)
+ */
+export const FEATURE_FLAGS: Readonly<Record<FeatureFlagKey, boolean>> = {
+  enableNightPathB: true,
+  enableMarketFenceHole: true,
+};
+
+export type FeatureFlagId = keyof typeof FEATURE_FLAGS;
 
 export const DAY28_LABOR_ZONES: Record<ActorId, { morning: LaborZoneId; afternoon: LaborZoneId }> = {
   ti_sao: { morning: 'san_trong', afternoon: 'xuong' },
@@ -132,16 +143,77 @@ export const DAY_LABOR_ZONES: Record<27 | 28 | 29, Record<ActorId, { morning: La
 
 export const DAY27_ROLLCALL_MORNING_SEC = 20;
 export const DAY27_ROLLCALL_SEC_PER_HOUR = 40;
+
+export type DormId = 'buong_nam' | 'buong_nu';
+
+/** Buồng ngủ của mỗi nhân vật (GDD 5.2: Tí, Hai Lò, Khải → buồng nam; Út → buồng nữ). */
+export const ACTOR_DORM: Record<ActorId, DormId> = {
+  ti_sao: 'buong_nam',
+  hai_lo: 'buong_nam',
+  thay_khai: 'buong_nam',
+  ut_ren: 'buong_nu',
+};
+
+/**
+ * Chỗ nằm trong buồng (ô, bản đồ `full`) — AI Theo lịch về đây lúc 18:30 (T-038 #2: "đầu đêm mọi nhân vật ở buồng").
+ * Trùng vị trí đầu Đêm 30 trong `sim/night30Full.ts`; Tí (10,17) = `FULL_NIGHT_PATH_A.bedStart`.
+ */
+export const FULL_BED_SPOTS: Record<ActorId, { x: number; y: number }> = {
+  ti_sao: { x: 10, y: 17 },
+  hai_lo: { x: 12, y: 17 },
+  thay_khai: { x: 10, y: 19 },
+  ut_ren: { x: 9, y: 28 },
+};
+
 export const NIGHT_PHASE_RULES = {
   startMinutes: 21 * 60, // 1260
   maxDurationSec: 60,
   secPerHour: 8, // 7.5 phút truyện / giây thực -> 60 s = 7.5 giờ (21:00 -> 4:30)
+  /** Phút truyện của cả đêm 28–29 (21:00 → 4:30) — đồng hồ đêm chạy 1260 → 1710. */
+  storyMinutes: 450,
+  /**
+   * Rọi đèn buồng đêm 28–29 (GDD 5.8.3, spec M2 D15, T-038 #6). `atSec` = giây thực tính từ đầu đêm (21:00).
+   * Trong `durationMs` lính thấy mọi ô của buồng: việc cấm / chỗ giấu đang mở / chui ô thoáng của buồng đó →
+   * bắt quả tang (`SUSPICION.caughtAction`). Hết `durationMs`: người thuộc buồng không ở buồng, không ở hầm →
+   * giường trống (`SUSPICION.seenForbidden`), tối đa `emptyBedMaxPerNight` lần mỗi người mỗi đêm, không tăng Cảnh giác.
+   * Đòn bẩy cân bằng (D15): chỉ đổi `sweeps` (cửa sổ đường A = 7 → 52 s).
+   */
+  nightLampSweep: {
+    days: [28, 29] as readonly number[],
+    guardUid: 'g_k1_hl',
+    durationMs: 3000,
+    sweeps: [
+      { dorm: 'buong_nam', atSec: 4 },
+      { dorm: 'buong_nu', atSec: 8 },
+      { dorm: 'buong_nam', atSec: 52 },
+      { dorm: 'buong_nu', atSec: 56 },
+    ] as ReadonlyArray<{ dorm: DormId; atSec: number }>,
+    /** Hướng gác hành lang buồng (9,23) quay về cửa buồng trong lúc rọi: Bắc → cửa (9,21), Nam → cửa (9,24). */
+    guardFaceDeg: { buong_nam: 270, buong_nu: 90 } as Record<DormId, number>,
+    emptyBedMaxPerNight: 1,
+    /** Việc bị bắt quả tang lúc rọi ngoài FORBIDDEN_ACTIONS (suspicion.ts): chỗ giấu đang mở. */
+    extraCaughtBusyActions: ['stash_op'] as readonly string[],
+    bubbleMs: 2500,
+  },
 } as const;
 export const DAY30_MONTAGE_SEC = 40;
 
-/** Mốc dừng phím Đợi (T) cho M2 ngày 27, 28, 29. */
+/** E4 (GDD 5.2.2, 4.2): Hai Lò đưa trà — hợp lệ ở hành lang VP 10:00–11:00, CHỈ ngày 28–29 (M1 là ngày 28). */
+export const HAI_LO_TEA_WINDOW = {
+  days: [28, 29] as readonly number[],
+  fromMinutes: 10 * 60,
+  toMinutes: 11 * 60,
+} as const;
+
+/** Giờ 2 dấu hiệu ngày 29 khi `bep_khai` (GDD 5.2.2: 11:00 nhà ăn, 12:00 lính dừng chân tường biển). */
+export const DAY29_SIGN_MINUTES = {
+  fish: 11 * 60,
+  wall: 12 * 60,
+} as const;
+
+/** Mốc dừng phím Đợi (T) cho M2 ngày 27, 28, 29 (spec M2 T-038 #8). Ngày 27 không có 10:00 (không có sự kiện VP trống). */
 export const FULL_WAIT_STOPS_BY_DAY: Record<27 | 28 | 29, readonly number[]> = {
-  27: [360, 420, 600, 660, 720, 840, 1020, 1050, 1110, 1260],
+  27: [360, 420, 660, 720, 840, 1020, 1050, 1110, 1260],
   28: [360, 540, 600, 660, 720, 840, 1020, 1050, 1110, 1140, 1200, 1260],
   29: [360, 600, 660, 720, 840, 1020, 1050, 1110, 1140, 1260],
 };

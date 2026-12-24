@@ -1,0 +1,127 @@
+=== A. Chỉ bấm T từ đầu ván tới hoạt cảnh ngày 30 (Tí), không dịch chuyển, không debug ===
+ngày 27 5:30 rollcall_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 6:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 7:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 11:00 meal | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 12:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 14:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 17:00 rollcall_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 27 18:30 evening | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(schedule,ng=0) thay_khai@buong_nam(schedule,ng=5) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 28 5:30 rollcall_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 6:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 9:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 10:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 11:00 meal | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 12:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 14:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 17:00 rollcall_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 18:30 evening | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(schedule,ng=0) thay_khai@buong_nam(schedule,ng=0) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 28 19:00 evening | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 20:00 evening | ti_sao@buong_nam(schedule*,ng=0) hai_lo@buong_nam(schedule,ng=0) thay_khai@buong_nam(schedule,ng=0) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 28 21:00 night | ti_sao@buong_nam(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 5:30 rollcall_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 6:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 10:00 work_morning | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 11:00 meal | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 12:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 14:00 work_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 17:00 rollcall_afternoon | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 18:30 evening | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(schedule,ng=0) thay_khai@buong_nam(schedule,ng=0) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 29 19:00 evening | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(schedule,ng=0) thay_khai@buong_nam(schedule,ng=0) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 29 21:00 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:01 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:02 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:03 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:04 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:05 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:06 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:07 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:08 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:09 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:10 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:11 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:12 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:13 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:14 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:15 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:16 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:17 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 21:18 night | ti_sao@san_trong(schedule*,ng=0) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=0) ut_ren@buong_nu(wait,ng=0) cg=0
+   [21:03] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:03] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:04] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:04] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:04] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:05] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:05] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:06] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:06] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:06] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:07] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:07] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:07] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:08] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:08] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:09] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:09] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:09] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:10] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:10] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:10] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:11] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:11] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:12] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:12] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:12] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:13] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:13] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:13] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:14] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:14] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:15] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:15] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:15] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:16] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:16] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:16] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:17] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:17] wait: Chưa đủ người về buồng để kết thúc đêm.
+   [21:18] wait: Chưa đủ người về buồng để kết thúc đêm.
+
+=== B. Người chơi (Tí) ở sân lúc tắm giặt ngày 27; 18:30 cửa buồng khóa: có đi bộ vào buồng được không? ===
+ngày 27 trước: ngày 27 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0 cửa(9,21)=I
+   18:30: cửa=i đi về giường: ok=false lý do=không có đường tới (10,17) vùng=san_trong ng=0.0
+   hết tối: ngày 28 5:30 rollcall_morning | ti_sao@san_trong(schedule*,ng=39) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 trước: ngày 28 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0 cửa(9,21)=I
+   18:30: cửa=i đi về giường: ok=false lý do=không có đường tới (10,17) vùng=san_trong ng=0.0
+   hết tối: ngày 28 21:00 night | ti_sao@san_trong(schedule*,ng=64) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=5) ut_ren@buong_nu(wait,ng=0) cg=0
+   hết đêm: ngày 29 5:30 rollcall_morning | ti_sao@ham(wait,ng=75,HẦM) hai_lo@san_trong(wait*,ng=0) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 29 trước: ngày 29 17:30 bath | ti_sao@san_trong(schedule*,ng=0) hai_lo@san_trong(schedule,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0 cửa(9,21)=I
+   18:30: cửa=i đi về giường: ok=false lý do=không có đường tới (10,17) vùng=san_trong ng=0.0
+   hết tối: ngày 29 21:00 night | ti_sao@san_trong(schedule*,ng=64) hai_lo@buong_nam(wait,ng=0) thay_khai@buong_nam(wait,ng=5) ut_ren@buong_nu(wait,ng=0) cg=0
+   hết đêm: ngày 30 7:00 day30_montage | ti_sao@ham(wait,ng=100,HẦM) hai_lo@buong_nam(wait*,ng=0) thay_khai@buong_nam(wait,ng=5) ut_ren@buong_nu(wait,ng=0) cg=0
+
+=== C. Người chơi tự về buồng TRƯỚC 18:30 (đi bộ trong giờ tắm giặt) ===
+đi: ok=true  mất 6.15s (đồng hồ 17:44), ng=26.0 vùng=buong_nam từ 150
+
+=== D. Đổi nhân vật ban ngày: người vừa rời (Chờ) có được đưa về buồng 18:30 không ===
+ngày 28 17:35 bath | ti_sao@san_trong(wait,ng=0) hai_lo@san_trong(schedule*,ng=0) thay_khai@san_trong(schedule,ng=5) ut_ren@san_trong(schedule,ng=0) cg=0
+ngày 28 18:30 evening | ti_sao@san_trong(wait,ng=0) hai_lo@san_trong(schedule*,ng=0) thay_khai@buong_nam(schedule,ng=5) ut_ren@buong_nu(schedule,ng=0) cg=0
+ngày 28 21:00 night | ti_sao@san_trong(wait,ng=64) hai_lo@san_trong(schedule*,ng=0) thay_khai@buong_nam(wait,ng=5) ut_ren@buong_nu(wait,ng=0) cg=0
+ngày 29 5:30 rollcall_morning | ti_sao@ham(wait,ng=75,HẦM) hai_lo@san_trong(schedule*,ng=65) thay_khai@san_trong(schedule,ng=0) ut_ren@san_trong(schedule,ng=0) cg=1
+   [21:52] lamp: Rọi đèn buồng nam: giường của Tí Sáo trống (+40 Nghi ngờ).
+   [21:52] cellar: Tí Sáo bị đưa vào hầm biệt giam.
+   [21:52] lamp: Rọi đèn buồng nam: giường của Chú Hai Lò trống (+40 Nghi ngờ).
+   [21:52] lamp: Rọi đèn buồng nam giây 4 xong: thiếu 2 người.
+   [22:22] lamp: Rọi đèn buồng nữ giây 8 xong.
+   [3:52] lamp: Rọi đèn buồng nam giây 52 xong.
+   [4:22] lamp: Rọi đèn buồng nữ giây 56 xong.
+   [4:30] alert: Bạn vừa làm Cảnh giác +1: Chú Hai Lò chưa về buồng lúc hết đêm (Cảnh giác 1).
+
+=== E. Huýt sáo: tầm 6 ô, giờ ngủ ×1,5 = 9 ô. Lính sân cách 7,5 ô ===
+cách 5.5 ô: ngày=investigate đêm 28=investigate
+cách 7.5 ô: ngày=idle đêm 28=idle
+cách 8.9 ô: ngày=idle đêm 28=idle

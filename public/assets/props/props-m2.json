@@ -1,0 +1,686 @@
+{
+  "note": "T-054 phần 2. Khung theo tên; vị trí tính bằng ô trên bản đồ `full`, là gợi ý (level-designer chốt).",
+  "sheets": {
+    "tiles-prison-m2": {
+      "file": "tiles/prison-m2.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "count": 59,
+      "frames": {
+        "climb_a": 0,
+        "climb_b": 1,
+        "climb_c": 2,
+        "fence_a": 3,
+        "fence_b": 4,
+        "woodpile_l": 5,
+        "woodpile_m": 6,
+        "woodpile_r": 7,
+        "fence_gap": 8,
+        "fence_scrap_l": 9,
+        "fence_scrap_r": 10,
+        "market_a": 11,
+        "market_b": 12,
+        "market_c": 13,
+        "stall_ganh_0": 14,
+        "stall_ganh_1": 15,
+        "stall_ganh_2": 16,
+        "stall_ganh_3": 17,
+        "stall_la_0": 18,
+        "stall_la_1": 19,
+        "stall_la_2": 20,
+        "stall_la_3": 21,
+        "stall_chu_0": 22,
+        "stall_chu_1": 23,
+        "stall_chu_2": 24,
+        "stall_chu_3": 25,
+        "stall_hoa_0": 26,
+        "stall_hoa_1": 27,
+        "stall_hoa_2": 28,
+        "stall_hoa_3": 29,
+        "stall_chu_dong_0": 30,
+        "stall_chu_dong_1": 31,
+        "stall_chu_dong_2": 32,
+        "stall_chu_dong_3": 33,
+        "alley_barrier": 34,
+        "house_plain": 35,
+        "house_couplet": 36,
+        "house_door": 37,
+        "house_window": 38,
+        "house_family": 39,
+        "post_wall": 40,
+        "post_guard": 41,
+        "hatch_locked": 42,
+        "hatch_open": 43,
+        "w1_brick": 44,
+        "w1_brick_verse": 45,
+        "w1_brick_loose": 46,
+        "w1_fish": 47,
+        "ladder": 48,
+        "lantern_a": 49,
+        "lantern_b": 50,
+        "paper_bits_0": 51,
+        "paper_bits_1": 52,
+        "paper_bits_2": 53,
+        "cloth_shadow": 54,
+        "boat_glow_a": 55,
+        "boat_glow_b": 56,
+        "w1_mark_top": 57,
+        "w1_mark_bottom": 58
+      },
+      "overlayFrames": [
+        "ladder",
+        "lantern_a",
+        "lantern_b",
+        "paper_bits_0",
+        "paper_bits_1",
+        "paper_bits_2",
+        "cloth_shadow",
+        "boat_glow_a",
+        "boat_glow_b",
+        "w1_mark_top",
+        "w1_mark_bottom"
+      ],
+      "origin": [
+        0.5,
+        0.5
+      ]
+    },
+    "props-m2": {
+      "file": "props/props-m2.png",
+      "frameWidth": 24,
+      "frameHeight": 32,
+      "count": 18,
+      "frames": {
+        "hide_jar_idle": 0,
+        "hide_jar_a": 1,
+        "hide_jar_b": 2,
+        "hide_jar_done": 3,
+        "hide_sack_idle": 4,
+        "hide_sack_a": 5,
+        "hide_sack_b": 6,
+        "hide_sack_done": 7,
+        "hide_beam_idle": 8,
+        "hide_beam_a": 9,
+        "hide_beam_b": 10,
+        "hide_beam_done": 11,
+        "writing_desk": 12,
+        "office_desk": 13,
+        "beam_ext": 14,
+        "clothesline": 15,
+        "clothesline_taken": 16,
+        "bamboo_bed": 17
+      },
+      "origin": [
+        0.5,
+        1
+      ]
+    },
+    "props-m2-16": {
+      "file": "props/props-m2-16.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "count": 7,
+      "frames": {
+        "rope_seg": 0,
+        "rope_end": 1,
+        "grapple": 2,
+        "grapple_fly": 3,
+        "bowl_plain": 4,
+        "bowl_fish_a": 5,
+        "bowl_fish_b": 6
+      },
+      "origin": [
+        0.5,
+        0.5
+      ]
+    },
+    "props-tet": {
+      "file": "props/tet-decor.png",
+      "frameWidth": 16,
+      "frameHeight": 32,
+      "count": 15,
+      "frames": {
+        "mai_1": 0,
+        "mai_2": 1,
+        "mai_3": 2,
+        "couplet_1": 3,
+        "couplet_2": 4,
+        "couplet_3": 5,
+        "banh_tet_1": 6,
+        "banh_tet_2": 7,
+        "banh_tet_3": 8,
+        "altar_1": 9,
+        "altar_2": 10,
+        "altar_3": 11,
+        "phao_1": 12,
+        "phao_2": 13,
+        "phao_3": 14
+      },
+      "origin": [
+        0.5,
+        1
+      ],
+      "stepByDay": {
+        "27": 1,
+        "28": 2,
+        "29": 2,
+        "30": 3
+      }
+    },
+    "props-stove": {
+      "file": "props/kitchen-stove.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "count": 4,
+      "origin": [
+        0.5,
+        1
+      ],
+      "anims": {
+        "burn": {
+          "start": 0,
+          "end": 3,
+          "durationsMs": [
+            130,
+            130,
+            130,
+            130
+          ],
+          "repeat": -1
+        }
+      }
+    },
+    "vfx-firecracker-smoke": {
+      "file": "vfx/firecracker-smoke.png",
+      "frameWidth": 32,
+      "frameHeight": 32,
+      "count": 8,
+      "origin": [
+        0.5,
+        0.72
+      ],
+      "anims": {
+        "pop": {
+          "start": 0,
+          "end": 7,
+          "durationsMs": [
+            60,
+            80,
+            90,
+            120,
+            140,
+            160,
+            180,
+            200
+          ],
+          "repeat": 0
+        }
+      }
+    },
+    "vfx-kitchen-steam": {
+      "file": "vfx/kitchen-steam.png",
+      "frameWidth": 16,
+      "frameHeight": 16,
+      "count": 4,
+      "origin": [
+        0.5,
+        1
+      ],
+      "anims": {
+        "rise": {
+          "start": 0,
+          "end": 3,
+          "durationsMs": [
+            180,
+            180,
+            180,
+            180
+          ],
+          "repeat": -1
+        }
+      }
+    },
+    "vfx-ember": {
+      "file": "vfx/ember.png",
+      "frameWidth": 5,
+      "frameHeight": 5,
+      "count": 2,
+      "origin": [
+        0.5,
+        0.5
+      ],
+      "anims": {
+        "glow": {
+          "start": 0,
+          "end": 1,
+          "durationsMs": [
+            420,
+            420
+          ],
+          "repeat": -1
+        }
+      },
+      "layer": "trên lớp tối"
+    },
+    "vfx-lamp-core": {
+      "file": "vfx/lamp-core.png",
+      "frameWidth": 5,
+      "frameHeight": 9,
+      "count": 2,
+      "origin": [
+        0.5,
+        0.5
+      ],
+      "anims": {
+        "flicker": {
+          "start": 0,
+          "end": 1,
+          "durationsMs": [
+            180,
+            140
+          ],
+          "repeat": -1
+        }
+      },
+      "layer": "trên lớp tối, đặt tại anchors.lamp của spr-cai_hua_lamp"
+    },
+    "vfx-searchlight-cone": {
+      "file": "vfx/searchlight-cone.png",
+      "frameWidth": 162,
+      "frameHeight": 52,
+      "count": 1,
+      "origin": [
+        0,
+        0.5
+      ],
+      "reachPx": 160,
+      "angleDeg": 18,
+      "alpha": true,
+      "layer": "lớp sáng, xoay theo angleDeg"
+    },
+    "vfx-lantern-glow": {
+      "file": "vfx/lantern-glow.png",
+      "frameWidth": 80,
+      "frameHeight": 80,
+      "count": 1,
+      "origin": [
+        0.5,
+        0.5
+      ],
+      "radiusPx": 40,
+      "alpha": true,
+      "layer": "lớp sáng, bám theo Cai Hứa"
+    }
+  },
+  "full": {
+    "always": {
+      "16,21": "climb_a",
+      "17,21": "climb_b",
+      "18,21": "climb_c",
+      "36,33": "fence_a",
+      "40,33": "fence_b",
+      "10,21": "w1_brick",
+      "11,21": "w1_brick",
+      "12,21": "w1_brick_verse",
+      "13,21": "w1_brick",
+      "14,21": "w1_fish",
+      "45,13": "hatch_locked"
+    },
+    "days27_29": {
+      "37,33": "woodpile_l",
+      "38,33": "woodpile_m",
+      "39,33": "woodpile_r",
+      "36,34": "market_a",
+      "37,34": "market_a",
+      "38,34": "market_a",
+      "39,34": "market_a",
+      "40,34": "market_a",
+      "41,34": "market_a",
+      "42,34": "market_a",
+      "43,34": "market_a",
+      "44,34": "market_a",
+      "45,34": "market_a",
+      "46,34": "market_a",
+      "47,34": "market_a",
+      "48,34": "market_a",
+      "49,34": "market_a",
+      "50,34": "market_a",
+      "51,34": "market_a",
+      "52,34": "market_a",
+      "53,34": "market_a",
+      "54,34": "market_a",
+      "36,35": "stall_ganh_0",
+      "37,35": "stall_ganh_1",
+      "38,35": "stall_ganh_2",
+      "39,35": "stall_ganh_3",
+      "40,35": "stall_la_0",
+      "41,35": "stall_la_1",
+      "42,35": "stall_la_2",
+      "43,35": "stall_la_3",
+      "44,35": "stall_chu_dong_0",
+      "45,35": "stall_chu_dong_1",
+      "46,35": "stall_chu_dong_2",
+      "47,35": "stall_chu_dong_3",
+      "48,35": "stall_hoa_0",
+      "49,35": "stall_hoa_1",
+      "50,35": "stall_hoa_2",
+      "51,35": "stall_hoa_3",
+      "52,35": "market_a",
+      "53,35": "market_a",
+      "54,35": "market_a",
+      "36,36": "market_a",
+      "37,36": "market_a",
+      "38,36": "market_a",
+      "39,36": "market_a",
+      "40,36": "market_a",
+      "41,36": "market_a",
+      "42,36": "market_a",
+      "43,36": "market_a",
+      "44,36": "market_a",
+      "45,36": "market_a",
+      "46,36": "market_a",
+      "47,36": "market_a",
+      "48,36": "market_a",
+      "49,36": "market_a",
+      "50,36": "market_a",
+      "51,36": "market_a",
+      "52,36": "market_a",
+      "53,36": "market_a",
+      "54,36": "market_a",
+      "36,37": "market_a",
+      "37,37": "market_a",
+      "38,37": "market_a",
+      "39,37": "market_a",
+      "40,37": "market_a",
+      "41,37": "market_a",
+      "42,37": "market_a",
+      "43,37": "market_a",
+      "44,37": "market_a",
+      "45,37": "market_a",
+      "46,37": "market_a",
+      "47,37": "market_a",
+      "48,37": "market_a",
+      "49,37": "market_a",
+      "50,37": "market_a",
+      "51,37": "market_a",
+      "52,37": "market_a",
+      "53,37": "market_a",
+      "54,37": "market_a",
+      "55,34": "alley_barrier",
+      "56,34": "post_wall",
+      "55,35": "alley_barrier",
+      "56,35": "post_wall",
+      "55,36": "alley_barrier",
+      "56,36": "post_wall",
+      "55,37": "alley_barrier",
+      "56,37": "post_wall",
+      "36,38": "house_plain",
+      "37,38": "house_plain",
+      "38,38": "house_plain",
+      "39,38": "house_plain",
+      "40,38": "house_plain",
+      "41,38": "house_window",
+      "42,38": "house_plain",
+      "43,38": "house_plain",
+      "44,38": "house_plain",
+      "45,38": "house_plain",
+      "46,38": "house_plain",
+      "47,38": "house_plain",
+      "48,38": "house_window",
+      "49,38": "house_plain",
+      "50,38": "house_plain",
+      "51,38": "house_plain",
+      "52,38": "house_plain",
+      "53,38": "house_plain",
+      "54,38": "house_plain",
+      "55,38": "house_window",
+      "56,38": "house_plain"
+    },
+    "night30": {
+      "37,33": "fence_scrap_l",
+      "38,33": "fence_gap",
+      "39,33": "fence_scrap_r",
+      "36,34": "market_a",
+      "37,34": "market_c",
+      "38,34": "market_b",
+      "39,34": "market_b",
+      "40,34": "market_a",
+      "41,34": "market_a",
+      "42,34": "market_b",
+      "43,34": "market_b",
+      "44,34": "market_a",
+      "45,34": "market_a",
+      "46,34": "market_c",
+      "47,34": "market_b",
+      "48,34": "market_b",
+      "49,34": "market_a",
+      "50,34": "market_a",
+      "51,34": "market_b",
+      "52,34": "market_b",
+      "53,34": "market_a",
+      "54,34": "market_a",
+      "36,35": "stall_ganh_0",
+      "37,35": "stall_ganh_1",
+      "38,35": "stall_ganh_2",
+      "39,35": "stall_ganh_3",
+      "40,35": "stall_la_0",
+      "41,35": "stall_la_1",
+      "42,35": "stall_la_2",
+      "43,35": "stall_la_3",
+      "44,35": "stall_chu_0",
+      "45,35": "stall_chu_1",
+      "46,35": "stall_chu_2",
+      "47,35": "stall_chu_3",
+      "48,35": "stall_hoa_0",
+      "49,35": "stall_hoa_1",
+      "50,35": "stall_hoa_2",
+      "51,35": "stall_hoa_3",
+      "52,35": "market_a",
+      "53,35": "market_b",
+      "54,35": "market_b",
+      "36,36": "market_a",
+      "37,36": "market_b",
+      "38,36": "market_b",
+      "39,36": "market_a",
+      "40,36": "market_a",
+      "41,36": "market_c",
+      "42,36": "market_b",
+      "43,36": "market_b",
+      "44,36": "market_a",
+      "45,36": "market_a",
+      "46,36": "market_b",
+      "47,36": "market_b",
+      "48,36": "market_a",
+      "49,36": "market_a",
+      "50,36": "market_c",
+      "51,36": "market_b",
+      "52,36": "market_b",
+      "53,36": "market_a",
+      "54,36": "market_a",
+      "36,37": "market_b",
+      "37,37": "market_a",
+      "38,37": "market_a",
+      "39,37": "market_b",
+      "40,37": "market_b",
+      "41,37": "market_a",
+      "42,37": "market_a",
+      "43,37": "market_c",
+      "44,37": "market_b",
+      "45,37": "market_b",
+      "46,37": "market_a",
+      "47,37": "market_a",
+      "48,37": "market_b",
+      "49,37": "market_b",
+      "50,37": "market_a",
+      "51,37": "market_a",
+      "52,37": "market_c",
+      "53,37": "market_b",
+      "54,37": "market_b",
+      "55,34": "alley_barrier",
+      "56,34": "post_wall",
+      "55,35": "alley_barrier",
+      "56,35": "post_guard",
+      "55,36": "alley_barrier",
+      "56,36": "post_wall",
+      "55,37": "alley_barrier",
+      "56,37": "post_wall",
+      "36,38": "house_plain",
+      "37,38": "house_couplet",
+      "38,38": "house_door",
+      "39,38": "house_couplet",
+      "40,38": "house_plain",
+      "41,38": "house_family",
+      "42,38": "house_plain",
+      "43,38": "house_plain",
+      "44,38": "house_couplet",
+      "45,38": "house_door",
+      "46,38": "house_couplet",
+      "47,38": "house_plain",
+      "48,38": "house_family",
+      "49,38": "house_plain",
+      "50,38": "house_plain",
+      "51,38": "house_couplet",
+      "52,38": "house_door",
+      "53,38": "house_couplet",
+      "54,38": "house_plain",
+      "55,38": "house_family",
+      "56,38": "house_plain"
+    },
+    "states": {
+      "45,13": {
+        "normal": "hatch_locked",
+        "open": "hatch_open",
+        "note": "open khi khóa thang đã mở (chìa xưởng)"
+      },
+      "11,21": {
+        "normal": "w1_brick",
+        "solved": "w1_brick_loose",
+        "note": "solved = giải xong W1 (viên sát nền, index 2)"
+      }
+    },
+    "overlays": {
+      "always": {
+        "45,14": "ladder",
+        "37,31": "cloth_shadow"
+      },
+      "night30": {
+        "42,36": "lantern_a",
+        "47,36": "lantern_a",
+        "53,34": "lantern_a",
+        "40,1": "boat_glow_a"
+      },
+      "anims": {
+        "lantern": [
+          "lantern_a",
+          "lantern_b"
+        ],
+        "boat_glow": [
+          "boat_glow_a",
+          "boat_glow_b"
+        ]
+      },
+      "depthNote": "lantern treo trên đầu người: vẽ TRÊN nhân vật; cloth_shadow, boat_glow, paper_bits: dưới nhân vật. boat_glow tắt cùng boat_light_off",
+      "paperBits": [
+        "paper_bits_0",
+        "paper_bits_1",
+        "paper_bits_2"
+      ]
+    },
+    "props": [
+      {
+        "sheet": "props-m2",
+        "key": "hide_jar_idle",
+        "states": [
+          "hide_jar_a",
+          "hide_jar_b",
+          "hide_jar_done"
+        ],
+        "at": {
+          "x": 54,
+          "y": 24
+        },
+        "searchFrom": {
+          "x": 53,
+          "y": 24
+        },
+        "guardAnim": "search_side",
+        "who": "tu_keo"
+      },
+      {
+        "sheet": "props-m2",
+        "key": "hide_sack_idle",
+        "states": [
+          "hide_sack_a",
+          "hide_sack_b",
+          "hide_sack_done"
+        ],
+        "at": {
+          "x": 62,
+          "y": 24
+        },
+        "searchFrom": {
+          "x": 62,
+          "y": 25
+        },
+        "guardAnim": "search_up",
+        "who": "do_luong"
+      },
+      {
+        "sheet": "props-m2",
+        "key": "hide_beam_idle",
+        "states": [
+          "hide_beam_a",
+          "hide_beam_b",
+          "hide_beam_done"
+        ],
+        "at": {
+          "x": 51,
+          "y": 19
+        },
+        "searchFrom": {
+          "x": 51,
+          "y": 20
+        },
+        "guardAnim": "search_high_up",
+        "who": "nam_cuoi",
+        "note": "beam_ext đặt nối hai bên"
+      },
+      {
+        "sheet": "props-m2",
+        "key": "clothesline",
+        "states": [
+          "clothesline_taken"
+        ],
+        "at": {
+          "x": 36,
+          "y": 30
+        },
+        "note": "taken sau khi lấy dây phơi (P6)"
+      },
+      {
+        "sheet": "props-m2",
+        "key": "writing_desk",
+        "at": {
+          "x": 12,
+          "y": 15
+        }
+      },
+      {
+        "sheet": "props-m2",
+        "key": "bamboo_bed",
+        "at": {
+          "x": 41.5,
+          "y": 24
+        }
+      },
+      {
+        "sheet": "props-stove",
+        "anim": "burn",
+        "at": {
+          "x": 59,
+          "y": 30
+        }
+      }
+    ]
+  }
+}

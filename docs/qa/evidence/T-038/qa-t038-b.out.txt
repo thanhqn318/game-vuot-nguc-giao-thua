@@ -1,0 +1,21 @@
+ngày 27 cg2 seed111 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 27 cg2 seed111 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 27 cg2 seed112 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 27 cg2 seed112 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 27 cg2 seed113 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 27 cg2 seed113 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 28 cg2 seed111 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 28 cg2 seed111 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 28 cg2 seed112 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 28 cg2 seed112 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 28 cg2 seed113 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 28 cg2 seed113 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 29 cg2 seed111 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 29 cg2 seed111 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 29 cg2 seed112 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 29 cg2 seed112 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+ngày 29 cg2 seed113 11:01 meal: reinforce_t2 lộ trình R_T2_san kẹt ở ô (28,29) wp#1 idle
+ngày 29 cg2 seed113 18:32 evening: reinforce_t2 lộ trình R_T2_sansau kẹt ở ô (27,12) wp#1 idle
+Trò chuyện 11:10: cảnh đang chạy=true bong bóng=; bấm T: 670.2→720.1 (work_afternoon); cảnh còn=true
+Trò chuyện 17:35: cảnh đang chạy=false bong bóng=Chỉ Trò chuyện vào giờ cơm hoặc tối.; bấm T: 1055.3→1110.1 (evening); cảnh còn=false
+Trò chuyện 18:40: cảnh đang chạy=true bong bóng=; bấm T: 1120.3→1140.1 (evening); cảnh còn=true

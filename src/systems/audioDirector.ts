@@ -4,6 +4,7 @@ import { NIGHT30_FULL } from '../data/night30';
 import { KNOCK_RULES } from '../data/puzzles';
 import { ROLLCALL_RULES } from '../data/schedule';
 import { loadSettings } from '../data/settings';
+import { getRustleTick } from '../sim/full/informer';
 import { buildKnockPlayback } from '../sim/knockSchedule';
 import { canHearKnockEntry } from '../sim/storyEvents';
 import { ActorId, GameState } from '../sim/types';
@@ -35,6 +36,8 @@ export class AudioDirector {
   private prevCluesCount = 0;
   private prevTotalSuspicion = 0;
   private prevPauseUids = new Set<string>();
+  /** T-039: lính đang nằm vì Vật ngã (phát `sfx-takedown` một lần lúc ngã). */
+  private prevDownedUids = new Set<string>();
   private lastUncoveredFlash = 0;
   private lastPingIdSeen = 0;
   private loudBurstMs = 0;
@@ -47,6 +50,7 @@ export class AudioDirector {
   constructor(private scene: Phaser.Scene, initState: GameState) {
     this.lastPhase = initState.phase;
     this.prevCluesCount = initState.cluesRead.length;
+    this.lastRustleTick = getRustleTick(initState) ?? -1;
     this.prevTotalSuspicion = Object.values(initState.actors).reduce((s, a) => s + a.suspicion, 0);
     if (initState.knockState.recentWords.length > 0) {
       this.lastKnockTick = initState.knockState.recentWords[initState.knockState.recentWords.length - 1].tick;
@@ -237,6 +241,15 @@ export class AudioDirector {
     }
     this.prevPauseUids = curPauseUids;
 
+    const curDownedUids = new Set(state.enemies.filter((e) => e.alertState === 'downed').map((e) => e.uid));
+    for (const uid of curDownedUids) {
+      if (!this.prevDownedUids.has(uid)) {
+        this.playOne('sfx-takedown', { volume: 1.0 });
+        break;
+      }
+    }
+    this.prevDownedUids = curDownedUids;
+
     if (this.knockTapQueue.length > 0) {
       const nextQueue: typeof this.knockTapQueue = [];
       for (const item of this.knockTapQueue) {
@@ -272,9 +285,10 @@ export class AudioDirector {
       }
     }
 
-    const lastEavesLog = [...state.logs].reverse().find((l) => l.tag === 'eavesdrop');
-    if (lastEavesLog && lastEavesLog.tick !== this.lastRustleTick && state.eavesdropMeter > 50) {
-      this.lastRustleTick = lastEavesLog.tick;
+    // T-045 #8: sự kiện "xột xoạt" (máy khách nhận tick qua snapshot, không nhận thanh ẩn).
+    const rustleTick = getRustleTick(state);
+    if (rustleTick !== null && rustleTick !== this.lastRustleTick) {
+      this.lastRustleTick = rustleTick;
       this.playOne('sfx-rustle', { volume: 0.9, detune: Math.round((Math.random() * 2 - 1) * 100) });
     }
 

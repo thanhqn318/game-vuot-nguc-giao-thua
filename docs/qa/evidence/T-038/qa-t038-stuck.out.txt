@@ -1,0 +1,1 @@
+Tổng patrol_stuck: 0

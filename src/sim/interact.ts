@@ -1,14 +1,26 @@
 import { AI_RULES } from '../data/ai';
-import { CHARACTERS, FOOT_HITBOX, MOVE_NOISE } from '../data/characters';
+import { CHARACTERS, CLIMB_RULES, FOOT_HITBOX, MOVE_NOISE } from '../data/characters';
 import { DAILY_LIMITS, INTERACT_RULES, ITEMS, RECIPES, STASH_CAPACITIES } from '../data/items';
 import { FULL_REINFORCEMENTS, FULL_TILE_SCHEDULE, FULL_TIMED_GUARDS } from '../data/levelsFull';
 import { M1_REINFORCEMENTS, M1_TILE_SCHEDULE, M1_TIMED_GUARDS } from '../data/levelsM1';
 import { KNOCK_HINTS } from '../data/knockInput';
 import { W3_STORY } from '../data/puzzles';
 import { safeSpotForLevel, VISIT_ROOM } from '../data/schedule';
+import { NIGHT_PATH_B_LINES } from '../data/storyFull';
 import { SEARCH_RULES, SUSPICION } from '../data/suspicion';
-import { getLevel, InteractableDef, pxToTile, rectHitsSolid, TILE, tileCenterPx, tileCharAt } from './level';
+import {
+  ClimbSpot,
+  findClimbSpot,
+  getLevel,
+  InteractableDef,
+  pxToTile,
+  rectHitsSolid,
+  TILE,
+  tileCenterPx,
+  tileCharAt,
+} from './level';
 import { MetricSink } from './metrics';
+import { appendTrailPoint } from './movement';
 import { controllerOf, makeEnemyFromSpawn } from './state';
 import {
   canTeachKnock,
@@ -27,6 +39,16 @@ import {
   startNight30WindowAction,
   updateNight30FileBusy,
 } from './night30';
+import {
+  checkKhaiWriteBusy,
+  finishKhaiWrite,
+  getKhaiWritePrompt,
+  isKhaiWriteAction,
+  markPuzzleOpened,
+  tryStartKhaiWrite,
+} from './full/khai';
+import { onEnterPhaseFull } from './full/day';
+import { completeBowlClue } from './full/informer';
 import {
   ActorId,
   ActorState,
@@ -118,6 +140,8 @@ export function increaseCanhGiac(
   reason: string,
   log?: LogFn
 ): void {
+  // T-038 #3: có sự kiện tăng Cảnh giác hôm nay (kể cả khi đã ở mức 2) → sáng mai không giảm. Chỉ bản full (giữ hash M1).
+  if (!state.isM1 && delta > 0) state.canhGiacRaisedToday = true;
   const next = Math.min(2, state.canhGiac + delta) as 0 | 1 | 2;
   if (next === state.canhGiac) return;
   state.canhGiac = next;
@@ -137,10 +161,10 @@ export function syncScheduledWorld(state: GameState, dtMs: number, log?: LogFn):
     const h3NuKey = state.isM1 ? '9,16' : '9,24';
     for (const s of tileSched) {
       const k = `${s.at.x},${s.at.y}`;
-      const active =
-        state.clockMinutes >= s.fromMinutes &&
-        state.clockMinutes < s.toMinutes &&
-        (k !== '29,33' && k !== '29,25' ? true : state.day === 28);
+      // T-038 (T-036a #11): bản full đọc trường `days` của lịch ô; M1 giữ nguyên luật cũ (giữ hash).
+      const days = (s as { days?: readonly number[] }).days;
+      const dayOk = state.isM1 ? (k !== '29,33' && k !== '29,25' ? true : state.day === 28) : !days || days.includes(state.day);
+      const active = state.clockMinutes >= s.fromMinutes && state.clockMinutes < s.toMinutes && dayOk;
       if (active) {
         if (state.h3Active && (k === h3NamKey || k === h3NuKey)) {
           state.tileOverrides[k] = 'I';
@@ -167,15 +191,22 @@ export function syncScheduledWorld(state: GameState, dtMs: number, log?: LogFn):
         }
       }
     } else {
+      // T-038 #7: một lính có thể có nhiều khung giờ (thư ký 6–10 và 11–18). Có mặt khi BẤT KỲ khung nào đang mở —
+      // trước đây khung sau xóa luôn lính khung trước vừa sinh, nên sáng 28–29 không bao giờ có thư ký.
+      const wanted: Record<string, (typeof FULL_TIMED_GUARDS)[number]['spawn'] | null> = {};
       for (const tg of FULL_TIMED_GUARDS) {
         const active =
           tg.days.includes(state.day) &&
           state.clockMinutes >= tg.fromMinutes &&
           state.clockMinutes < tg.toMinutes;
-        const idx = state.enemies.findIndex((e) => e.uid === tg.spawn.uid);
-        if (active && idx === -1) {
-          state.enemies.push(makeEnemyFromSpawn(tg.spawn, false));
-        } else if (!active && idx !== -1) {
+        if (active) wanted[tg.spawn.uid] = wanted[tg.spawn.uid] ?? tg.spawn;
+        else if (!(tg.spawn.uid in wanted)) wanted[tg.spawn.uid] = null;
+      }
+      for (const [uid, spawn] of Object.entries(wanted)) {
+        const idx = state.enemies.findIndex((e) => e.uid === uid);
+        if (spawn && idx === -1) {
+          state.enemies.push(makeEnemyFromSpawn(spawn, false));
+        } else if (!spawn && idx !== -1) {
           state.enemies.splice(idx, 1);
         }
       }
@@ -320,8 +351,8 @@ export function triggerCaughtAction(state: GameState, actor: ActorState, log?: L
 export function triggerForbiddenSeen(state: GameState, actor: ActorState, log?: LogFn): void {
   if (actor.inCellar || actor.escort || actor.caughtNight30) return;
   if (state.phase === 'night30') {
+    // T-039 #6 (GDD 7.3): bị bắt KHÔNG bật `co_nguoi_bi_thuong` — chỉ Vật ngã bật cờ này (full/khai.ts).
     actor.caughtNight30 = true;
-    state.flags.co_nguoi_bi_thuong = true;
     sendToCellar(state, actor, log);
     log?.(state, 'night30', `${CHARACTERS[actor.id].name} bị bắt trong Đêm 30!`);
     return;
@@ -442,6 +473,9 @@ export function onEnterPhase(state: GameState, newPhase: PhaseId, log?: LogFn): 
         }
       }
     }
+  } else if (state.levelId === 'full') {
+    // T-038 #11, #2: tăng cường đổi lộ trình theo giai đoạn, AI về buồng 18:30, R1 lúc 21:00, đặt lại rọi đèn (full/day.ts).
+    onEnterPhaseFull(state, newPhase, log);
   }
 
   // 3. Điểm danh (5:30, 17:00) & Khám người 17:00
@@ -626,6 +660,67 @@ export function tryPushCrate(
   return false;
 }
 
+/* ---------------- Leo mép mái có chỗ bám `^` (T-047a #20, D26 ý 4) ---------------- */
+
+function climbSpotFor(state: GameState, actor: ActorState): ClimbSpot | null {
+  return findClimbSpot(getLevel(state.levelId), state, actor, CLIMB_RULES.entryReachPx, FOOT_HITBOX.w, FOOT_HITBOX.h);
+}
+
+/** Ô đáp đứng được và không có ai (nhân vật hay lính) trong ô. */
+function isClimbLandingFree(state: GameState, actor: ActorState, spot: ClimbSpot): boolean {
+  if (!spot.landOpen) return false;
+  const inLandTile = (p: { x: number; y: number }): boolean => {
+    const t = pxToTile(p.x, p.y);
+    return t.x === spot.land.x && t.y === spot.land.y;
+  };
+  return !Object.values(state.actors).some((a) => a.id !== actor.id && inLandTile(a)) && !state.enemies.some(inLandTile);
+}
+
+function sayClimbBlocked(actor: ActorState): void {
+  actor.bubble = { text: CLIMB_RULES.blockedBubble, remainingMs: CLIMB_RULES.blockedBubbleMs };
+}
+
+/** Bấm E khi đang quay mặt vào ô `^`. Trả true khi Út bắt đầu leo. */
+function startClimb(state: GameState, actor: ActorState, spot: ClimbSpot): boolean {
+  if (!CHARACTERS[actor.id].canClimb) {
+    actor.bubble = { text: NIGHT_PATH_B_LINES.climbOnlyUt, remainingMs: CLIMB_RULES.onlyUtBubbleMs };
+    return false;
+  }
+  if (!isClimbLandingFree(state, actor, spot)) {
+    sayClimbBlocked(actor);
+    return false;
+  }
+  actor.busyActionId = 'climb';
+  actor.busyProgressMs = 0;
+  actor.busyTargetMs = CLIMB_RULES.durationMs;
+  actor.busyMeta = { action: 'climb', tx: spot.wall.x, ty: spot.wall.y };
+  return true;
+}
+
+/**
+ * Leo xong: sang tâm ô đáp. Suốt lúc leo Út vẫn ở ô đứng (lính thấy, nghe ở đó) nên hủy giữa chừng không phải trả về đâu.
+ * Vệt bước ghi `cut` ở ô đứng: người đang Theo không qua được.
+ */
+function finishClimb(state: GameState, actor: ActorState, log?: LogFn): void {
+  const spot = climbSpotFor(state, actor);
+  if (!spot || !isClimbLandingFree(state, actor, spot)) {
+    sayClimbBlocked(actor);
+    return;
+  }
+  appendTrailPoint(actor, actor.x, actor.y, true);
+  const p = tileCenterPx(spot.land);
+  actor.x = p.x;
+  actor.y = p.y;
+  log?.(state, 'climb', `${CHARACTERS[actor.id].name} leo qua mép mái (${spot.wall.x},${spot.wall.y}).`);
+}
+
+/** Đang leo mà không còn ai cầm (đổi nhân vật, rớt mạng) = thả E: hủy, đứng nguyên chỗ. Chui thì khác: tự chạy hết. */
+export function cancelUnheldClimbs(state: GameState): void {
+  for (const actor of Object.values(state.actors)) {
+    if (actor.busyActionId === 'climb' && controllerOf(state, actor.id) === null) cancelBusy(actor, false);
+  }
+}
+
 /* ---------------- Gợi ý nút E & Hành động giữ E ---------------- */
 
 function findLockedIronDoorNear(state: GameState, actor: ActorState): { tx: number; ty: number } | null {
@@ -686,6 +781,12 @@ export function getInteractPrompt(
     return { label, x: actor.x, y: actor.y, w: 20, h: 20 };
   }
 
+  const climb = climbSpotFor(state, actor);
+  if (climb && CHARACTERS[actor.id].canClimb && isClimbLandingFree(state, actor, climb)) {
+    const p = tileCenterPx(climb.wall);
+    return { label: CLIMB_RULES.promptLabel, x: p.x, y: p.y, w: 20, h: 20 };
+  }
+
   if (canTeachKnock(state, actor)) {
     return { label: '[E] Học gõ Ai/Đâu', x: actor.x, y: actor.y, w: 20, h: 20 };
   }
@@ -707,6 +808,12 @@ export function getInteractPrompt(
       const p = tileCenterPx({ x: door.tx, y: door.ty });
       return { label: '[E] Mở khóa', x: p.x, y: p.y, w: 20, h: 20 };
     }
+  }
+
+  // T-039 #3: Khải ở bàn viết buồng nam / bàn góc nhà ăn — nhãn nói đúng việc sẽ viết khi giữ E.
+  if (!state.isM1 && actor.id === 'thay_khai') {
+    const wp = getKhaiWritePrompt(state, actor);
+    if (wp) return wp;
   }
 
   const near = findNearestInteractable(state, actor);
@@ -744,6 +851,10 @@ export function startHoldInteract(
   if (startNight30WindowAction(state, actor, player, metrics)) {
     return true;
   }
+
+  // 0. Quay mặt vào mép mái `^`: Út Leo, người khác chỉ có bong bóng.
+  const climb = climbSpotFor(state, actor);
+  if (climb) return startClimb(state, actor, climb);
 
   // 0a. Học gõ "Ai", "Đâu" từ Út (12:00–14:00 tại xưởng, N0)
   if (canTeachKnock(state, actor)) {
@@ -800,6 +911,11 @@ export function startHoldInteract(
     }
   }
 
+  // T-039 #3: Khải Đọc & viết (giữ E ở bàn viết buồng nam / bàn góc nhà ăn; thả là hủy, không cộng dồn).
+  if (!state.isM1 && actor.id === 'thay_khai' && tryStartKhaiWrite(state, actor, player, undefined, metrics)) {
+    return true;
+  }
+
   const near = findNearestInteractable(state, actor);
   if (!near) return false;
 
@@ -809,6 +925,8 @@ export function startHoldInteract(
   }
 
   if (near.kind === 'lore') {
+    // T-039 #4: đọc vè W1 = lần đầu mở câu đố (mốc 60/120/180 s của gợi ý).
+    if (!state.isM1 && near.id === 'ca_khac_w1') markPuzzleOpened(state, 'W1');
     actor.bubble = { text: 'Hình cá khắc — đã mở sổ cá W1.', remainingMs: 1800 };
     return false;
   }
@@ -1035,7 +1153,9 @@ function isHoldRequiredAction(action: string, meta?: BusyMeta): boolean {
     action === 'teach_knock' ||
     action === 'file_bars' ||
     action === 'lift_bars' ||
-    action === 'climb_window'
+    action === 'climb_window' ||
+    action === 'climb' ||
+    isKhaiWriteAction(action)
   );
 }
 
@@ -1084,6 +1204,19 @@ export function updateBusyAction(
     actor.bubble = { text: 'Đứng gần Út ở xưởng để học gõ.', remainingMs: 1500 };
     return;
   }
+  // T-039 #3: viết thư cần người giữ giấy trong tầm suốt lúc viết; đồ của R5 phải còn trong túi.
+  if (isKhaiWriteAction(action) && !checkKhaiWriteBusy(state, actor)) {
+    cancelBusy(actor, false);
+    return;
+  }
+  // Út bị đưa đi chỗ khác giữa lúc leo (điểm danh 17:00…) → hủy, không nhảy lên mái từ chỗ mới.
+  if (action === 'climb') {
+    const spot = climbSpotFor(state, actor);
+    if (!spot || spot.wall.x !== meta.tx || spot.wall.y !== meta.ty) {
+      cancelBusy(actor, false);
+      return;
+    }
+  }
   if (meta.interactId) {
     const level = getLevel(state.levelId);
     const def = level.interactables.find((i) => i.id === meta.interactId);
@@ -1102,6 +1235,8 @@ export function updateBusyAction(
     actor.noiseLevel = MOVE_NOISE.walk;
   } else if (action === 'teach_knock') {
     actor.noiseLevel = MOVE_NOISE.idle;
+  } else if (action === 'climb') {
+    actor.noiseLevel = CLIMB_RULES.noiseLevel;
   }
 
   actor.busyProgressMs = Math.min(actor.busyTargetMs, actor.busyProgressMs + dtMs);
@@ -1129,6 +1264,16 @@ function finishBusyAction(
   log?: LogFn
 ): void {
   if (completeNight30BarAction(state, actor, action, log)) {
+    return;
+  }
+
+  if (isKhaiWriteAction(action)) {
+    finishKhaiWrite(state, actor, meta, log);
+    return;
+  }
+
+  if (action === 'climb') {
+    finishClimb(state, actor, log);
     return;
   }
 
@@ -1237,6 +1382,7 @@ function finishBusyAction(
   }
 
   if (action === 'clue') {
+    if (!state.isM1) return completeBowlClue(state, actor, log); // T-045 #4: chữ của kẻ thật, chỉ tới máy người đọc
     if (!state.cluesRead.includes('clue_1')) state.cluesRead.push('clue_1');
     actor.bubble = { text: 'Đọc mảnh giấy dưới bát.', remainingMs: 2000 };
     log?.(state, 'clue', `${CHARACTERS[actor.id].name} đọc manh mối dưới bát cơm.`);
@@ -1275,7 +1421,8 @@ function finishBusyAction(
       if (idx !== -1) {
         actor.storyItems.splice(idx, 1);
         state.flags.nho_gui_tin = true;
-        log?.(state, 'story', 'Đã gửi thư về cho mạ trong buổi thăm!');
+        // T-045 F2: mục tiêu bí mật của Tí — tag `rieng` không gửi tới máy khách (net/snapshot.ts).
+        log?.(state, 'rieng', 'Đã gửi thư về cho mạ trong buổi thăm!');
       }
       return;
     }

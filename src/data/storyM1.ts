@@ -76,6 +76,19 @@ export const HAI_LO_PRIVATE_SCENE = {
   ],
   khaiReply: 'HAI LÒ: "Đường mái. Ra tường biển. Lúc pháo nổ." — CAI HỨA: "Rứa là chú thương vợ con. Về buồng đi."',
   imReply: 'HAI LÒ: (nhìn xuống sàn, không nói) — CAI HỨA: "Chú nghĩ lại đi. Tết còn dài, mà ba năm còn dài hơn."',
+  /**
+   * T-063: `khaiReply`, `imReply` dài hơn 80 ký tự (100, 101). Bản tách 2 khung, cùng chữ, cùng ý,
+   * cùng dạng tiền tố "TÊN: " như `frames` (bỏ ngoặc kép). Giao diện chuyển sang hai mảng này rồi mới bỏ hai chuỗi cũ.
+   * Chỉ giao diện đọc (t006Panels), không ảnh hưởng hash replay M1.
+   */
+  khaiReplyFrames: [
+    'HAI LÒ: Đường mái. Ra tường biển. Lúc pháo nổ.',
+    'CAI HỨA: Rứa là chú thương vợ con. Về buồng đi.',
+  ],
+  imReplyFrames: [
+    'HAI LÒ: (nhìn xuống sàn, không nói)',
+    'CAI HỨA: Chú nghĩ lại đi. Tết còn dài, mà ba năm còn dài hơn.',
+  ],
 } as const;
 
 /** Hội ý H3 rút gọn lúc 19:00 tối 28 (GDD §5.7, §13 M1, story §7.2.e). */

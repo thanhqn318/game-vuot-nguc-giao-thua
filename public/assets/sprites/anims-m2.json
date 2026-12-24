@@ -1,0 +1,1571 @@
+{
+  "suspect_m2": {
+    "texture": "spr-suspect_m2",
+    "file": "sprites/suspect_m2.png",
+    "label": "Tư Kéo",
+    "pairsWith": "spr-suspect",
+    "note": "Thay hẳn spr-suspect ở bản full (cùng tên hoạt ảnh)",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 29,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 8,
+        "durationsMs": [
+          90,
+          90,
+          90,
+          90,
+          110,
+          160,
+          180
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          2,
+          4,
+          6
+        ],
+        "cycleMs": 810
+      },
+      "idle_up": {
+        "start": 9,
+        "end": 10,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 11,
+        "end": 17,
+        "durationsMs": [
+          90,
+          90,
+          90,
+          90,
+          110,
+          160,
+          180
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          11,
+          13,
+          15
+        ],
+        "cycleMs": 810
+      },
+      "idle_side": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 20,
+        "end": 26,
+        "durationsMs": [
+          90,
+          90,
+          90,
+          90,
+          110,
+          160,
+          180
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          20,
+          22,
+          24
+        ],
+        "cycleMs": 810
+      },
+      "listen": {
+        "start": 27,
+        "end": 28,
+        "durationsMs": [
+          260,
+          260
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "suspect_b_m2": {
+    "texture": "spr-suspect_b_m2",
+    "file": "sprites/suspect_b_m2.png",
+    "label": "Ông Đồ Lương",
+    "pairsWith": "spr-suspect_b",
+    "note": "Thay hẳn spr-suspect_b ở bản full",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 20,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          150,
+          150,
+          210,
+          160
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          2,
+          3
+        ],
+        "cycleMs": 670
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          150,
+          150,
+          210,
+          160
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          8,
+          9
+        ],
+        "cycleMs": 670
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          150,
+          150,
+          210,
+          160
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          14,
+          15
+        ],
+        "cycleMs": 670
+      },
+      "listen": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          260,
+          260
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "suspect_c_m2": {
+    "texture": "spr-suspect_c_m2",
+    "file": "sprites/suspect_c_m2.png",
+    "label": "Năm Cười",
+    "pairsWith": "spr-suspect_c",
+    "note": "Thay hẳn spr-suspect_c ở bản full",
+    "frameWidth": 16,
+    "frameHeight": 24,
+    "frames": 29,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 8,
+        "durationsMs": [
+          100,
+          100,
+          100,
+          100,
+          190,
+          200,
+          260
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          2,
+          4,
+          6
+        ],
+        "cycleMs": 1050
+      },
+      "idle_up": {
+        "start": 9,
+        "end": 10,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 11,
+        "end": 17,
+        "durationsMs": [
+          100,
+          100,
+          100,
+          100,
+          190,
+          200,
+          260
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          11,
+          13,
+          15
+        ],
+        "cycleMs": 1050
+      },
+      "idle_side": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 20,
+        "end": 26,
+        "durationsMs": [
+          100,
+          100,
+          100,
+          100,
+          190,
+          200,
+          260
+        ],
+        "repeat": -1,
+        "tapFrames": [
+          20,
+          22,
+          24
+        ],
+        "cycleMs": 1050
+      },
+      "listen": {
+        "start": 27,
+        "end": 28,
+        "durationsMs": [
+          260,
+          260
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "ti_sao_m2": {
+    "texture": "spr-ti_sao_m2",
+    "file": "sprites/ti_sao_m2.png",
+    "label": "Tí Sáo",
+    "pairsWith": "spr-ti_sao",
+    "note": "Hoạt ảnh kỹ năng, dùng kèm spr-ti_sao",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 11,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "whistle_down": {
+        "start": 0,
+        "end": 2,
+        "durationsMs": [
+          120,
+          120,
+          460
+        ],
+        "repeat": 0
+      },
+      "whistle_side": {
+        "start": 3,
+        "end": 5,
+        "durationsMs": [
+          120,
+          120,
+          460
+        ],
+        "repeat": 0
+      },
+      "hook_up": {
+        "start": 6,
+        "end": 8,
+        "durationsMs": [
+          500,
+          300,
+          600
+        ],
+        "repeat": 0,
+        "hold": "lặp khung cuối tới khi hết 2000 ms"
+      },
+      "rope_slide": {
+        "start": 9,
+        "end": 10,
+        "durationsMs": [
+          220,
+          220
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "hai_lo_m2": {
+    "texture": "spr-hai_lo_m2",
+    "file": "sprites/hai_lo_m2.png",
+    "label": "Chú Hai Lò",
+    "pairsWith": "spr-hai_lo",
+    "note": "Hoạt ảnh kỹ năng, dùng kèm spr-hai_lo",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 13,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "lift_side": {
+        "start": 0,
+        "end": 2,
+        "durationsMs": [
+          260,
+          200,
+          200
+        ],
+        "repeat": -1
+      },
+      "lift_done_side": {
+        "start": 3,
+        "end": 3,
+        "durationsMs": [
+          400
+        ],
+        "repeat": 0
+      },
+      "takedown_side": {
+        "start": 4,
+        "end": 7,
+        "durationsMs": [
+          180,
+          160,
+          260,
+          700
+        ],
+        "repeat": 0
+      },
+      "hook_up": {
+        "start": 8,
+        "end": 10,
+        "durationsMs": [
+          500,
+          300,
+          600
+        ],
+        "repeat": 0,
+        "hold": "lặp khung cuối tới khi hết 2000 ms"
+      },
+      "rope_slide": {
+        "start": 11,
+        "end": 12,
+        "durationsMs": [
+          220,
+          220
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "thay_khai_m2": {
+    "texture": "spr-thay_khai_m2",
+    "file": "sprites/thay_khai_m2.png",
+    "label": "Thầy Khải",
+    "pairsWith": "spr-thay_khai",
+    "note": "Hoạt ảnh kỹ năng, dùng kèm spr-thay_khai",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 17,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "talk_down": {
+        "start": 0,
+        "end": 3,
+        "durationsMs": [
+          260,
+          180,
+          260,
+          200
+        ],
+        "repeat": -1
+      },
+      "talk_side": {
+        "start": 4,
+        "end": 7,
+        "durationsMs": [
+          260,
+          180,
+          260,
+          200
+        ],
+        "repeat": -1
+      },
+      "write_down": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          220,
+          220,
+          220,
+          420
+        ],
+        "repeat": -1
+      },
+      "hook_up": {
+        "start": 12,
+        "end": 14,
+        "durationsMs": [
+          500,
+          300,
+          600
+        ],
+        "repeat": 0,
+        "hold": "lặp khung cuối tới khi hết 2000 ms"
+      },
+      "rope_slide": {
+        "start": 15,
+        "end": 16,
+        "durationsMs": [
+          220,
+          220
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "ut_ren_m2": {
+    "texture": "spr-ut_ren_m2",
+    "file": "sprites/ut_ren_m2.png",
+    "label": "Út Rèn",
+    "pairsWith": "spr-ut_ren",
+    "note": "Hoạt ảnh kỹ năng, dùng kèm spr-ut_ren",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 15,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "pick_side": {
+        "start": 0,
+        "end": 2,
+        "durationsMs": [
+          320,
+          260,
+          320
+        ],
+        "repeat": -1
+      },
+      "pick_up": {
+        "start": 3,
+        "end": 5,
+        "durationsMs": [
+          320,
+          260,
+          320
+        ],
+        "repeat": -1
+      },
+      "climb_up": {
+        "start": 6,
+        "end": 9,
+        "durationsMs": [
+          350,
+          400,
+          400,
+          350
+        ],
+        "repeat": 0
+      },
+      "hook_up": {
+        "start": 10,
+        "end": 12,
+        "durationsMs": [
+          500,
+          300,
+          600
+        ],
+        "repeat": 0,
+        "hold": "lặp khung cuối tới khi hết 2000 ms"
+      },
+      "rope_slide": {
+        "start": 13,
+        "end": 14,
+        "durationsMs": [
+          220,
+          220
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "guard_m2": {
+    "texture": "spr-guard_m2",
+    "file": "sprites/guard_m2.png",
+    "label": "Lính",
+    "pairsWith": "spr-guard",
+    "note": "Ngã, nằm, lục đồ; dùng kèm spr-guard",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 19,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "fall_side": {
+        "start": 0,
+        "end": 2,
+        "durationsMs": [
+          160,
+          240,
+          260
+        ],
+        "repeat": 0
+      },
+      "lie_side": {
+        "start": 3,
+        "end": 4,
+        "durationsMs": [
+          700,
+          700
+        ],
+        "repeat": -1
+      },
+      "getup_side": {
+        "start": 5,
+        "end": 7,
+        "durationsMs": [
+          500,
+          350,
+          350
+        ],
+        "repeat": 0
+      },
+      "search_side": {
+        "start": 8,
+        "end": 10,
+        "durationsMs": [
+          180,
+          180,
+          180
+        ],
+        "repeat": -1
+      },
+      "search_end_side": {
+        "start": 11,
+        "end": 12,
+        "durationsMs": [
+          350,
+          500
+        ],
+        "repeat": 0
+      },
+      "search_up": {
+        "start": 13,
+        "end": 15,
+        "durationsMs": [
+          180,
+          180,
+          180
+        ],
+        "repeat": -1
+      },
+      "search_high_up": {
+        "start": 16,
+        "end": 18,
+        "durationsMs": [
+          200,
+          200,
+          200
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "cai_hua_lamp": {
+    "texture": "spr-cai_hua_lamp",
+    "file": "sprites/cai_hua_lamp.png",
+    "label": "Cai Hứa, đèn bão",
+    "pairsWith": "spr-cai_hua",
+    "note": "Thay spr-cai_hua ở đêm 30",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 22,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "alert_q": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          250,
+          250
+        ],
+        "repeat": -1
+      },
+      "alert_x": {
+        "start": 20,
+        "end": 21,
+        "durationsMs": [
+          160,
+          400
+        ],
+        "repeat": 0
+      }
+    },
+    "anchors": {
+      "lamp": [
+        [
+          2,
+          26
+        ],
+        [
+          2,
+          27
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          3,
+          25
+        ],
+        [
+          2,
+          26
+        ],
+        [
+          2,
+          25
+        ],
+        [
+          20,
+          26
+        ],
+        [
+          20,
+          27
+        ],
+        [
+          20,
+          26
+        ],
+        [
+          21,
+          25
+        ],
+        [
+          20,
+          26
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          20,
+          26
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          21,
+          24
+        ],
+        [
+          20,
+          25
+        ],
+        [
+          20,
+          24
+        ],
+        [
+          2,
+          24
+        ],
+        [
+          2,
+          23
+        ],
+        [
+          2,
+          27
+        ],
+        [
+          2,
+          16
+        ]
+      ]
+    }
+  },
+  "bay_than_day": {
+    "texture": "spr-bay_than_day",
+    "file": "sprites/bay_than_day.png",
+    "label": "Bảy Thận, ngày 28–29",
+    "pairsWith": "spr-bay_than",
+    "note": "Thay spr-bay_than ở bản full ban ngày",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 26,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "alert_q": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          250,
+          250
+        ],
+        "repeat": -1
+      },
+      "alert_x": {
+        "start": 20,
+        "end": 21,
+        "durationsMs": [
+          160,
+          340
+        ],
+        "repeat": 0
+      },
+      "take_side": {
+        "start": 22,
+        "end": 23,
+        "durationsMs": [
+          300,
+          600
+        ],
+        "repeat": 0
+      },
+      "look_away": {
+        "start": 24,
+        "end": 25,
+        "durationsMs": [
+          900,
+          700
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "bay_than_night": {
+    "texture": "spr-bay_than_night",
+    "file": "sprites/bay_than_night.png",
+    "label": "Bảy Thận, đêm 30",
+    "pairsWith": "spr-bay_than",
+    "note": "Thay spr-bay_than ở đêm 30",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 26,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "alert_q": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          250,
+          250
+        ],
+        "repeat": -1
+      },
+      "alert_x": {
+        "start": 20,
+        "end": 21,
+        "durationsMs": [
+          160,
+          340
+        ],
+        "repeat": 0
+      },
+      "take_side": {
+        "start": 22,
+        "end": 23,
+        "durationsMs": [
+          300,
+          600
+        ],
+        "repeat": 0
+      },
+      "look_away": {
+        "start": 24,
+        "end": 25,
+        "durationsMs": [
+          900,
+          700
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "clerk": {
+    "texture": "spr-clerk",
+    "file": "sprites/clerk.png",
+    "label": "Thư ký",
+    "pairsWith": null,
+    "note": "",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 34,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "desk_write_side": {
+        "start": 18,
+        "end": 21,
+        "durationsMs": [
+          220,
+          220,
+          220,
+          320
+        ],
+        "repeat": -1
+      },
+      "desk_look_side": {
+        "start": 22,
+        "end": 23,
+        "durationsMs": [
+          500,
+          500
+        ],
+        "repeat": -1
+      },
+      "desk_shout_side": {
+        "start": 24,
+        "end": 25,
+        "durationsMs": [
+          120,
+          600
+        ],
+        "repeat": 0
+      },
+      "desk_write": {
+        "start": 26,
+        "end": 29,
+        "durationsMs": [
+          220,
+          220,
+          220,
+          320
+        ],
+        "repeat": -1
+      },
+      "desk_look": {
+        "start": 30,
+        "end": 31,
+        "durationsMs": [
+          500,
+          500
+        ],
+        "repeat": -1
+      },
+      "desk_shout": {
+        "start": 32,
+        "end": 33,
+        "durationsMs": [
+          120,
+          600
+        ],
+        "repeat": 0
+      }
+    }
+  },
+  "marchand": {
+    "texture": "spr-marchand",
+    "file": "sprites/marchand.png",
+    "label": "Bác sĩ Marchand",
+    "pairsWith": null,
+    "note": "",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 22,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "talk_down": {
+        "start": 18,
+        "end": 21,
+        "durationsMs": [
+          300,
+          240,
+          300,
+          260
+        ],
+        "repeat": -1
+      }
+    }
+  },
+  "ong_ca": {
+    "texture": "spr-ong_ca",
+    "file": "sprites/ong_ca.png",
+    "label": "Ông Cả Sóng",
+    "pairsWith": null,
+    "note": "",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 25,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "sit_down": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          600,
+          600
+        ],
+        "repeat": -1
+      },
+      "whisper_down": {
+        "start": 20,
+        "end": 21,
+        "durationsMs": [
+          320,
+          320
+        ],
+        "repeat": -1
+      },
+      "knock_side": {
+        "start": 22,
+        "end": 24,
+        "durationsMs": [
+          140,
+          100,
+          360
+        ],
+        "repeat": 0
+      }
+    }
+  },
+  "ma_ti": {
+    "texture": "spr-ma_ti",
+    "file": "sprites/ma_ti.png",
+    "label": "Mạ Tí",
+    "pairsWith": null,
+    "note": "",
+    "frameWidth": 24,
+    "frameHeight": 32,
+    "frames": 20,
+    "origin": [
+      0.5,
+      1
+    ],
+    "anims": {
+      "idle_down": {
+        "start": 0,
+        "end": 1,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_down": {
+        "start": 2,
+        "end": 5,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_up": {
+        "start": 6,
+        "end": 7,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_up": {
+        "start": 8,
+        "end": 11,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "idle_side": {
+        "start": 12,
+        "end": 13,
+        "durationsMs": [
+          340,
+          340
+        ],
+        "repeat": -1
+      },
+      "walk_side": {
+        "start": 14,
+        "end": 17,
+        "durationsMs": [
+          125,
+          125,
+          125,
+          125
+        ],
+        "repeat": -1
+      },
+      "talk_side": {
+        "start": 18,
+        "end": 19,
+        "durationsMs": [
+          320,
+          320
+        ],
+        "repeat": -1
+      }
+    },
+    "anchors": {
+      "ember": [
+        [
+          18,
+          13
+        ],
+        [
+          18,
+          14
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          18,
+          12
+        ],
+        [
+          18,
+          13
+        ],
+        [
+          18,
+          12
+        ],
+        [
+          19,
+          12
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          12
+        ],
+        [
+          19,
+          11
+        ],
+        [
+          19,
+          12
+        ],
+        [
+          19,
+          11
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          14
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          12
+        ],
+        [
+          19,
+          13
+        ],
+        [
+          19,
+          12
+        ],
+        [
+          7,
+          12
+        ],
+        [
+          7,
+          12
+        ]
+      ]
+    }
+  }
+}

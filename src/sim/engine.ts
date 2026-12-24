@@ -11,6 +11,7 @@ import {
 import { VOICE_PARAMS } from '../data/voice';
 import {
   applyItemCommand,
+  cancelUnheldClimbs,
   increaseCanhGiac,
   onEnterPhase,
   sendToCellar,
@@ -22,6 +23,7 @@ import {
 } from './interact';
 import {
   countObstaclesOnRay,
+  dirVec,
   findZoneAtPx,
   getLevel,
   isSolidTile,
@@ -33,12 +35,12 @@ import {
   tileDefAt,
 } from './level';
 import { applyConfrontChoice, applyConfrontStart, applyH1Vote, applyH5Vote } from './full/council';
-import { onNewDayStartFull, stepM2Features } from './full/day';
+import { isStoryClockPaused, onNewDayStartFull, stepM2Features } from './full/day';
 import { applyPlantFakeRumor } from './full/informer';
-import { applyKhaiExplain, applyKhaiWrite, handleM2Skill } from './full/khai';
+import { applyKhaiExplain, applyKhaiWrite, handleM2Skill, handleM2SkillRelease, stepFullSkills } from './full/khai';
 import { applyBayThanAction, applyRequestClinicVisit, applyW1GuessBrick, applyW4GuessSpot } from './full/puzzles';
 import { buildH3DecisionMetric, MetricSink } from './metrics';
-import { ensureUnstuck, moveWithCollision } from './movement';
+import { appendTrailPoint, ensureUnstuck, moveWithCollision } from './movement';
 import { isNight30Quiet, stepNight30 } from './night30';
 import { enterDay30Montage, enterNight30Full, handleNight30FullAction, stepNight30Full } from './night30Full';
 import { controllerOf } from './state';
@@ -60,7 +62,7 @@ import {
   stepKnockTimers,
   cancelKnockPress,
 } from './storyEvents';
-import { ActorId, ActorState, Command, DebugOp, Dir, GameState, HeldInput, PhaseId, PlayerSlot } from './types';
+import { ActorId, ActorState, Command, DebugOp, GameState, HeldInput, PhaseId, PlayerSlot } from './types';
 import { clampSuspicion, getWaitStopsForState, updateVisitRooms } from './zones';
 
 /** Tick cố định 20 Hz (GDD 0, 5.9.1). */
@@ -103,6 +105,8 @@ export function stepSimulation(state: GameState, commands: Command[], metrics?: 
     if (ev) metrics(state, ev);
   }
   stepM2Features(state, TICK_MS, pushLog);
+  // T-039: giữ Q của Khải, Ăn nói, Vật ngã, gợi ý câu đố (bản full; M1 không làm gì).
+  stepFullSkills(state, TICK_MS, pushLog);
 
   // Nhân vật đang Chui tự chạy hết 1000 ms (kể cả khi người chơi vừa đổi đi — T-004 §4, C6).
   for (const actor of Object.values(state.actors)) {
@@ -111,6 +115,7 @@ export function stepSimulation(state: GameState, commands: Command[], metrics?: 
     const holder = holderId ? state.players[holderId] : null;
     updateCrawl(state, actor, holder, TICK_MS);
   }
+  cancelUnheldClimbs(state);
 
   // Nhân vật do người chơi cầm
   const storyLocked =
@@ -189,8 +194,13 @@ export function stepSimulation(state: GameState, commands: Command[], metrics?: 
     actor.safeCeiling = ceil.shown;
   }
 
+  // T-038 #13: móc dừng đồng hồ truyện theo cờ `storyPause` (W2, Dạy gõ — T-040 bật/tắt; M1 không bao giờ có cờ).
   const clockFrozen =
-    isClockFrozenByStory(state) || state.h1State.active || state.h5State.active || state.confrontation.active;
+    isClockFrozenByStory(state) ||
+    state.h1State.active ||
+    state.h5State.active ||
+    state.confrontation.active ||
+    isStoryClockPaused(state);
   if (!clockFrozen) {
     advanceClock(state, TICK_MS);
   }
@@ -221,7 +231,11 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
       handleSkipPhase(state, player);
       break;
     case 'skill':
-      handleSkill(state, player);
+      handleSkill(state, player, metrics);
+      break;
+    case 'skill_release':
+      // T-039 (D10): nhả Q — chỉ có nghĩa với Khải bản full đang giữ Q.
+      if (!state.isM1) handleM2SkillRelease(state, player, cmd.cancel === true, pushLog);
       break;
     case 'give_item':
     case 'handoff_bars':
@@ -233,14 +247,15 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
       break;
     case 'knock_tap': {
       const a = player.actorId ? state.actors[player.actorId] : null;
-      if (a && !a.inCellar && !a.caughtNight30 && !a.escort) {
+      // T-045 #5: bản full — người trong hầm trả lời câu đố của Ông Cả bằng tiếng gõ (M1 không có câu đố hầm).
+      if (a && (!a.inCellar || !state.isM1) && !a.caughtNight30 && !a.escort) {
         handleKnockTap(state, a, cmd.durationMs, cmd.quickWord, pushLog);
       }
       break;
     }
     case 'knock_press': {
       const a = player.actorId ? state.actors[player.actorId] : null;
-      if (a && !a.inCellar && !a.caughtNight30 && !a.escort) handleKnockPress(state, a);
+      if (a && (!a.inCellar || !state.isM1) && !a.caughtNight30 && !a.escort) handleKnockPress(state, a);
       break;
     }
     case 'knock_cancel': {
@@ -377,7 +392,7 @@ function applyCommand(state: GameState, cmd: Command, metrics?: MetricSink): voi
   }
 }
 
-function handleSkill(state: GameState, player: PlayerSlot): void {
+function handleSkill(state: GameState, player: PlayerSlot, metrics?: MetricSink): void {
   if (!player.actorId) return;
   const actor = state.actors[player.actorId];
   if (!actor || actor.inCellar || actor.caughtNight30 || actor.escort) return;
@@ -385,7 +400,7 @@ function handleSkill(state: GameState, player: PlayerSlot): void {
   if (actor.id === 'ti_sao') {
     performWhistle(state, actor);
   } else if (!state.isM1 && (actor.id === 'thay_khai' || actor.id === 'hai_lo')) {
-    handleM2Skill(state, player, pushLog);
+    handleM2Skill(state, player, pushLog, metrics);
   } else if (actor.id === 'hai_lo') {
     actor.bubble = { text: 'Vật ngã chỉ dùng được ở Đêm 30.', remainingMs: AI_RULES.bubbleMs };
   } else if (actor.id === 'ut_ren') {
@@ -403,7 +418,8 @@ function handleSkipPhase(state: GameState, player: PlayerSlot): void {
     isClockFrozenByStory(state) ||
     state.h1State.active ||
     state.h5State.active ||
-    state.confrontation.active
+    state.confrontation.active ||
+    isStoryClockPaused(state)
   ) {
     return;
   }
@@ -617,13 +633,6 @@ function jumpToPhase(state: GameState, phase: PhaseId, triggerEnter = true): voi
   if (triggerEnter) onEnterPhase(state, phase, pushLog);
 }
 
-function dirVec(dir: Dir): { vx: number; vy: number } {
-  if (dir === 'right') return { vx: 1, vy: 0 };
-  if (dir === 'left') return { vx: -1, vy: 0 };
-  if (dir === 'down') return { vx: 0, vy: 1 };
-  return { vx: 0, vy: -1 };
-}
-
 function tryStartCrawl(state: GameState, actor: ActorState, holder: PlayerSlot, metrics?: MetricSink): boolean {
   const cfg = CHARACTERS[actor.id];
   if (!cfg.canCrawl || actor.crawl || actor.busyActionId) return false;
@@ -781,11 +790,6 @@ function movePlayerActor(state: GameState, actor: ActorState, input: HeldInput, 
   else if (actor.sneaking) actor.noiseLevel = MOVE_NOISE.sneak;
   else if (actor.running) actor.noiseLevel = MOVE_NOISE.run;
   else actor.noiseLevel = MOVE_NOISE.walk;
-}
-
-function appendTrailPoint(actor: ActorState, x: number, y: number, cut = false): void {
-  actor.trail.push(cut ? { x, y, cut: true } : { x, y });
-  if (actor.trail.length > AI_RULES.trailMax) actor.trail.shift();
 }
 
 function recordLeaderTrail(actor: ActorState): void {
@@ -1076,7 +1080,7 @@ function advanceClock(state: GameState, dtMs: number): void {
   if (state.phase === 'night') {
     const durMs = NIGHT_PHASE_RULES.maxDurationSec * 1000;
     const prog = Math.min(1, state.phaseElapsedMs / durMs);
-    state.clockMinutes = NIGHT_PHASE_RULES.startMinutes + 450 * prog;
+    state.clockMinutes = NIGHT_PHASE_RULES.startMinutes + NIGHT_PHASE_RULES.storyMinutes * prog;
     if (state.phaseElapsedMs >= durMs) {
       finishNightPhaseFull(state);
     }

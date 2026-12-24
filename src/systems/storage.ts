@@ -279,7 +279,11 @@ export function recordNotebookProgress(
   meta.learnedWords = [...wordSet];
 
   const clueSet = new Set(meta.seenSuspectClues);
-  for (const c of state.cluesRead) clueSet.add(c);
+  // T-045: bản full có 3 kẻ chỉ điểm → ghi manh mối kèm mã người (`clue_1:do_luong`), không ghi `ut_walk_*`, `w4_unlocked`.
+  for (const c of state.cluesRead) {
+    if (state.isM1) clueSet.add(c);
+    else if (c === 'clue_1' || c === 'clue_2') clueSet.add(`${c}:${state.chiDiemId}`);
+  }
   if (state.flags.chi_diem_lo) clueSet.add(`suspect_${state.chiDiemId}`);
   meta.seenSuspectClues = [...clueSet];
 

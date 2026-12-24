@@ -5,6 +5,7 @@ import {
   DAY27_ROLLCALL_MORNING_SEC,
   DAY28_LABOR_ZONES,
   FULL_WAIT_STOPS_BY_DAY,
+  HAI_LO_TEA_WINDOW,
   LABOR_PRIORITY,
   LaborZoneId,
   NIGHT_PHASE_RULES,
@@ -76,6 +77,21 @@ export function getActorZone(
   actorId: ActorId,
   phase: PhaseId = state.phase
 ): { zoneName: string; kind: ZoneKind } {
+  const z = getActorZoneBase(state, x, y, actorId, phase);
+  // T-039 #1 (GDD 4.2): Khải đang Ăn nói không bị tính là ở nơi khả nghi (nơi cấm vẫn là cấm).
+  if (z.kind === 'suspicious' && actorId === 'thay_khai' && state.actors.thay_khai?.talkingTo !== undefined) {
+    return { zoneName: z.zoneName, kind: 'valid' };
+  }
+  return z;
+}
+
+function getActorZoneBase(
+  state: GameState,
+  x: number,
+  y: number,
+  actorId: ActorId,
+  phase: PhaseId
+): { zoneName: string; kind: ZoneKind } {
   const level = getLevel(state.levelId);
   const matched = findZoneAtPx(level, x, y);
   if (!matched) {
@@ -137,12 +153,13 @@ export function getActorZone(
     if (validZones.includes(matched.id as LaborZoneId)) {
       return { zoneName: matched.name, kind: 'valid' };
     }
-    // Hai Lò chỉ hợp lệ ở hành lang VP trong khung 10:00–11:00 (m1-k1-k3.md §11.7)
+    // Hai Lò chỉ hợp lệ ở hành lang VP trong khung 10:00–11:00 (m1-k1-k3.md §11.7), CHỈ ngày 28–29 (E4, T-038 #1).
     if (
       actorId === 'hai_lo' &&
       matched.id === 'hanh_lang_vp' &&
-      state.clockMinutes >= 600 &&
-      state.clockMinutes < 660
+      HAI_LO_TEA_WINDOW.days.includes(state.day) &&
+      state.clockMinutes >= HAI_LO_TEA_WINDOW.fromMinutes &&
+      state.clockMinutes < HAI_LO_TEA_WINDOW.toMinutes
     ) {
       return { zoneName: matched.name, kind: 'valid' };
     }

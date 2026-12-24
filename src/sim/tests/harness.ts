@@ -8,7 +8,7 @@ import { ActorId, HeldInput, PhaseId } from '../types';
  * T-035 — Khung chung của `npm run sim:test` (không thư viện test).
  *
  * - `runSimTests.ts` chạy các ca cũ rồi tự nạp MỌI file `src/sim/tests/*.test.ts` (sắp theo tên),
- *   gọi hàm `run()` của từng file. Ca mới của mỗi việc đặt ở file riêng (`t038.test.ts`…), KHÔNG sửa chung
+ *   gọi `run()` của từng file (`npm test` chạy mỗi file thành một tiến trình song song; `runLong()` chỉ ở `sim:test:long`, T-062). Ca mới của mỗi việc đặt ở file riêng (`t038.test.ts`…), KHÔNG sửa chung
  *   `runSimTests.ts` (spec M2 §0 quy tắc 5).
  * - Ca đơn vị được dùng lệnh `debug` (teleport/setClock/setPath…) để DỰNG tiền điều kiện; hành vi được kiểm phải
  *   xảy ra qua lệnh người chơi + bước mô phỏng. Replay vàng thì KHÔNG được có `debug` (tests/replays.ts).
@@ -96,8 +96,13 @@ export function assertNoOverlap(s: SimSession): string | null {
   return null;
 }
 
-/** Một file `*.test.ts` xuất `run()`; `title` (tùy chọn) hiện trong dòng tóm tắt. */
+/**
+ * Một file `*.test.ts` xuất `run()` (ca nhanh, chạy trong `npm test` / `npm run sim:test`) và/hoặc `runLong()`
+ * (ca chạy lâu — vd. chạy yên 3 ngày — chỉ chạy trong `npm run sim:test:long` và `npm run test:all`, T-062).
+ * `title` (tùy chọn) hiện trong dòng tóm tắt. Phải có ít nhất một trong hai hàm.
+ */
 export interface TestModule {
-  run: () => void;
+  run?: () => void;
+  runLong?: () => void;
   title?: string;
 }

@@ -76,6 +76,12 @@ export const NIGHT30_FULL = {
   uncoveredAlertCooldownMs: 20000,
   h5WaitMaxSec: 60,
   h5RingTiles: 3,
+  // Gặp mạ ở ngõ chợ (D27, GDD v2.1 §6.3 sửa đợt 12; spec M2 D27 ý 4). Thêm ở T-035 #4b cho `sim:paths` (f); T-047 #17 dùng.
+  // Cảnh ghép 3–4 khung từ FENCE_HOLE_STORY.scene (storyFull.ts); thời lượng theo chữ, không cố định (thay fenceMeetSceneMs = 6000).
+  fenceMeetHoldMs: 2000, // giữ E ở meetStand trước khi vào cảnh (N0, thả là hủy)
+  fenceMeetFrameMinMs: 1500, // mỗi khung tự sang sau max(fenceMeetFrameMinMs, số ký tự × fenceMeetMsPerChar)
+  fenceMeetMsPerChar: 60, // ≈ 17 ký tự/s
+  fenceMeetAdvanceMinMs: 800, // người cầm Tí bấm E sang khung sớm, tối thiểu chừng này mỗi khung
   caiHuaPatrolStartSec: 240, // 23:00
   loReportEarlySec: 320, // 23:40
   loReportLateSec: 435, // 0:05

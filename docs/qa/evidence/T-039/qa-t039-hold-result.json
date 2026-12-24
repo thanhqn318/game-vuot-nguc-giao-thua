@@ -1,0 +1,18 @@
+[
+ "giữ 154 ms → lượt=false Tí=55 \"Không có ai để nói chuyện.\"",
+ "giữ 281 ms → lượt=false Tí=55 \"\"",
+ "giữ 350 ms → lượt=false Tí=55 \"\"",
+ "giữ 516 ms → lượt=false Tí=55 \"\"",
+ "giữ 714 ms → lượt=false Tí=55 \"\"",
+ "giữ 796 ms → lượt=true Tí=25 \"\"",
+ "giữ 863 ms → lượt=true Tí=25 \"\"",
+ "giữ 1016 ms → lượt=true Tí=25 \"\"",
+ "t039-04a-giu-q-250ms: qHoldMs=250",
+ "   nhả → lượt=false \"Không có ai để nói chuyện.\"",
+ "t039-04b-giu-q-300ms: qHoldMs=300",
+ "   nhả → lượt=false \"\"",
+ "t039-04c-giu-q-600ms: qHoldMs=600",
+ "   nhả → lượt=false \"\"",
+ "t039-04d-giu-q-750ms: qHoldMs=750",
+ "   nhả → lượt=false \"\""
+]

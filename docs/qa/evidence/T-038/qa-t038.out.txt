@@ -1,0 +1,76 @@
+ĐẠT  [1-E4] {"d27_1030":"suspicious","d28_0958":"suspicious","d28_1000":"valid","d28_1030":"valid","d29_1030":"valid","d28_1105":"suspicious","d29_1105":"suspicious"}
+ĐẠT  [2-R1-day28-ti_sao] 18:30 ở buồng=true Theo lúc 20:57=hai_lo · 21:00 hai_lo:wait thay_khai:wait ut_ren:wait · tự Theo=false
+ĐẠT  [2-R1-day28-thay_khai] 18:30 ở buồng=true Theo lúc 20:57=ti_sao · 21:00 ti_sao:wait hai_lo:wait ut_ren:wait · tự Theo=false
+ĐẠT  [2-R1-day29-ti_sao] 18:30 ở buồng=true Theo lúc 20:57=hai_lo · 21:00 hai_lo:wait thay_khai:wait ut_ren:wait · tự Theo=false
+ĐẠT  [2-R1-day29-thay_khai] 18:30 ở buồng=true Theo lúc 20:57=ti_sao · 21:00 ti_sao:wait hai_lo:wait ut_ren:wait · tự Theo=false
+ĐẠT  [3-27-tăng] {"cg":2,"before":[100,60,60,60],"after":[25,35,45,35],"cgAfter":2,"eav":15,"day":28,"phase":"rollcall_morning"}
+ĐẠT  [3-27-không-tăng] {"cg":1,"before":[60,60,60,60],"after":[35,35,45,35],"cgAfter":0,"eav":15,"day":28,"phase":"rollcall_morning"}
+ĐẠT  [3-28-tăng] {"cg":2,"before":[100,60,60,60],"after":[25,75,45,35],"cgAfter":2,"eav":15,"day":29,"phase":"rollcall_morning"}
+ĐẠT  [3-28-không-tăng] {"cg":1,"before":[60,60,60,60],"after":[35,35,45,35],"cgAfter":0,"eav":15,"day":29,"phase":"rollcall_morning"}
+ĐẠT  [4-D6-im] {"cg":1,"before":[60,0,60,60],"after":[35,30,45,35],"cgAfter":0,"eav":15,"day":29,"phase":"rollcall_morning"}
+ĐẠT  [5-60s] đêm 60 s → ngày 29 rollcall_morning
+ĐẠT  [5-ở-buồng-5:30-không-phạt] ti_sao=0 hai_lo=0 thay_khai=0 ut_ren=0
+ĐẠT  [5-x1.5-walk] tầm gốc 2 ô: tối 1.9→true, tối 2.8→false, đêm 2.8→true (cần true), đêm 3.1→false
+ĐẠT  [5-x1.5-run] tầm gốc 4 ô: tối 3.9→true, tối 5.6→false, đêm 5.6→true (cần true), đêm 6.2→false
+ĐẠT  [5-x1.5-v1] tầm gốc 1 ô: tối 1.0→true, tối 1.4→false, đêm 1.4→true (cần true), đêm 1.6→false
+ĐẠT  [5-x1.5-v2] tầm gốc 3 ô: tối 2.9→true, tối 4.2→false, đêm 4.2→true (cần true), đêm 4.7→false
+ĐẠT  [5-x1.5-v3] tầm gốc 8 ô: tối 7.8→true, tối 11.2→false, đêm 11.2→true (cần true), đêm 12.5→false
+HỎNG [5-x1.5-whistle] tầm gốc 6 ô: tối 5.8→true, tối 8.4→false, đêm 8.4→false (cần true), đêm 9.4→false
+ĐẠT  [5-kết-thúc-sớm-29] 30 day30_montage
+ĐẠT  [5-vắng-5:30-một-lần] trước 40 sau 65 cg=1 log=Bạn vừa làm Cảnh giác +1: Tí Sáo chưa về buồng lúc hết đêm (Cảnh giác 1).
+ĐẠT  [6a-trao-cấm-lúc-rọi] {"sus":30,"ti":"wire","hl":"","hlsus":0}
+ĐẠT  [6a-trao-đồ-thường-không-phạt] {"sus":0,"ti":"","hl":"paper","hlsus":0}
+ĐẠT  [6a-ngoài-giờ-rọi-không-phạt] {"sus":0,"ti":"","hl":"wire","hlsus":0}
+ĐẠT  [6a-bắt-đầu-trước-rọi-còn-dở] bắt đầu giây 3,5: {"sus":30,"ti":"wire","hl":"","hlsus":0}
+ĐẠT  [6a-chuyền-cấm-qua-song-lúc-rọi] Tí=30 túi Út= log=Rọi đèn buồng nam: Tí Sáo bị bắt quả tang làm việc cấm (+30 Nghi ngờ).
+ĐẠT  [6a-làm-R5-lúc-rọi] Khải=30 túi=paper,potato_stamp
+ĐẠT  [6a-chỗ-giấu-buồng-nữ] Út=30 chỗ giấu=
+ĐẠT  [6b-ra1-về10] 6.9s=0 7.1s=40 59s=40 · cg đêm=0 · sáng: 15 (cần 15) cg=0 (cần 0)
+ĐẠT  [6c-ra8-về45] 59s=0 · cg đêm=0 · sáng: 0 (cần 0) cg=0 (cần 0)
+ĐẠT  [6c-ngày29] 59s=0 · cg đêm=0 · sáng: 0 (cần 0) cg=0 (cần 0)
+ĐẠT  [6d-ra8-không-về] 54.9s=0 55.1s=40 · cg đêm=0 · sáng: 65 (cần 65) cg=1 (cần 1)
+ĐẠT  [6d2-ra8-về57 (sau rọi, trước 60)] 55.1s=40 · cg đêm=0 · sáng: 15 (cần 15) cg=0 (cần 0)
+ĐẠT  [6e-vào53-rồi-vào56] 54.9s=30 55.1s=30 · cg đêm=0 · sáng: 5 (cần 5) cg=0 (cần 0)
+ĐẠT  [6e2-ra5-ra7.5-không-về-tới-57] 6.9s=30 7.1s=30 55.1s=70 · cg đêm=0 · sáng: 45 (cần 45) cg=0 (cần 0)
+ĐẠT  [6-biên: chui ra xong đúng trước giây 4 (2,9→3,95)] 7.1s=40 · cg đêm=0 · sáng: 65 (cần 65) cg=1 (cần 1)
+ĐẠT  [6-biên: đang chui dở khi rọi bắt đầu (3,5)] 5s=30 7.1s=30 · cg đêm=0 · sáng: 5 (cần 5) cg=0 (cần 0)
+ĐẠT  [6-biên: vào lại xong ở 51,9] 55.1s=0 · cg đêm=0 · sáng: 0 (cần 0) cg=0 (cần 0)
+ĐẠT  [6-biên: bắt đầu vào ở 54,8] 55.1s=30 · cg đêm=0 · sáng: 5 (cần 5) cg=0 (cần 0)
+ĐẠT  [6f-ngoài-cả-đêm: giường trống 1 lần] 7.1s=40 59s=40 · cg đêm=0 · sáng: 65 (cần 65) cg=1 (cần 1)
+ĐẠT  [6f-hầm-không-tính] emptyBed=
+ĐẠT  [6-≥100-vào-hầm] Tí hầm=true, người chơi chuyển sang hai_lo
+ĐẠT  [6-ở-hầm-qua-5:30-không-vắng] Tí còn ở hầm=true HL=0
+ĐẠT  [6-AI-bỏ-ngoài-buồng] Tí (AI, sân sau)=40 Hai Lò=0
+ĐẠT  [6g-kết-thúc-giữa-lúc-rọi] ngày 29, lamp={"day":28,"active":0,"finished":[],"caughtThisSweep":[],"emptyBed":[]}
+ĐẠT  [6-giữ-E-không-bị-phạt-lặp] sau 2,5 s giữ E: 30
+ĐẠT  [6-gác-quay-về-cửa] 3.9s:270 4.1s:270 6.9s:270 7.1s:270 8.1s:90 10.9s:90 11.1s:270 52.1s:270 56.1s:90
+ĐẠT  [8-mốc-T-ti_sao] 27:9 28:12 29:10 mốc · chặn đúng khi: H1, H3
+ĐẠT  [8-mốc-T-hai_lo] 27:9 28:12 29:10 mốc · chặn đúng khi: H1, riêng, H3
+ĐẠT  [8-mốc-T-thay_khai] 27:9 28:12 29:10 mốc · chặn đúng khi: H1, H3
+ĐẠT  [8-mốc-T-ut_ren] 27:9 28:12 29:10 mốc · chặn đúng khi: H1, H3
+ĐẠT  [8-T-khi-đang-chui] night "Đang chui, chưa đợi được."
+GHI  [8-T-khi-Trò-chuyện] cảnh thoại đang chạy=false, T tua=true (420.3→540.1), cảnh còn=false
+ĐẠT  [12-chạy-yên-ti_sao] 27=441 28=485 (đêm 60) 29=485 (đêm 60) · dừng: 27|meal=14.95 28|evening=20.95 · chồng ô=null · tới night30
+ĐẠT  [9-điểm-danh-sáng-ti_sao] 20000/4000/4000 ms
+     đêm 30 chạy yên: 600.0 s, outcome=timeout
+ĐẠT  [12-chạy-yên-hai_lo] 27=441 28=485 (đêm 60) 29=485 (đêm 60) · dừng: 27|meal=14.95 28|bath=25 28|evening=20.95 · chồng ô=null · tới night30
+ĐẠT  [9-điểm-danh-sáng-hai_lo] 20000/4000/4000 ms
+     đêm 30 chạy yên: 600.0 s, outcome=timeout
+ĐẠT  [12-chạy-yên-thay_khai] 27=441 28=485 (đêm 60) 29=485 (đêm 60) · dừng: 27|meal=14.95 28|evening=20.95 · chồng ô=null · tới night30
+ĐẠT  [9-điểm-danh-sáng-thay_khai] 20000/4000/4000 ms
+     đêm 30 chạy yên: 600.0 s, outcome=timeout
+ĐẠT  [12-chạy-yên-ut_ren] 27=441 28=485 (đêm 60) 29=485 (đêm 60) · dừng: 27|meal=14.95 28|evening=19.95 · chồng ô=null · tới night30
+ĐẠT  [9-điểm-danh-sáng-ut_ren] 20000/4000/4000 ms
+     đêm 30 chạy yên: 600.0 s, outcome=timeout
+ĐẠT  [10-khu-2-người] 576 phép kiểm, sai 0 
+ĐẠT  [10-khu-chơi-đơn] 96 phép kiểm 
+ĐẠT  [11-tăng-cường-cg1] sáng:R_T1_xuong/undefined cơm:R_T1_nhaan/undefined chiều:R_T1_xuong/undefined tắm:R_T1_san/undefined tối:R_T1_hlbuong/undefined đêm:R_T1_hlbuong/undefined kẹt=0
+ĐẠT  [11-tăng-cường-cg2] sáng:R_T1_xuong/R_T2_k3 cơm:R_T1_nhaan/R_T2_san chiều:R_T1_xuong/R_T2_k3 tắm:R_T1_san/R_T2_hlbuong tối:R_T1_hlbuong/R_T2_sansau đêm:R_T1_hlbuong/R_T2_sansau kẹt=2
+ĐẠT  [13-giữ-20:59] giữ=true (1259.06) nhả → 1259.30 → ngày 28
+ĐẠT  [13-đêm-đứng-yên] đứng=true, bỏ cờ → giây 7: 40
+
+TỔNG: 64 đạt, 1 hỏng: 5-x1.5-whistle
+
+real	1m52.585s
+user	0m0.000s
+sys	0m0.030s

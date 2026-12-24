@@ -1,0 +1,94 @@
+
+> vuot-nguc-giao-thua@0.1.0 sim:stuck
+> node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/tools/runSimStuck.ts
+
+sim:stuck — chạy yên trọn ván full (nhân vật chính ti_sao), không lệnh nào.
+Cột (mỗi lần engine gỡ kẹt sau 1 s không tiến): tuan = trên lộ trình (log patrol_stuck) · dixem = lúc Đi xem · quave = lúc quay về.
+
+=== seed 1: hết ván KT4 sau 41737 tick (34.8 phút chơi, 17.0 s máy) ===
+Lính                     Loại         Lộ trình                tuan  dixem  quave  Lần đầu
+bay_than                 bay_than     R_BAY_THAN_SAN             0      0      0  
+bay_than_k4              bay_than     POST_DEM30_bay_than        0      0      0  
+cai_hua_dem30            cai_hua      R_dem30_caihua             0      0      0  
+cai_hua_h3               cai_hua      R_CAIHUA_H3                0      0      0  
+clerk_vp                 clerk        POST_K3_clerk              0      0      0  
+g_dem30_bailach          guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_chỉdiem_bai      guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_hl               guard_post   POST_DEM30_hl              0      0      0  
+g_dem30_k2               guard_patrol R_dem30_k2_ngoai           0      0      0  
+g_dem30_san              guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_t1               guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_tuong            guard_patrol R_dem30_k4_tuongbien       0      0      0  
+g_k1_hl                  guard_post   POST_K1_hl                 0      0      0  
+g_k1_san                 guard_patrol R_K1_san                   0      0      0  
+g_k1_tham                guard_post   POST_K1_tham               0      0      0  
+g_k2_banren              guard_post   POST_K2_banren             0      0      0  
+g_k2_kho                 guard_post   POST_K2_kho                0      0      0  
+g_k2_tuan                guard_patrol R_K2_tuan                  0      0      0  
+g_k3_patrol              guard_patrol R_K3_PATROL                0      0      0  
+g_k3_tramxa              guard_post   POST_K3_tramxa             0      0      0  
+g_k3_vp                  guard_post   POST_K3_vp                 0      0      0  
+suspect_do_luong         suspect      R_SUSPECT_2                0      0      0  
+suspect_nam_cuoi         suspect      R_SUSPECT_3                0      0      0  
+suspect_tu_keo           suspect      R_SUSPECT_1                0      0      0  
+Tổng lần kẹt seed 1: 0
+
+=== seed 2: hết ván KT4 sau 41737 tick (34.8 phút chơi, 15.8 s máy) ===
+Lính                     Loại         Lộ trình                tuan  dixem  quave  Lần đầu
+bay_than                 bay_than     R_BAY_THAN_SAN             0      0      0  
+bay_than_k4              bay_than     POST_DEM30_bay_than        0      0      0  
+cai_hua_dem30            cai_hua      R_dem30_caihua             0      0      0  
+cai_hua_h3               cai_hua      R_CAIHUA_H3                0      0      0  
+clerk_vp                 clerk        POST_K3_clerk              0      0      0  
+g_dem30_bailach          guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_chỉdiem_bai      guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_hl               guard_post   POST_DEM30_hl              0      0      0  
+g_dem30_k2               guard_patrol R_dem30_k2_ngoai           0      0      0  
+g_dem30_san              guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_t1               guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_tuong            guard_patrol R_dem30_k4_tuongbien       0      0      0  
+g_k1_hl                  guard_post   POST_K1_hl                 0      0      0  
+g_k1_san                 guard_patrol R_K1_san                   0      0      0  
+g_k1_tham                guard_post   POST_K1_tham               0      0      0  
+g_k2_banren              guard_post   POST_K2_banren             0      0      0  
+g_k2_kho                 guard_post   POST_K2_kho                0      0      0  
+g_k2_tuan                guard_patrol R_K2_tuan                  0      0      0  
+g_k3_patrol              guard_patrol R_K3_PATROL                0      0      0  
+g_k3_tramxa              guard_post   POST_K3_tramxa             0      0      0  
+g_k3_vp                  guard_post   POST_K3_vp                 0      0      0  
+reinforce_t1             guard_patrol R_T1_hlbuong               0      0      0  
+suspect_do_luong         suspect      R_SUSPECT_2                0      0      0  
+suspect_nam_cuoi         suspect      R_SUSPECT_3                0      0      0  
+suspect_tu_keo           suspect      R_SUSPECT_1                0      0      0  
+Tổng lần kẹt seed 2: 0
+
+=== seed 3: hết ván KT4 sau 41737 tick (34.8 phút chơi, 14.8 s máy) ===
+Lính                     Loại         Lộ trình                tuan  dixem  quave  Lần đầu
+bay_than                 bay_than     R_BAY_THAN_SAN             0      0      0  
+bay_than_k4              bay_than     POST_DEM30_bay_than        0      0      0  
+cai_hua_dem30            cai_hua      R_dem30_caihua             0      0      0  
+cai_hua_h3               cai_hua      R_CAIHUA_H3                0      0      0  
+clerk_vp                 clerk        POST_K3_clerk              0      0      0  
+g_dem30_bailach          guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_chỉdiem_bai      guard_patrol R_dem30_k4_bailach         0      0      0  
+g_dem30_hl               guard_post   POST_DEM30_hl              0      0      0  
+g_dem30_k2               guard_patrol R_dem30_k2_ngoai           0      0      0  
+g_dem30_san              guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_t1               guard_patrol R_dem30_k1_san             0      0      0  
+g_dem30_tuong            guard_patrol R_dem30_k4_tuongbien       0      0      0  
+g_k1_hl                  guard_post   POST_K1_hl                 0      0      0  
+g_k1_san                 guard_patrol R_K1_san                   0      0      0  
+g_k1_tham                guard_post   POST_K1_tham               0      0      0  
+g_k2_banren              guard_post   POST_K2_banren             0      0      0  
+g_k2_kho                 guard_post   POST_K2_kho                0      0      0  
+g_k2_tuan                guard_patrol R_K2_tuan                  0      0      0  
+g_k3_patrol              guard_patrol R_K3_PATROL                0      0      0  
+g_k3_tramxa              guard_post   POST_K3_tramxa             0      0      0  
+g_k3_vp                  guard_post   POST_K3_vp                 0      0      0  
+suspect_do_luong         suspect      R_SUSPECT_2                0      0      0  
+suspect_nam_cuoi         suspect      R_SUSPECT_3                0      0      0  
+suspect_tu_keo           suspect      R_SUSPECT_1                0      0      0  
+Tổng lần kẹt seed 3: 0
+
+TỔNG mọi seed: 0 lần kẹt.
+exit 0

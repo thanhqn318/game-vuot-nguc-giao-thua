@@ -1,3 +1,4 @@
+import { DAY29_SIGN_MINUTES } from '../../data/schedule';
 import { CONFRONT_STORY, H1_STORY, H5_STORY } from '../../data/storyFull';
 import { LogFn } from '../interact';
 import { nextRandom } from '../rng';
@@ -38,13 +39,13 @@ export function stepCouncilTimers(state: GameState, dtMs: number, log?: LogFn): 
 
 /** Bước 4 của stepM2Features. */
 export function stepDay29Signs(state: GameState, log?: LogFn): void {
-  // 4. Dấu hiệu 1 & 2 của Hai Lò ngày 29
+  // 4. Dấu hiệu 1 & 2 của Hai Lò ngày 29 (T-038 #7: đúng 11:00 / 12:00 theo GDD 5.2.2; T-043 đổi sang tương tác)
   if (state.day === 29 && state.flags.bep_khai) {
-    if (state.phase === 'meal' && !state.signFishSeen && state.clockMinutes >= 11 * 60 + 5) {
+    if (state.phase === 'meal' && !state.signFishSeen && state.clockMinutes >= DAY29_SIGN_MINUTES.fish) {
       state.signFishSeen = true;
       log?.(state, 'dau_hieu', 'Dấu hiệu 1: Dưới đáy bát của Hai Lò có khúc cá thừa lạ.');
     }
-    if (state.phase === 'work_afternoon' && !state.signWallSeen && state.clockMinutes >= 12 * 60 + 15) {
+    if (state.phase === 'work_afternoon' && !state.signWallSeen && state.clockMinutes >= DAY29_SIGN_MINUTES.wall) {
       state.signWallSeen = true;
       log?.(state, 'dau_hieu', 'Dấu hiệu 2: Lính tuần dừng đo dưới chân tường biển.');
     }

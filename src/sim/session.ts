@@ -1,5 +1,6 @@
 import { VOICE_PARAMS } from '../data/voice';
 import { stepSimulation, TICK_MS } from './engine';
+import { restoreReservedTiles } from './full/reservedTiles';
 import { MetricsLog } from './metrics';
 import { cloneState, createInitialState, NewGameParams, stateHash } from './state';
 import { Command, CommandDraft, GameState, PlayerId } from './types';
@@ -37,9 +38,15 @@ export class SimSession {
   /** Log số đo T1–T5 (chỉ trên máy chủ phòng / chơi đơn; không thuộc GameState). */
   readonly metrics = new MetricsLog();
 
+  /** `initial`: điểm lưu (tải ván, chuyển chủ phòng). Mọi đường tải đều qua đây. */
   constructor(params: NewGameParams, initial?: GameState) {
     this.params = params;
     this.state = initial ? cloneState(initial) : createInitialState(params);
+    if (initial) {
+      restoreReservedTiles(this.state);
+      // Đánh số lệnh tiếp từ điểm lưu: đếm lại từ 1 thì engine coi mọi lệnh mới là lệnh cũ (seq ≤ lastSeq) và bỏ hết.
+      for (const p of Object.values(this.state.players)) this.seqByPlayer[p.id] = p.lastSeq;
+    }
   }
 
   /** Thêm lệnh của một người chơi; áp ở tick kế tiếp. Trả về lệnh đầy đủ (có seq/tick). */

@@ -1,0 +1,51 @@
+ĐẠT  [1-lính tuần] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Thầy nói chi mà dài rứa…" → "Thôi, tui đi tuần."
+ĐẠT  [1-gác đứng] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Thầy nói chi mà dài rứa…" → "Thôi, tui đi tuần."
+ĐẠT  [1-thư ký] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Thầy muốn hỏi đơn từ chi thì đứng ngoài cửa mà nói." → "Thôi, tui còn phải chốt sổ cuối năm."
+ĐẠT  [1-nghi phạm Tư Kéo] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Thầy giáo muốn hỏi chi? Tui mỏi chân lắm rồi." → "Thôi, tui đi chỗ khác."
+ĐẠT  [1-nghi phạm Đồ Lương] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Anh Khải nói chuyện chữ nghĩa chi với lão rứa?" → "Thôi, lão đi nghỉ chút."
+ĐẠT  [1-Bảy Thận] {"24":"nói","25":"không","28":"không","23.9":"nói","24.6":"không"} · nói 12s · đứng yên=true · "Dạ thầy dạy chi… nói nhỏ giùm tui, kẻo thầy Cai ngó thấy." → "Dạ thôi, tui đi tiếp đây."
+ĐẠT  [1-Cai Hứa thật 6 s] giây đêm 246: nói 6s "Thầy giáo. Thầy tưởng tao như lính hả?"
+ĐẠT  [1-mù-việc-cấm-trước-mặt] không nói: {"sees0":true,"st":"idle","sus":30,"moved":""} · đang nói: {"sees0":false,"st":"chatted","sus":0,"moved":"wire"}
+ĐẠT  [1-điếc-run] không nói=investigate · đang nói=chatted
+ĐẠT  [1-điếc-whistle] không nói=investigate · đang nói=chatted
+ĐẠT  [1-điếc-v3] không nói=pause · đang nói=chatted
+ĐẠT  [1-không-khả-nghi-khi-nói] không nói={"sus":40,"sees":true,"z":"suspicious"} · đang nói={"sus":0,"sees":true,"z":"valid"}
+ĐẠT  [1-rời-32px-và-hồi-10s] 32px=chatted 32,6px=idle hồi=9950 chạm lúc hồi "Chưa nói tiếp được. Còn 10 giây." → idle; hết hồi → chatted
+ĐẠT  [1/2-D10-biên-giữ-Q] 50ms→nói 250ms→nói 300ms→hủy 500ms→hủy 750ms→hủy 800ms→giải thích 1500ms→giải thích
+ĐẠT  [2-đổi-người-khi-giữ-Q] qHoldMs sau đổi=undefined, lượt=false
+ĐẠT  [1-khóa-điểm danh 5:30] idle
+ĐẠT  [1-khóa-khám 17:00] idle
+ĐẠT  [1-khóa-H1] idle
+ĐẠT  [1-khóa-H3] idle
+ĐẠT  [1-khóa-cảnh riêng] idle
+ĐẠT  [1-khóa-đối chất] idle
+ĐẠT  [2-48px-cao-nhất] 20/49/5/90 gắn bó Khải 45→55
+ĐẠT  [2-48,6px-ngoài-tầm] 50/90/5/90 "Không ai cần giải thích."
+ĐẠT  [2-kẹp-0] 0/90/5/90
+ĐẠT  [2-hòa-HaiLò-trước-Út] 90/10/5/40
+ĐẠT  [2-người-ở-hầm-không-tính] 80/90/5/90
+ĐẠT  [2-1-lần-ngày-27] lần1=65 lần2=65 sang ngày 28: đặt lại=true, dùng lại → 30
+ĐẠT  [2-1-lần-ngày-28] lần1=65 lần2=65 sang ngày 29: đặt lại=true, dùng lại → 30
+ĐẠT  [3-thư] 4950ms=false, thả rồi giữ 1 s nữa=false (không cộng dồn), 5000ms=true; giữ E+D: busy=write_letter trôi 0.0px
+ĐẠT  [3-P5] 4950ms=false, thả rồi giữ 1 s nữa=false (không cộng dồn), 5000ms=true; giữ E+D: busy=write_p5 trôi 0.0px
+ĐẠT  [3-R5] 7950ms=false, thả rồi giữ 1 s nữa=false (không cộng dồn), 8000ms=true; giữ E+D: busy=craft_R5 trôi 0.0px
+ĐẠT  [3-thư-người-giữ-giấy-47px] letter_written
+ĐẠT  [3-thư-người-giữ-giấy-49px] letter_blank
+ĐẠT  [3-thư-Khải-tự-giữ-giấy] letter_written
+ĐẠT  [3-không-ở-bàn] Khải cách bàn 3 ô
+GHI  [3-nhà-ăn] (41,24)=[E] Viết thư cho mạ Tí (5 s) · (42,24)=[E] Viết thư cho mạ Tí (5 s) · (41,25)=[E] Viết thư cho mạ Tí (5 s) · (47,28)=không nhãn · (50,30)=không nhãn
+ĐẠT  [3-R5-bị-thấy] ng=30 busy=null túi=paper,potato_stamp
+ĐẠT  [4-60/120/180-đọc-vè] 0,1,2,3
+GHI  [4-chỉ-mở-bảng-chọn-gạch] đứng ở tường W1, chỉ mở nút "W1: Chọn gạch" (UI, không gửi lệnh sim) rồi chờ 180 s → bậc 0
+ĐẠT  [4-chọn-gạch-cũng-tính-mở] bậc 1
+GHI  [4-W4] P5 xong, 6:00 ngày 29, chưa ai mở bảng W4: bậc 3 tự mở lúc 11:53 (180s)
+ĐẠT  [5-biên-16px-90°] 9 vị trí × 3 hướng nhìn đúng
+ĐẠT  [5-nằm-30s] 30s; log=Chú Hai Lò vật ngã Lính khố xanh tuần (giây đêm 0.1).; số đo={"total":1,"byRun":{"1":1}}
+ĐẠT  [5-chỉ-đêm-30] work_morning:false meal:false evening:false night:false
+ĐẠT  [5-Cai-Hứa-thật] idle "Không vật được Cai Hứa." flag=false
+ĐẠT  [5-vật-lính-đang-nghe-Khải] chatted→downed
+ĐẠT  [6-bị-bắt-không-bật-cờ] 4 nhân vật × 3 loại lính
+ĐẠT  [7-tất-định] hash 3b6f9cfa talkingTo giữa=g_k2_banren qHold=300
+ĐẠT  [7-M1-không-có-trường-mới] sau 2000 tick M1
+
+TỔNG: 46 đạt, 0 hỏng

@@ -1,0 +1,3 @@
+Trò chuyện 11:10: cảnh đang chạy=true bong bóng=; bấm T: 670.2→720.1 (work_afternoon); cảnh còn=true
+Trò chuyện 17:35: cảnh đang chạy=false bong bóng=Chỉ Trò chuyện vào giờ cơm hoặc tối.; bấm T: 1055.3→1110.1 (evening); cảnh còn=false
+Trò chuyện 18:40: cảnh đang chạy=true bong bóng=; bấm T: 1120.3→1140.1 (evening); cảnh còn=true

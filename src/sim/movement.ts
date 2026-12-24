@@ -1,6 +1,7 @@
+import { AI_RULES } from '../data/ai';
 import { COLLISION, FOOT_HITBOX } from '../data/characters';
 import { getLevel, LevelDef, rectHitsSolid } from './level';
-import { GameState } from './types';
+import { ActorState, GameState } from './types';
 
 export interface MoveResult {
   movedX: number;
@@ -170,6 +171,12 @@ function applyCornerAssist(
     }
     return;
   }
+}
+
+/** Ghi một điểm vệt bước của người dẫn. `cut`: người theo dừng ở đây (Chui, Leo — D21). */
+export function appendTrailPoint(actor: ActorState, x: number, y: number, cut = false): void {
+  actor.trail.push(cut ? { x, y, cut: true } : { x, y });
+  if (actor.trail.length > AI_RULES.trailMax) actor.trail.shift();
 }
 
 /**

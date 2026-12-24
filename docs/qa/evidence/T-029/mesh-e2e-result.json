@@ -1,0 +1,199 @@
+{
+  "startedAt": "2026-12-24T12:14:22.969Z",
+  "steps": [
+    {
+      "name": "Chưa mở mic: không có luồng nào (mic chỉ mở sau đồng thuận)",
+      "ok": true,
+      "detail": {
+        "streams": []
+      }
+    },
+    {
+      "name": "3 người: mọi cặp nghe nhau (gồm khách p-b ↔ khách p-c)",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ms": 841,
+        "levels": {
+          "p-a": {
+            "p-b": 0.0609,
+            "p-c": 0.2168
+          },
+          "p-b": {
+            "p-a": 0.2168,
+            "p-c": 0.2168
+          },
+          "p-c": {
+            "p-a": 0.2169,
+            "p-b": 0.0919
+          }
+        }
+      }
+    },
+    {
+      "name": "Máy chủ báo hiệu chỉ nhận JSON điều khiển/SDP/ICE (không có âm thanh)",
+      "ok": true,
+      "detail": {
+        "tins": 55,
+        "audioSignals": 30,
+        "lớnNhấtByte": 1768,
+        "tổngByte": 29802,
+        "loại": [
+          "create_room",
+          "approve_join",
+          "signal",
+          "join_room"
+        ]
+      }
+    },
+    {
+      "name": "Khách p-b có 2 kết nối âm thanh (tới chủ phòng và tới khách kia), đều đã nối",
+      "ok": true,
+      "detail": [
+        {
+          "peerId": "p-a",
+          "polite": false,
+          "iceConnected": true,
+          "sending": true,
+          "receiving": true,
+          "signalingState": "stable"
+        },
+        {
+          "peerId": "p-c",
+          "polite": true,
+          "iceConnected": true,
+          "sending": true,
+          "receiving": true,
+          "signalingState": "stable"
+        }
+      ]
+    },
+    {
+      "name": "p-c rời phòng: chủ phòng và p-b đóng kết nối với p-c, vẫn nghe nhau",
+      "ok": true,
+      "detail": {
+        "aEnded": [
+          "p-c"
+        ],
+        "bEnded": [
+          "p-c"
+        ],
+        "aInfo": 1,
+        "bInfo": 1
+      }
+    },
+    {
+      "name": "p-c vào lại: mọi cặp nghe nhau lại",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ms": 840,
+        "levels": {
+          "p-a": {
+            "p-b": 0.1186,
+            "p-c": 0.2168
+          },
+          "p-b": {
+            "p-a": 0.2155,
+            "p-c": 0.2168
+          },
+          "p-c": {
+            "p-a": 0.2186,
+            "p-b": 0.2219
+          }
+        }
+      }
+    },
+    {
+      "name": "Đổi chủ phòng (p-a rời, p-b làm chủ): p-b ↔ p-c vẫn nghe nhau, không tạo lại kết nối",
+      "ok": true,
+      "detail": {
+        "hostId": "p-b",
+        "cùngLuồngB": true,
+        "cùngLuồngC": true,
+        "bNghePc": {
+          "rmsMax": 0.30725800190490266,
+          "rmsSinceMark": 0.20558860182801694,
+          "firstAtMs": 5055,
+          "active": true,
+          "count": 3,
+          "streamId": "67a0c29a-075e-4c32-9149-47d1a6ee89af"
+        },
+        "cNghePb": {
+          "rmsMax": 0.2557713254389375,
+          "rmsSinceMark": 0.2557713254389375,
+          "firstAtMs": 65,
+          "active": true,
+          "count": 2,
+          "streamId": "2d52d438-0437-4262-9688-0e2f2e74150e"
+        },
+        "cInfo": [
+          {
+            "peerId": "p-b",
+            "polite": false,
+            "iceConnected": true,
+            "sending": true,
+            "receiving": true,
+            "signalingState": "stable"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Người vào sau (p-d) sau khi đổi chủ phòng: mọi cặp nghe nhau",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ms": 842,
+        "levels": {
+          "p-b": {
+            "p-c": 0.111,
+            "p-d": 0.2042
+          },
+          "p-c": {
+            "p-b": 0.2554,
+            "p-d": 0.2168
+          },
+          "p-d": {
+            "p-b": 0.2555,
+            "p-c": 0.2151
+          }
+        }
+      }
+    },
+    {
+      "name": "p-c khóa mic: không ai nghe p-c nữa, p-b ↔ p-d vẫn nghe nhau",
+      "ok": true,
+      "detail": {
+        "bNghePc": 0,
+        "dNghePc": 0,
+        "bNghePd": 0.23791962322132926,
+        "dNghePb": 0.2466550087644466
+      }
+    },
+    {
+      "name": "p-c mở lại mic: mọi cặp nghe nhau",
+      "ok": true,
+      "detail": {
+        "ok": true,
+        "ms": 567,
+        "levels": {
+          "p-b": {
+            "p-c": 0.2417,
+            "p-d": 0.2147
+          },
+          "p-c": {
+            "p-b": 0.2603,
+            "p-d": 0.2951
+          },
+          "p-d": {
+            "p-b": 0.2413,
+            "p-c": 0.2163
+          }
+        }
+      }
+    }
+  ],
+  "ok": true,
+  "finishedAt": "2026-12-24T12:14:41.834Z"
+}

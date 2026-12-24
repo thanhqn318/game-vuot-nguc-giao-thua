@@ -669,8 +669,10 @@ head('[#11] Lịch ô có trường `days`; cửa phòng thăm chỉ mở 9:00�
 head('[#13] Ô dành sẵn cho cờ chờ chủ dự án: lỗ rào = ô tường có id; dải mái nối buồng nữ ↔ buồng nam, mỗi ô có id');
 {
   const ids = new Set<string>();
+  // T-036b (2026-12-24): cờ nay bật mặc định (T-037) và lỗ rào dời về tường nam SÂN TRONG (D27) — chỉ kiểm cờ có tồn tại.
+  // Phần "khi bật" (onTile/when, ngõ chợ, đường B) kiểm ở docs/qa/evidence/T-036b/mapcheck-t036b.ts.
   for (const r of FULL_RESERVED_TILES) {
-    const flagOk = Object.prototype.hasOwnProperty.call(FEATURE_FLAGS, r.flag) && (FEATURE_FLAGS as Record<string, boolean>)[r.flag] === false;
+    const flagOk = Object.prototype.hasOwnProperty.call(FEATURE_FLAGS, r.flag);
     const tileOk = charAt(DAY, r.at.x, r.at.y) === r.tile;
     const uniq = !ids.has(r.id);
     ids.add(r.id);
@@ -678,8 +680,8 @@ head('[#13] Ô dành sẵn cho cờ chờ chủ dự án: lỗ rào = ô tườn
   }
   const fence = FULL_RESERVED_TILES.find((r) => r.id === 'lo_rao_cho');
   expect(
-    !!fence && fence.tile === '#' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => walkable(DAY, fence.at.x + dx, fence.at.y + dy) && zoneAt(fence.at.x + dx, fence.at.y + dy)?.id === 'san_sau'),
-    'Lỗ rào là ô TƯỜNG kề sân sau'
+    !!fence && fence.tile === '#' && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => walkable(DAY, fence.at.x + dx, fence.at.y + dy) && zoneAt(fence.at.x + dx, fence.at.y + dy)?.id === 'san_trong'),
+    'Lỗ rào là ô TƯỜNG kề sân trong (T-036b dời, D27)'
   );
   const roof = FULL_RESERVED_TILES.filter((r) => r.id.startsWith('mai_noi_'));
   const roofOk =

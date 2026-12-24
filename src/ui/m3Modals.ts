@@ -21,8 +21,6 @@ import {
   SettingsData,
 } from '../data/settings';
 import { SUSPECT_INFO } from '../data/storyFull';
-import { STORY_CLUES } from '../data/storyM1';
-import { controllerOf } from '../sim/state';
 import { GameState, PlayerId, SuspectId } from '../sim/types';
 import {
   copySaveSlot,
@@ -35,6 +33,7 @@ import {
 } from '../systems/storage';
 import { loadVoicePrefs, saveVoicePrefs } from '../voice/micMeter';
 import { createVnText } from './bitmapFont';
+import { informerClueLines, profileClueLines, utClueLine } from './clueText';
 
 interface BtnObj {
   bg: Phaser.GameObjects.Rectangle;
@@ -694,7 +693,7 @@ export class M3NotebookModal {
       const talks =
         st.talkedPairsToday.length > 0 ? st.talkedPairsToday.join(', ') : 'Chưa trò chuyện theo cặp hôm nay';
       this.bodyText.setText(
-        `Ngày ${st.day} tháng Chạp · Nghe lỏm: ${Math.round(st.eavesdropMeter)}%\nH1: ${st.h1State.winningChoice.toUpperCase()} · H3: ${st.h3Choice.toUpperCase()} · H5: ${st.h5State.winningChoice.toUpperCase()}\n${signs}\nTrò chuyện hôm nay: ${talks}\nNhật ký:\n${logs}`
+        `Ngày ${st.day} tháng Chạp\nH1: ${st.h1State.winningChoice.toUpperCase()} · H3: ${st.h3Choice.toUpperCase()} · H5: ${st.h5State.winningChoice.toUpperCase()}\n${signs}\nTrò chuyện hôm nay: ${talks}\nNhật ký:\n${logs}`
       );
     } else if (this.tabIdx === 1) {
       const doneList = Object.entries(MAIN_PUZZLES).map(([pid, info]) => {
@@ -723,16 +722,12 @@ export class M3NotebookModal {
           : '';
         return `- ${s.name}: ${s.publicNote}${planted}`;
       });
-      const clues = st ? st.cluesRead : meta.seenSuspectClues;
+      // T-045 (D4): chữ manh mối theo kẻ thật và theo máy; dòng của Út không nằm trong danh sách chung, chỉ hiện ở máy của Út.
+      const clues = st ? informerClueLines(st, this.activeLocalId) : profileClueLines(meta.seenSuspectClues);
       const clueLines =
-        clues.length > 0
-          ? clues.map((c) => STORY_CLUES[c]?.text ?? c).join('\n')
-          : 'Chưa mở manh mối riêng (không lộ kẻ chỉ điểm trước khi vạch mặt).';
-      const isUtOwner = !st || st.mode === 'solo' || controllerOf(st, 'ut_ren') === this.activeLocalId;
-      const utNote =
-        st && st.utRecognizedSuspect && isUtOwner
-          ? `\nGhi chú Út Rèn: ${SUSPECT_INFO[st.chiDiemId]?.utWalkText ?? ''}`
-          : '';
+        clues.length > 0 ? clues.join('\n') : 'Chưa mở manh mối riêng (không lộ kẻ chỉ điểm trước khi vạch mặt).';
+      const utLine = st ? utClueLine(st, this.activeLocalId) : null;
+      const utNote = utLine ? `\nGhi chú Út Rèn: ${utLine}` : '';
       this.bodyText.setText(`${suspLines.join('\n')}\n\nManh mối thu thập:\n${clueLines}${utNote}`);
     } else {
       const cards: Array<{ id: 'KT1' | 'KT2_4' | 'KT2_stay' | 'KT4' | 'KT5'; name: string }> = [

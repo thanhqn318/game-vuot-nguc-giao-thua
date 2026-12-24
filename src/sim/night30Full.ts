@@ -1,14 +1,18 @@
 import { CHARACTERS, MOVE_NOISE } from '../data/characters';
 import { ENEMY_STATS } from '../data/enemies';
-import { FULL_DOCK_SPOTS, FULL_SEARCHLIGHTS } from '../data/levelsFull';
+import { FULL_DOCK_SPOTS, FULL_NIGHT30, FULL_SEARCHLIGHTS } from '../data/levelsFull';
 import { NIGHT30_FULL } from '../data/night30';
-import { tileCenterPx } from './level';
+import { TILE, TilePoint, tileCenterPx } from './level';
+import { announceNight30Report } from './full/informer';
 import { increaseCanhGiac, LogFn, prepareNight30File } from './interact';
 import { MetricSink } from './metrics';
 import { controllerOf, makeEnemyFromSpawn } from './state';
 import { startInvestigate } from './stealth';
 import { ActorId, EndingId, GameState, PlayerSlot } from './types';
 import { hasLineOfSight } from './vision';
+
+/** T-036b #12: mọi tọa độ đêm 30 đọc từ `FULL_NIGHT30` (levelsFull.ts). Khóa `tileOverrides` "x,y". */
+const tileKey = (p: TilePoint): string => `${p.x},${p.y}`;
 
 export function getFullNight30MaskLevel(state: GameState): 0 | 1 | 3 {
   if (state.night30Phase === 'alarm') return 0;
@@ -85,21 +89,10 @@ export function enterNight30Full(state: GameState, log?: LogFn): void {
   state.h5State.active = false;
   state.confrontation.active = false;
   state.haiLoPrivate.modalOpen = false;
-  state.tileOverrides = {
-    '9,21': 'i',
-    '9,24': 'i',
-    '45,13': 'i',
-    '30,8': 'i',
-    '15,17': '=',
-  };
+  state.tileOverrides = Object.fromEntries(FULL_NIGHT30.startTiles.map((t) => [tileKey(t.at), t.tile]));
 
   // Vị trí đầu đêm 30 bản đầy đủ: Tí, Hai Lò, Khải ở buồng nam; Út ở buồng nữ
-  const spawns: Record<ActorId, { x: number; y: number }> = {
-    ti_sao: { x: 10, y: 17 },
-    hai_lo: { x: 12, y: 17 },
-    thay_khai: { x: 10, y: 19 },
-    ut_ren: { x: 9, y: 28 },
-  };
+  const spawns: Record<ActorId, { x: number; y: number }> = FULL_NIGHT30.actorStart;
   for (const id of Object.keys(state.actors) as ActorId[]) {
     const a = state.actors[id];
     const p = tileCenterPx(spawns[id]);
@@ -124,19 +117,10 @@ export function enterNight30Full(state: GameState, log?: LogFn): void {
     }
   }
 
-  state.enemies = [
-    makeEnemyFromSpawn({ uid: 'g_dem30_hl', kind: 'guard_post', area: 'K1', at: { x: 9, y: 23 }, angleDeg: 0, patrolId: 'POST_DEM30_hl' }, false),
-    makeEnemyFromSpawn({ uid: 'g_dem30_san', kind: 'guard_patrol', area: 'K1', at: { x: 21, y: 17 }, angleDeg: 0, patrolId: 'R_dem30_k1_san' }, false),
-    makeEnemyFromSpawn({ uid: 'g_dem30_k2', kind: 'guard_patrol', area: 'K2', at: { x: 42, y: 17 }, angleDeg: 0, patrolId: 'R_dem30_k2_ngoai' }, false),
-    makeEnemyFromSpawn({ uid: 'g_dem30_tuong', kind: 'guard_patrol', area: 'K4', at: { x: 18, y: 10 }, angleDeg: 0, patrolId: 'R_dem30_k4_tuongbien' }, false),
-    makeEnemyFromSpawn({ uid: 'g_dem30_bailach', kind: 'guard_patrol', area: 'K4', at: { x: 10, y: 3 }, angleDeg: 0, patrolId: 'R_dem30_k4_bailach' }, false),
-    makeEnemyFromSpawn({ uid: 'bay_than_k4', kind: 'bay_than', area: 'K4', at: { x: 31, y: 8 }, angleDeg: 90, patrolId: 'POST_DEM30_bay_than' }, false),
-  ];
+  state.enemies = FULL_NIGHT30.enemies.map((s) => makeEnemyFromSpawn(s, false));
 
   if (state.canhGiac >= 1) {
-    state.enemies.push(
-      makeEnemyFromSpawn({ uid: 'g_dem30_t1', kind: 'guard_patrol', area: 'K1', at: { x: 35, y: 28 }, angleDeg: 180, patrolId: 'R_dem30_k1_san' }, false)
-    );
+    state.enemies.push(makeEnemyFromSpawn(FULL_NIGHT30.t1, false));
   }
 
   log?.(state, 'dem30', '21:00 Đêm 30 Tết: 17 chùm pháo lẻ bắt đầu nổ rải tới 23:50.');
@@ -201,10 +185,8 @@ export function triggerNight30AlarmFull(state: GameState, reason: string, log?: 
   state.clockMinutes = NIGHT30_FULL.alarmJumpClockMinutes;
   state.night30AlarmCountdownMs = NIGHT30_FULL.alarmRemainingSec * 1000;
   state.night30AlertBannerMs = 4000;
-  if (!state.enemies.some((e) => e.uid === 'g_dem30_t2_bai')) {
-    state.enemies.push(
-      makeEnemyFromSpawn({ uid: 'g_dem30_t2_bai', kind: 'guard_patrol', area: 'K4', at: { x: 25, y: 4 }, angleDeg: 180, patrolId: 'R_dem30_k4_bailach' }, false)
-    );
+  if (!state.enemies.some((e) => e.uid === FULL_NIGHT30.alarmBeachGuard.uid)) {
+    state.enemies.push(makeEnemyFromSpawn(FULL_NIGHT30.alarmBeachGuard, false));
   }
   log?.(state, 'bao_dong', `Báo động Đêm 30 (${reason}): đồng hồ nhảy tới 0:14 — còn 60 s!`);
 }
@@ -231,7 +213,7 @@ export function evaluateFullEnding(state: GameState): EndingId {
   if (state.flags.bep_khai && !state.flags.bep_thu_nhan && state.flags.duong_ra === 'mai') {
     const anyAtBeachOrEscaped =
       state.night30EscapedActors.length > 0 ||
-      Object.values(state.actors).some((a) => a.y < 8 * 16);
+      Object.values(state.actors).some((a) => a.y < FULL_NIGHT30.seaWallRow * TILE);
     if (anyAtBeachOrEscaped) return 'KT5';
   }
   const escapedCount = state.night30EscapedActors.length;
@@ -270,7 +252,7 @@ export function stepNight30Full(state: GameState, dtMs: number, log?: LogFn, met
   if (state.night30SideGateOpenMs > 0) {
     state.night30SideGateOpenMs = Math.max(0, state.night30SideGateOpenMs - dtMs);
     if (state.night30SideGateOpenMs === 0) {
-      state.tileOverrides['30,8'] = 'i';
+      state.tileOverrides[tileKey(FULL_NIGHT30.sideGate)] = FULL_NIGHT30.sideGateClosedTile;
     }
   }
 
@@ -311,7 +293,7 @@ export function stepNight30Full(state: GameState, dtMs: number, log?: LogFn, met
 
   if (!state.night30H5Resolved && elapsedSec >= NIGHT30_FULL.quietEndSec) {
     state.night30H5Resolved = true;
-    const winPx = tileCenterPx({ x: 15, y: 17 });
+    const winPx = tileCenterPx(FULL_NIGHT30.windowBars);
     const hasLate = Object.values(state.actors).some(
       (a) =>
         !a.caughtNight30 &&
@@ -327,17 +309,15 @@ export function stepNight30Full(state: GameState, dtMs: number, log?: LogFn, met
     }
   }
 
-  if (elapsedSec >= NIGHT30_FULL.caiHuaPatrolStartSec && !state.enemies.some((e) => e.uid === 'cai_hua_dem30')) {
-    state.enemies.push(
-      makeEnemyFromSpawn({ uid: 'cai_hua_dem30', kind: 'cai_hua', area: 'K4', at: { x: 22, y: 16 }, angleDeg: 0, patrolId: 'R_dem30_caihua' }, false)
-    );
+  if (elapsedSec >= NIGHT30_FULL.caiHuaPatrolStartSec && !state.enemies.some((e) => e.uid === FULL_NIGHT30.caiHua.uid)) {
+    state.enemies.push(makeEnemyFromSpawn(FULL_NIGHT30.caiHua, false));
     log?.(state, 'dem30', '23:00: Cai Hứa xách đèn bão đi tuần.');
   }
 
   if (elapsedSec >= NIGHT30_FULL.waitEndSec && state.flags.bep_khai && !state.flags.bep_thu_nhan) {
-    const ch = state.enemies.find((e) => e.uid === 'cai_hua_dem30');
-    if (ch && ch.y > 8 * 16) {
-      const ambush = tileCenterPx({ x: 45, y: 6 });
+    const ch = state.enemies.find((e) => e.uid === FULL_NIGHT30.caiHua.uid);
+    if (ch && ch.y > FULL_NIGHT30.seaWallRow * TILE) {
+      const ambush = tileCenterPx(FULL_NIGHT30.caiHuaAmbushAt);
       ch.x = ambush.x;
       ch.y = ambush.y;
       ch.angleDeg = 90;
@@ -349,25 +329,29 @@ export function stepNight30Full(state: GameState, dtMs: number, log?: LogFn, met
     !state.flags.chi_diem_lo &&
     ((state.flags.lo_ke_hoach && elapsedSec >= NIGHT30_FULL.loReportEarlySec) ||
       (!state.flags.lo_ke_hoach && elapsedSec >= NIGHT30_FULL.loReportLateSec)) &&
-    !state.enemies.some((e) => e.uid === 'g_dem30_chỉdiem_bai')
+    !state.enemies.some((e) => e.uid === FULL_NIGHT30.informerBeachGuard.uid)
   ) {
-    state.enemies.push(
-      makeEnemyFromSpawn({ uid: 'g_dem30_chỉdiem_bai', kind: 'guard_patrol', area: 'K4', at: { x: 35, y: 5 }, angleDeg: 180, patrolId: 'R_dem30_k4_bailach' }, false)
-    );
-    log?.(state, 'chi_diem', 'Kẻ chỉ điểm báo động ngầm — bãi lạch thêm lính tuần!');
+    // T-045 #10: dòng có tên của story §4.4 (23:40 / 0:05) + lính bãi hô.
+    const extra = makeEnemyFromSpawn(FULL_NIGHT30.informerBeachGuard, false);
+    state.enemies.push(extra);
+    announceNight30Report(state, state.flags.lo_ke_hoach, extra, log);
   }
 
   stepSearchlights(state, dtMs, log);
 
   if (state.flags.bep_khai && !state.flags.bep_thu_nhan && state.flags.duong_ra === 'mai') {
-    if (Object.values(state.actors).some((a) => !a.caughtNight30 && a.y < 8 * 16 && a.x >= 38 * 16)) {
+    if (
+      Object.values(state.actors).some(
+        (a) => !a.caughtNight30 && a.y < FULL_NIGHT30.seaWallRow * TILE && a.x >= FULL_NIGHT30.ambushZoneMinX * TILE
+      )
+    ) {
       finishFullGame(state, 'KT5', log);
       return;
     }
   }
 
   const n3Mask = getFullNight30MaskLevel(state);
-  const spotWin = tileCenterPx({ x: 15, y: 17 });
+  const spotWin = tileCenterPx(FULL_NIGHT30.windowBars);
   const anySawing = Object.values(state.actors).find((a) => a.busyActionId === 'file_bars' && !a.caughtNight30);
   if (anySawing) {
     const slot = Object.values(state.players).find((p) => p.actorId === anySawing.id);
@@ -439,16 +423,16 @@ export function handleNight30FullAction(
     return false;
   }
 
-  const nuDoor = tileCenterPx({ x: 9, y: 24 });
+  const nuDoor = tileCenterPx(FULL_NIGHT30.nuDoor);
   if (actor.id === 'ut_ren' && !state.night30NuBarsUnlocked && Math.hypot(actor.x - nuDoor.x, actor.y - nuDoor.y) <= 28) {
     return stepHoldAction(actor, 'unlock_nu', NIGHT30_FULL.unlockNuDurationMs, dtMs, MOVE_NOISE.walk, () => {
       state.night30NuBarsUnlocked = true;
-      state.tileOverrides['9,24'] = 'I';
+      state.tileOverrides[tileKey(FULL_NIGHT30.nuDoor)] = FULL_NIGHT30.nuDoorOpenTile;
       log?.(state, 'dem30', 'Út Rèn đã mở khóa buồng nữ!');
     });
   }
 
-  const winPx = tileCenterPx({ x: 15, y: 17 });
+  const winPx = tileCenterPx(FULL_NIGHT30.windowBars);
   if (Math.hypot(actor.x - winPx.x, actor.y - winPx.y) <= 28) {
     if (state.night30BarsCut < NIGHT30_FULL.targetBars) {
       if (state.flags.cho_nhau && state.phaseElapsedMs < (NIGHT30_FULL.quietEndSec + NIGHT30_FULL.h5WaitMaxSec) * 1000) {
@@ -480,23 +464,23 @@ export function handleNight30FullAction(
       return stepHoldAction(actor, 'lift_bars', NIGHT30_FULL.liftBarDurationMs, dtMs, MOVE_NOISE.walk, () => {
         state.night30BarsLifted++;
         if (state.night30BarsLifted >= NIGHT30_FULL.targetBars) {
-          state.tileOverrides['15,17'] = '.';
+          state.tileOverrides[tileKey(FULL_NIGHT30.windowBars)] = FULL_NIGHT30.windowOpenTile;
           log?.(state, 'dem30', 'Đã nhấc cả 2 thanh song sắt — cửa sổ buồng nam thông!');
         }
       });
     }
   }
 
-  const ladderPx = tileCenterPx({ x: 45, y: 14 });
+  const ladderPx = tileCenterPx(FULL_NIGHT30.ladderStand);
   if (!state.night30WorkshopUnlocked && Math.hypot(actor.x - ladderPx.x, actor.y - ladderPx.y) <= 28 && actor.bag.includes('workshop_key')) {
     return stepHoldAction(actor, 'unlock_workshop', NIGHT30_FULL.unlockWorkshopDurationMs, dtMs, MOVE_NOISE.walk, () => {
       state.night30WorkshopUnlocked = true;
-      state.tileOverrides['45,13'] = 'I';
+      state.tileOverrides[tileKey(FULL_NIGHT30.ladderDoor)] = FULL_NIGHT30.ladderOpenTile;
       log?.(state, 'dem30', 'Đã mở khóa thang mái xưởng!');
     });
   }
 
-  const grapplePx = tileCenterPx({ x: 45, y: 8 });
+  const grapplePx = tileCenterPx(FULL_NIGHT30.grappleAnchor);
   if (Math.hypot(actor.x - grapplePx.x, actor.y - grapplePx.y) <= 28) {
     if (!state.night30GrappleAttached && actor.bag.includes('grapple')) {
       return stepHoldAction(actor, 'attach_grapple', NIGHT30_FULL.attachGrappleDurationMs, dtMs, MOVE_NOISE.walk, () => {
@@ -507,7 +491,7 @@ export function handleNight30FullAction(
     }
     if (state.night30GrappleAttached) {
       return stepHoldAction(actor, 'descend_wall', NIGHT30_FULL.descendWallDurationMs, dtMs, MOVE_NOISE.walk, () => {
-        const dest = tileCenterPx({ x: 45, y: 6 });
+        const dest = tileCenterPx(FULL_NIGHT30.grappleLanding);
         actor.x = dest.x;
         actor.y = dest.y;
         if (state.flags.duong_ra === 'none') state.flags.duong_ra = 'mai';
@@ -516,7 +500,7 @@ export function handleNight30FullAction(
     }
   }
 
-  const gatePx = tileCenterPx({ x: 30, y: 8 });
+  const gatePx = tileCenterPx(FULL_NIGHT30.sideGate);
   if (
     state.night30SideGateOpenMs <= 0 &&
     Math.hypot(actor.x - gatePx.x, actor.y - gatePx.y) <= 32 &&
@@ -525,7 +509,7 @@ export function handleNight30FullAction(
   ) {
     return stepHoldAction(actor, 'show_pass', NIGHT30_FULL.showPassDurationMs, dtMs, 0, () => {
       state.night30SideGateOpenMs = NIGHT30_FULL.bayThanTurnAwayMs;
-      state.tileOverrides['30,8'] = 'I';
+      state.tileOverrides[tileKey(FULL_NIGHT30.sideGate)] = FULL_NIGHT30.sideGateOpenTile;
       if (state.flags.duong_ra === 'none') state.flags.duong_ra = 'cong_phu';
       log?.(state, 'dem30', 'Bảy Thận xem giấy thông hành giả và ngoảnh mặt 8 s — qua cổng phụ!');
     });

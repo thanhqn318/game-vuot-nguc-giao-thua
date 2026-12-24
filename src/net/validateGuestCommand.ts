@@ -210,6 +210,12 @@ function validateInner(raw: unknown, ctx: GuestCommandContext): GuestCommandVerd
       if (!myActor) return reject('not_your_actor', `${t} cần đang cầm một nhân vật.`);
       return ok({ ...base, type: t });
 
+    case 'skill_release':
+      // T-039 (D10): nhả Q. `cancel` tùy chọn, chỉ nhận boolean.
+      if (!myActor) return reject('not_your_actor', `${t} cần đang cầm một nhân vật.`);
+      if (raw.cancel !== undefined && typeof raw.cancel !== 'boolean') return badField(t, 'cancel');
+      return ok(raw.cancel === true ? { ...base, type: t, cancel: true } : { ...base, type: t });
+
     case 'skip_phase':
       // "Đợi đến sự kiện sau" là quyền của từng người chơi, không cần cầm nhân vật.
       return ok({ ...base, type: t });

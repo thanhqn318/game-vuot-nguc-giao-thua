@@ -1,5 +1,5 @@
 import type { EnemySpawnDef, LevelDef, TilePoint, TileRect } from '../sim/level';
-import type { PhaseId, SuspectId } from '../sim/types';
+import type { ActorId, PhaseId, SuspectId } from '../sim/types';
 import type { M1PostDef } from './levelsM1';
 import { W4_STORY } from './puzzles';
 import type { FEATURE_FLAGS } from './schedule';
@@ -13,8 +13,12 @@ import type { FEATURE_FLAGS } from './schedule';
  * Mode `m1` giữ nguyên `levelsM1.ts` để không làm gãy bất kỳ replay M1a–M1b nào.
  *
  * Ký tự mới (T-033, `tiles.ts`): `Y` gốc cây bãi lạch (đặc, chặn nhìn, không chặn tiếng) · `C` chòi gác cổng phụ (đi được, chặn nhìn).
- * Mốc tọa độ do code đọc cứng (đổi lưới phải giữ): cửa sổ (15,17) · cửa buồng nữ (9,24) · thang xưởng (45,13)/(45,14) ·
- * điểm móc (45,8) → đáp (45,6) · cổng phụ (30,8) · Bảy Thận (31,8) · vị trí đầu Đêm 30 + chỗ sinh lính trong `sim/night30Full.ts`.
+ * Mốc tọa độ đêm 30 (cửa sổ, cửa buồng nữ, thang xưởng, điểm móc → đáp, cổng phụ, vị trí đầu đêm, chỗ sinh mọi lính):
+ * `FULL_NIGHT30` cuối file (T-036b #12 — trước đây viết cứng trong `sim/night30Full.ts`).
+ *
+ * T-036b (2026-12-24): ngõ chợ ở hàng 34–38, cột 36–56 (zone `ngo_cho`) + `FULL_RESERVED_TILES` có `onTile`/`when` (lỗ rào dời
+ * về (38,33), mép mái `^`), `FULL_NIGHT_PATH_B`, `FULL_FENCE_LANE`, `FULL_NIGHT30`, D26-a (2 dòng cửa gỗ đêm 28–29 trong
+ * `FULL_TILE_SCHEDULE`, `FULL_PICKUP_WINDOWS`), `shadowSpots`. Thiết kế + phép tính: docs/levels/k1-k4.md §12.
  *
  * T-036a (2026-12-23): thêm dữ liệu cho luật ban ngày và đêm 28–29 — W1 (cá + 8 viên gạch), W4 (loài cây, cụt ngọn, miếu),
  * 3 chỗ giấu giả có tọa độ, hầm 2 ô, cặp ô xưởng ↔ nhà ăn, điểm dừng dấu hiệu 2, bàn góc nhà ăn, vùng che bếp đỏ lửa,
@@ -60,12 +64,12 @@ const GRID_FULL: string[] = [
   '#####..........#####,,,,,,,,,,,,,,,,,,,,#..............#..........#             ', // 30
   '#####..........#####,,,,,,,,,,,,,,,,,,,,#..............#..........#             ', // 31
   '#####..........#####,,,,,,,,,,,,,,,,,,,,#..............#..........#             ', // 32
-  '#############################d#####################################             ', // 33
-  '                       #...........#                                            ', // 34 phòng thăm (phía tù)
-  '                       #...........#                                            ', // 35
-  '                       #===========#                                            ', // 36 song phòng thăm
-  '                       #...........#                                            ', // 37 phía người nhà
-  '                       ######i######                                            ', // 38 cổng chính
+  '#############################d#####################################             ', // 33 tường nam sân trong · lỗ rào (38,33) = FULL_RESERVED_TILES lo_rao_cho (tường; đêm 30 thành 'V') · rào tre x 36..40
+  '                       #...........#,,,,,,,,,,,,,,,,,,,_#                       ', // 34 phòng thăm (phía tù) | T-036b ngõ chợ: lối sau dãy sạp (ô đứng chui phía ngõ (38,34))
+  '                       #...........#________________,,,_#                       ', // 35 | dãy sạp chợ Tết (36..51) — vòng qua ở x 52..54 · rào chắn đầu ngõ (55)
+  '                       #===========#,,,,,,,,,,,,,,,,,,,_#                       ', // 36 song phòng thăm | đường chợ
+  '                       #...........#,,,,,,,,,,,,,,,,,,,_#                       ', // 37 phía người nhà | đường chợ: mạ Tí (37,37), Tí đứng (38,37)
+  '                       ######i###########################                       ', // 38 cổng chính | mặt nhà phố chợ (36..56)
 ];
 
 function shiftY(pt: TilePoint, dy = FULL_DY): TilePoint {
@@ -105,8 +109,15 @@ export const LEVEL_FULL: LevelDef = {
     { id: 'phong_tham', name: 'Phòng thăm', area: 'K1', rect: { x: 24, y: 33, w: 11, h: 5 } },
     { id: 'xuong', name: 'Xưởng rèn', area: 'K2', rect: { x: 41, y: 14, w: 14, h: 10 } },
     { id: 'nha_an', name: 'Nhà ăn', area: 'K2', rect: { x: 41, y: 24, w: 14, h: 9 } },
+    // T-036b #24 (D27): ngõ chợ cụt ngoài tường nam sân trong + ô lỗ rào (38,33) (để Tí đang chui không rơi vào "Lối đi" = hợp lệ).
+    { id: 'ngo_cho', name: 'Ngõ chợ', area: 'K1', rect: { x: 38, y: 33, w: 1, h: 1 }, alwaysForbidden: true },
+    { id: 'ngo_cho', name: 'Ngõ chợ', area: 'K1', rect: { x: 36, y: 34, w: 21, h: 5 }, alwaysForbidden: true },
   ],
   defaultZone: { name: 'Lối đi' },
+  // T-036b #24 (D27 ý 7, review 16.5): người Theo Tí về Chờ ở ô đứng chui (38,32) — giữa lối tuần hàng 32. Luật Chờ có sẵn
+  // (T-004 §8.3: ô bóng tối trong 3 ô thì vào đó) đưa họ sang (37,31), bóng mấy tấm áo phơi cuối dây phơi (36,30).
+  // Lính sân thấy ô này tối đa ≈ 0,23 s mỗi vòng (< 600 ms ngưỡng xa) — tính ở docs/levels/k1-k4.md §12.6.
+  shadowSpots: [{ x: 37, y: 31 }],
 
   soundMasks: [
     { id: 'mask_forge', label: 'Lò rèn (giờ búa)', at: { x: 45, y: 18 }, radiusTiles: 5, reduction: 2, activePhases: ['work_afternoon'] },
@@ -320,7 +331,7 @@ export const LEVEL_FULL: LevelDef = {
       { x: 18, y: 11 },
     ],
 
-    // Đêm 30 đầy đủ (K1–K4). Chỗ sinh lính đọc cứng ở sim/night30Full.ts; đoạn sinh → điểm 0 cũng đã kiểm.
+    // Đêm 30 đầy đủ (K1–K4). Chỗ sinh lính ở FULL_NIGHT30 (cuối file); đoạn sinh → điểm 0 cũng đã kiểm.
     // g_dem30_san (+ g_dem30_t1 nếu Cảnh giác 1): sân trong, 66 ô / 2,5 ô/s = 26,4 s mỗi vòng.
     R_dem30_k1_san: [
       { x: 21, y: 17 },
@@ -374,6 +385,8 @@ export const LEVEL_FULL: LevelDef = {
     ],
     // T-033 (L4): (31,8) giờ là ô chòi gác 'C' (đi được, chặn nhìn) thay vì nằm trong tường.
     POST_DEM30_bay_than: [{ x: 31, y: 8 }],
+    // T-036b #18 (D23): chỗ đứng lộ trước cổng phụ, dùng khi T-047b #13 xong (FULL_NIGHT30.bayThanD23). Hiện chưa lính nào dùng.
+    POST_DEM30_bay_than_d23: [{ x: 29, y: 9 }],
     POST_DEM30_hl: [{ x: 9, y: 23 }],
 
     R_CAIHUA_H3: [
@@ -482,6 +495,12 @@ export const FULL_TILE_SCHEDULE: { at: TilePoint; tile: string; fromMinutes: num
   // T-033: lưới gốc (9,13) là tường; lịch mở ô thoáng ở MỌI giờ ngày 27–29 và đêm 28–29 (Đường A).
   // Lịch không chạy trong Đêm 30 và Đêm 30 thay toàn bộ tileOverrides → ô thoáng bị bít (Tí "trong song" như GDD §6.3).
   { at: { x: 9, y: 13 }, tile: 'V', fromMinutes: 0, toMinutes: 48 * 60, days: [27, 28, 29], note: 'Ô thoáng buồng nam (Đường A) — Đêm 30 bị bít' },
+  // T-036b #23 (spec M2 D26 ý 2b, D26-a): ban đêm 28–29 hai cửa gỗ phía sân đóng → vùng đêm của Út = buồng nữ, hành lang buồng,
+  // mái thấp, sân trong (FULL_NIGHT_PATH_B.reachableZones). Không có hành động mở cửa gỗ. Lính khám 19:00 không ảnh hưởng.
+  // Đêm 30 lịch ô không chạy → đường mái vẫn qua (40,18). Không lộ trình LÍNH nào chạy đêm 28–29 đi qua hai ô này. R_SUSPECT_1
+  // (Tư Kéo) có đi qua (40,28), nhưng pha `night` ngày 28–29 nghi phạm không có mặt trên bản đồ (khóa trong buồng, code T-045).
+  { at: { x: 40, y: 18 }, tile: 'd', fromMinutes: 21 * 60, toMinutes: NIGHT_LOCK_END_MINUTES, days: [28, 29], note: 'Cửa xưởng phía sân cài then ban đêm (D26-a)' },
+  { at: { x: 40, y: 28 }, tile: 'd', fromMinutes: 21 * 60, toMinutes: NIGHT_LOCK_END_MINUTES, days: [28, 29], note: 'Cửa nhà ăn phía sân cài then ban đêm (D26-a)' },
 ];
 
 export const FULL_BAR_HANDOFFS: { id: string; bars: TilePoint; sideA: TilePoint; sideB: TilePoint; note: string }[] = [
@@ -700,23 +719,46 @@ export const FULL_SIGN2_GUARD: {
 };
 
 /**
- * Ô dành sẵn cho 2 cờ chờ chủ dự án (spec M2 §1.3) — T-036a #13. Cờ TẮT: các ô giữ nguyên ký tự `tile` trong lưới.
- * - `lo_rao_cho`: lỗ rào phía chợ ở góc tây sân sau — hiện là tường. Bật cờ: đổi thành 'V' + vẽ vùng ngoài rào (≈ 60 s).
- * - `mai_noi_1..3`: dải mái nối (mép mái trên hành lang buồng, nối lối từ buồng nữ sang mái thấp ngoài cửa sổ buồng nam).
- *   `bam_leo_mai_noi`: điểm bám Út leo 1500 ms. Bật cờ: cần loại ô "chỉ Út leo qua" (chưa có trong tiles.ts).
+ * Ô dành sẵn cho 2 tính năng chủ dự án giữ (spec M2 §1.3, D26, D27) — T-036a #13, T-036b #22.
+ * - `tile`: ký tự trong lưới (cờ TẮT, hoặc ngoài khung `when`). `onTile`: ký tự khi cờ BẬT; `null` = chỉ là điểm đánh dấu.
+ * - `when`: `'always'` = đặt từ đầu ván, mọi giai đoạn (ngày, đêm 28–29, đêm 30); `'night30'` = chỉ đặt ở `enterNight30Full`.
+ * Hàm dựng ô dành sẵn (T-047a #20) đọc `flag`, `onTile`, `when`; `enterNight30Full` gọi lại cho `when: 'night30'` (T-047b #20d).
+ * Không chỗ nào viết cứng tọa độ các ô này.
+ * - `lo_rao_cho` (38,33): lỗ rào phía chợ ở chân tường nam sân trong (D27; T-036b #24 dời từ (0,10) — (0,10) nay là tường thường).
+ *   Ngày 27–29 và đêm 28–29 là tường (sau đống củi); đêm 30 thành ô thoáng 'V' → ngõ chợ `FULL_FENCE_LANE`.
+ * - `mai_noi_1..3` (16..18,21): mép mái có chỗ bám `^` giữa hành lang buồng và mái thấp (D26). Có mọi lúc khi cờ bật.
+ * - `bam_leo_mai_noi` (18,22): ô sàn, chỉ là điểm đánh dấu cho art và dòng nhắc (không đổi ô).
  */
 export const FULL_RESERVED_TILES: Array<{
   id: string;
   flag: keyof typeof FEATURE_FLAGS;
   at: TilePoint;
   tile: string;
+  onTile: string | null;
+  when: 'always' | 'night30';
   note: string;
 }> = [
-  { id: 'lo_rao_cho', flag: 'enableMarketFenceHole', at: { x: 0, y: 10 }, tile: '#', note: 'Lỗ rào phía chợ (Tí chui), góc tây sân sau' },
-  { id: 'mai_noi_1', flag: 'enableNightPathB', at: { x: 16, y: 21 }, tile: '#', note: 'Mái nối buồng nữ ↔ buồng nam (ô 1)' },
-  { id: 'mai_noi_2', flag: 'enableNightPathB', at: { x: 17, y: 21 }, tile: '#', note: 'Mái nối buồng nữ ↔ buồng nam (ô 2)' },
-  { id: 'mai_noi_3', flag: 'enableNightPathB', at: { x: 18, y: 21 }, tile: '#', note: 'Mái nối buồng nữ ↔ buồng nam (ô 3)' },
-  { id: 'bam_leo_mai_noi', flag: 'enableNightPathB', at: { x: 18, y: 22 }, tile: '.', note: 'Điểm bám Út leo lên mái nối (hành lang buồng)' },
+  {
+    id: 'lo_rao_cho',
+    flag: 'enableMarketFenceHole',
+    at: { x: 38, y: 33 },
+    tile: '#',
+    onTile: 'V',
+    when: 'night30',
+    note: 'Lỗ rào phía chợ (Tí chui), chân tường nam sân trong; đoạn x 36..40 của tường là rào tre (art)',
+  },
+  { id: 'mai_noi_1', flag: 'enableNightPathB', at: { x: 16, y: 21 }, tile: '#', onTile: '^', when: 'always', note: 'Mép mái có chỗ bám (ô 1)' },
+  { id: 'mai_noi_2', flag: 'enableNightPathB', at: { x: 17, y: 21 }, tile: '#', onTile: '^', when: 'always', note: 'Mép mái có chỗ bám (ô 2)' },
+  { id: 'mai_noi_3', flag: 'enableNightPathB', at: { x: 18, y: 21 }, tile: '#', onTile: '^', when: 'always', note: 'Mép mái có chỗ bám (ô 3)' },
+  {
+    id: 'bam_leo_mai_noi',
+    flag: 'enableNightPathB',
+    at: { x: 18, y: 22 },
+    tile: '.',
+    onTile: null,
+    when: 'always',
+    note: 'Điểm đánh dấu chỗ bám (hành lang buồng) cho art và dòng nhắc; ô sàn, không đổi',
+  },
 ];
 
 /**
@@ -741,4 +783,283 @@ export const FULL_NIGHT_PATH_A: {
   ],
   pickupIds: ['tram_xa_ledger2', 'tram_xa_meds'],
   roundTripBudgetMs: 38_000,
+};
+
+/* ========================================================================================== */
+/* T-036b — đường B (D26), lỗ rào + ngõ chợ (D27), dữ liệu đêm 30 (D5, D19, D23, D24).          */
+/* Thiết kế, phép tính, sơ đồ: docs/levels/k1-k4.md §12. Code chỉ đọc (spec M2 §4 ma trận file). */
+/* ========================================================================================== */
+
+/**
+ * Đường B (GDD 5.5, 5.8.3, spec M2 D26) — T-036b #23. Út ban đêm 28–29: giường (9,28) → mở khóa cửa buồng nữ (9,24) →
+ * hành lang → leo mép mái `^` (16..18,21) từ hành lang (x,22) lên mái thấp (x,20) → vòng cửa sổ buồng nam → về đúng đường đó.
+ * - `unlockable`: các cửa Út mở khóa được ban đêm 28–29 (D26 ý 2: chỉ cửa buồng nữ). Đọc ở T-042 #7.
+ * - `climbStandCorridor` / `climbStandRoof`: ô đứng leo hai phía (hitbox 10×6 không chạm ô đặc, kề ô `^`).
+ * - `windowRing`: các ô PHÍA NGOÀI song có tâm cách tâm ô song (15,17) ≤ 3 ô (48 px) = vòng điểm hẹn H5
+ *   (`NIGHT30_FULL.h5RingTiles`). Dùng cho đối chất có Út (T-043 #6). `handoffStand` (16,17) = ô trao đồ qua song.
+ * - `sweptDoors` (D26-b): ô cửa canh trong 3000 ms rọi buồng đó (D15) — đi qua ô này lúc rọi → +30. Code `full/day.ts` (T-042 #7).
+ *   Khung của Út = giây 11 → 56 (45 s): phải qua ô cửa vào buồng trước lần rọi buồng nữ thứ hai.
+ * - `roundTripBudgetMs`: khứ hồi đi thường ≤ 30 s (D26 "Ngân sách thời gian"). Tính tay 17,7 s, `sim:paths` (e) 17,1 s → còn ≈ 27–28 s ở cửa sổ (k1-k4.md §12.3).
+ * - `reachableZones`: vùng Út tới được ban đêm 28–29 (D26 ý 2b) nhờ hai dòng cửa gỗ (40,18), (40,28) trong `FULL_TILE_SCHEDULE`.
+ *   Bất biến kiểm tự động: docs/qa/evidence/T-036b/mapcheck-t036b.ts (loang từ giường Út; (9,24) qua được; `^` qua bằng Leo).
+ */
+export const FULL_NIGHT_PATH_B: {
+  unlockable: TilePoint[];
+  sweptDoors: Array<{ dorm: 'buong_nam' | 'buong_nu'; at: TilePoint }>;
+  climbTiles: TilePoint[];
+  climbStandCorridor: TilePoint[];
+  climbStandRoof: TilePoint[];
+  windowBars: TilePoint;
+  windowRing: TilePoint[];
+  handoffStand: TilePoint;
+  bedStart: TilePoint;
+  roundTripBudgetMs: number;
+  reachableZones: string[];
+} = {
+  unlockable: [{ x: 9, y: 24 }],
+  sweptDoors: [{ dorm: 'buong_nu', at: { x: 9, y: 24 } }],
+  climbTiles: [
+    { x: 16, y: 21 },
+    { x: 17, y: 21 },
+    { x: 18, y: 21 },
+  ],
+  climbStandCorridor: [
+    { x: 16, y: 22 },
+    { x: 17, y: 22 },
+    { x: 18, y: 22 },
+  ],
+  climbStandRoof: [
+    { x: 16, y: 20 },
+    { x: 17, y: 20 },
+    { x: 18, y: 20 },
+  ],
+  windowBars: { x: 15, y: 17 },
+  windowRing: [
+    { x: 16, y: 15 },
+    { x: 16, y: 16 },
+    { x: 16, y: 17 },
+    { x: 16, y: 18 },
+    { x: 16, y: 19 },
+    { x: 17, y: 15 },
+    { x: 17, y: 16 },
+    { x: 17, y: 17 },
+    { x: 17, y: 18 },
+    { x: 17, y: 19 },
+    { x: 18, y: 17 },
+  ],
+  handoffStand: { x: 16, y: 17 },
+  bedStart: { x: 9, y: 28 },
+  roundTripBudgetMs: 30_000,
+  reachableZones: ['buong_nu', 'hanh_lang_buong', 'mai_thap', 'san_trong'],
+};
+
+/**
+ * Lỗ rào phía chợ + ngõ chợ cụt (GDD 6.3, 7.1, spec M2 D27) — T-036b #24. Ô lỗ rào = `FULL_RESERVED_TILES` id `holeId`
+ * (38,33) (không chép tọa độ sang đây). Ngõ vẽ ở lưới hàng 34–38, cột 36–56, zone `ngo_cho`.
+ * Tí chui ra ở (38,34) — lối sau dãy sạp (hàng 34) — thấy mạ ngay bên kia dãy sạp (37,37), cách 3 ô, nhưng phải chạy vòng qua
+ * đầu dãy (x 52..54) rồi quay về theo đường chợ (hàng 36–37): "Chợ Tết ngay sau rào. Gần rứa mà xa."
+ * (storyFull `FENCE_HOLE_STORY.tiDayForeshadow`).
+ * - `standYard` (38,32) / `standLane` (38,34): ô đứng chui hai phía (kề ô lỗ rào, hitbox không chạm ô đặc).
+ * - `meetAt` (37,37): chỗ mạ đứng (ô sàn; mạ chỉ dựng trên máy đang cầm Tí, D27 ý 8). `meetStand` (38,37): ô Tí đứng, 16 px tới mạ.
+ *   Từ lối sau dãy sạp, điểm gần mạ nhất cách ≈ 43 px (> 24 px) → không gặp được qua dãy sạp.
+ * - `followerShadow` (37,31) = `LEVEL_FULL.shadowSpots` (người Theo Tí về Chờ trước rào, D27 ý 7).
+ * - `art`: chỉ cho pixel-artist (T-054 #7); không ảnh hưởng luật.
+ * Mục tiêu GDD v2.2: đường vòng ≈ 27 s, không dưới 26 s, đo với cảnh mạ 4 khung ≈ 9,9 s. Đo tay trên lưới 2 px (k1-k4.md §12.5):
+ * đường vòng dài hơn đường thẳng (20,20) → (40,18) ≈ 27,0 s (dãy sạp 36..51; bản dài 36..56 là ≈ 30,6 s); đi bộ trong ngõ
+ * ≈ 10,5 s khứ hồi (bản dài: 13,4 s); mái kèm đường vòng, ngoài cửa sổ → lên thúng ≈ 46,7 s (≤ 100 s).
+ * Với cảnh 6000 ms cũ (số mặc định của sim:paths khi night30.ts chưa có số cảnh) đường vòng chỉ ≈ 23,1 s — không phải số tiêu chí.
+ * Đòn bẩy: mỗi ô dãy sạp bớt/thêm ≈ ∓0,7 s đường vòng. Cửa sổ an toàn ở `standYard` ≈ 23,5 s mỗi vòng lính sân (Cảnh giác 0).
+ */
+export const FULL_FENCE_LANE: {
+  holeId: string;
+  zoneId: string;
+  standYard: TilePoint;
+  standLane: TilePoint;
+  meetAt: TilePoint;
+  meetStand: TilePoint;
+  followerShadow: TilePoint;
+  art: {
+    bambooFence: TileRect;
+    stallRows: Array<{ rect: TileRect; label: string }>;
+    lanterns: TilePoint[];
+    barricade: TileRect;
+    houseFronts: TileRect;
+  };
+} = {
+  holeId: 'lo_rao_cho',
+  zoneId: 'ngo_cho',
+  standYard: { x: 38, y: 32 },
+  standLane: { x: 38, y: 34 },
+  meetAt: { x: 37, y: 37 },
+  meetStand: { x: 38, y: 37 },
+  followerShadow: { x: 37, y: 31 },
+  art: {
+    // Tường nam sân trong x 36..40: rào tre (vẫn đặc); lỗ ở (38,33). Ngày 27–29 đống củi che (story FENCE_HOLE_STORY).
+    bambooFence: { x: 36, y: 33, w: 5, h: 1 },
+    // Dãy sạp ô '_' hàng 35 (đặc, nhìn xuyên — sạp thấp, chất hàng; Tí không leo được).
+    stallRows: [
+      { rect: { x: 36, y: 35, w: 4, h: 1 }, label: 'Thúng mủng, gánh củi (sát rào tre, ngay trên chỗ mạ đứng)' },
+      { rect: { x: 40, y: 35, w: 4, h: 1 }, label: 'Sạp lá dong, lạt giang' },
+      { rect: { x: 44, y: 35, w: 4, h: 1 }, label: 'Sạp câu đối đỏ, tranh Tết' },
+      { rect: { x: 48, y: 35, w: 4, h: 1 }, label: 'Sạp hoa cúc vạn thọ, cành mai' },
+    ],
+    // Đèn lồng giấy treo trên đường chợ: trang trí, KHÔNG đặc.
+    lanterns: [
+      { x: 42, y: 36 },
+      { x: 47, y: 36 },
+      { x: 53, y: 34 },
+    ],
+    // Rào chắn tre đầu ngõ ô '_' (55, 34..37); sau rào là tường đồn lính (56): "đầu ngõ có đồn lính gác đêm Giao thừa".
+    barricade: { x: 55, y: 34, w: 1, h: 4 },
+    // Mặt nhà phố chợ, cửa đóng (hàng 38, ô '#').
+    houseFronts: { x: 36, y: 38, w: 21, h: 1 },
+  },
+};
+
+/**
+ * D26 ý 2b (D26-a): vùng đêm của Út do HAI dòng cửa gỗ trong `FULL_TILE_SCHEDULE` ((40,18), (40,28) đóng 21:00 → hết đêm 28–29)
+ * — không chặn từng tương tác (lò, bàn rèn… đều nằm sau hai cửa đó). Dây phơi nằm TRONG vùng (sân trong) nên có khung giờ riêng:
+ * ngoài khung → không có hành động, bong bóng (T-056 #8, ý "Dây phơi cất vô kho rồi."). Cùng kiểu khung với
+ * `FULL_MASK_CLOCK_WINDOWS`, thêm `days`. Pha `night` không bao giờ khớp: đồng hồ đêm 28–29 chạy 1260 → 1710 phút.
+ * Đòn bẩy §1.7 "dây phơi từ ngày 28" = đổi `days`. Code đọc ở T-043 #2 / T-042 #7.
+ */
+export const FULL_PICKUP_WINDOWS: Record<string, { days: number[]; windows: Array<{ fromMinutes: number; toMinutes: number }>; note: string }> = {
+  day_phoi: {
+    days: [29],
+    windows: [
+      { fromMinutes: 11 * 60, toMinutes: 12 * 60 },
+      { fromMinutes: 17 * 60 + 30, toMinutes: 18 * 60 + 30 },
+    ],
+    note: 'Dây phơi sân trong (P6): 11:00–12:00 và 17:30–18:30, chỉ ngày 29 (spec M2 §1.7, GDD 5.5)',
+  },
+};
+
+/**
+ * Đêm 30 bản đầy đủ — mọi tọa độ trước đây viết cứng trong `sim/night30Full.ts` (T-036b #12), cộng dữ liệu đêm 30 của
+ * T-036b #10, #12 (ngưỡng ra), #17 (D5, D19), #18 (D23), #21 (D24). Giá trị cũ giữ nguyên từng số (đổi chỗ, không đổi luật).
+ * Thứ tự `enemies` = thứ tự sinh cũ (trạng thái tất định giữ nguyên).
+ */
+export const FULL_NIGHT30: {
+  /** Vị trí đầu đêm: Tí, Hai Lò, Khải trong buồng nam; Út trong buồng nữ (= FULL_BED_SPOTS). */
+  actorStart: Record<ActorId, TilePoint>;
+  /** `tileOverrides` đặt lúc vào đêm 30 (thay TOÀN BỘ), đúng thứ tự cũ. */
+  startTiles: Array<{ at: TilePoint; tile: string; note: string }>;
+  /** Lính có mặt từ 21:00 (K1: gác hành lang, tuần sân · K2: tuần xưởng · K4: tuần chân tường biển, tuần bãi lạch, Bảy Thận). */
+  enemies: EnemySpawnDef[];
+  /** Cảnh giác ≥ 1 lúc vào đêm: lính tăng cường T1. */
+  t1: EnemySpawnDef;
+  /** Cai Hứa từ 23:00 (`caiHuaPatrolStartSec`), vòng `R_dem30_caihua` 88 ô ≈ 31,3 s. */
+  caiHua: EnemySpawnDef;
+  /** Điểm phục kích KT5 = ô đáp dây; code đặt Cai Hứa ở đây lúc 0:00 khi `bep_khai && !bep_thu_nhan`. Không có lộ trình tới. */
+  caiHuaAmbushAt: TilePoint;
+  /** Báo động: thêm 1 tuần bãi lạch. */
+  alarmBeachGuard: EnemySpawnDef;
+  /** Kẻ chỉ điểm báo (23:40 nếu `lo_ke_hoach`, không thì 0:05): thêm 1 tuần bãi lạch. */
+  informerBeachGuard: EnemySpawnDef;
+  /** #21 (D24): đổi gác 0:05 (`night30.guardChangeSec`, T-047b thêm mốc và nhánh sinh). Mọi ván. */
+  guardChange: EnemySpawnDef;
+  windowBars: TilePoint;
+  /** Ký tự ô cửa sổ khi đã nhấc đủ 2 thanh song. */
+  windowOpenTile: string;
+  nuDoor: TilePoint;
+  nuDoorOpenTile: string;
+  /** Ô đứng mở cửa thang bằng chìa xưởng (= interactable `thang_xuong`) và ô cửa thang. */
+  ladderStand: TilePoint;
+  ladderDoor: TilePoint;
+  ladderOpenTile: string;
+  grappleAnchor: TilePoint;
+  grappleLanding: TilePoint;
+  sideGate: TilePoint;
+  sideGateOpenTile: string;
+  sideGateClosedTile: string;
+  /** Hàng tường biển: y < seaWallRow = đã ở bãi lạch (px: y < seaWallRow × 16). */
+  seaWallRow: number;
+  /** Phép xét KT5 cũ theo tọa độ (`night30Full.ts`): ở bãi và x ≥ ambushZoneMinX. T-047b #12 bỏ, xét theo sự kiện. */
+  ambushZoneMinX: number;
+  /** #17 (D5): đốm đèn ghe ngoài lạch, sáng trước 0:00, tắt khi báo động trước 0:00. = prop `boat_light_a` (prison-frames.json). */
+  boatLightAt: TilePoint;
+  /** #17 (D19): ô cửa sắt Út KHÔNG mở khóa được ở đêm 30 (luật Mở khóa chung). Cổng song (30,13) không có trong danh sách. */
+  noUnlockTiles: TilePoint[];
+  /** #17 (D19): ô bị bít suốt đêm 30 — `enterNight30Full` đặt `tile` (T-047b #18). Art: `vent_boarded`. */
+  sealedTiles: Array<{ at: TilePoint; tile: string; note: string }>;
+  /** #12: ô "ngưỡng ra" — người đầu tiên vào một ô của danh sách quyết định `duong_ra` (nếu còn 'none'). T-047b #11, #13. */
+  exitThresholds: { mai: TilePoint[]; cong_phu: TilePoint[] };
+  /**
+   * #18 (D23) — CHỈ dùng khi T-047b #13 xong (Bảy Thận đêm 30 là gác đứng theo `postAngles`, không rung, không bắt khi có
+   * `giup_bay_than`). Khi đó level-designer thay dòng `bay_than_k4` trong `enemies` bằng `spawn` và `FULL_GUARD_POSTS.bay_than_k4`
+   * bằng `post`. Trước đó ông vẫn giấu trong chòi `C` (31,8) — đứng lộ lúc này thì bị rung hướng và bắt cả người có giấy.
+   */
+  bayThanD23: { spawn: EnemySpawnDef; post: M1PostDef; note: string };
+} = {
+  actorStart: {
+    ti_sao: { x: 10, y: 17 },
+    hai_lo: { x: 12, y: 17 },
+    thay_khai: { x: 10, y: 19 },
+    ut_ren: { x: 9, y: 28 },
+  },
+  startTiles: [
+    { at: { x: 9, y: 21 }, tile: 'i', note: 'Cửa sắt buồng nam khóa' },
+    { at: { x: 9, y: 24 }, tile: 'i', note: 'Cửa sắt buồng nữ khóa (Út mở 8000 ms)' },
+    { at: { x: 45, y: 13 }, tile: 'i', note: 'Cửa thang mái xưởng khóa (chìa xưởng)' },
+    { at: { x: 30, y: 8 }, tile: 'i', note: 'Cổng phụ khóa (trình giấy)' },
+    { at: { x: 15, y: 17 }, tile: '=', note: 'Song cửa sổ buồng nam (dũa 2 thanh)' },
+  ],
+  enemies: [
+    { uid: 'g_dem30_hl', kind: 'guard_post', area: 'K1', at: { x: 9, y: 23 }, angleDeg: 0, patrolId: 'POST_DEM30_hl' },
+    { uid: 'g_dem30_san', kind: 'guard_patrol', area: 'K1', at: { x: 21, y: 17 }, angleDeg: 0, patrolId: 'R_dem30_k1_san' },
+    { uid: 'g_dem30_k2', kind: 'guard_patrol', area: 'K2', at: { x: 42, y: 17 }, angleDeg: 0, patrolId: 'R_dem30_k2_ngoai' },
+    { uid: 'g_dem30_tuong', kind: 'guard_patrol', area: 'K4', at: { x: 18, y: 10 }, angleDeg: 0, patrolId: 'R_dem30_k4_tuongbien' },
+    { uid: 'g_dem30_bailach', kind: 'guard_patrol', area: 'K4', at: { x: 10, y: 3 }, angleDeg: 0, patrolId: 'R_dem30_k4_bailach' },
+    { uid: 'bay_than_k4', kind: 'bay_than', area: 'K4', at: { x: 31, y: 8 }, angleDeg: 90, patrolId: 'POST_DEM30_bay_than' },
+  ],
+  t1: { uid: 'g_dem30_t1', kind: 'guard_patrol', area: 'K1', at: { x: 35, y: 28 }, angleDeg: 180, patrolId: 'R_dem30_k1_san' },
+  caiHua: { uid: 'cai_hua_dem30', kind: 'cai_hua', area: 'K4', at: { x: 22, y: 16 }, angleDeg: 0, patrolId: 'R_dem30_caihua' },
+  caiHuaAmbushAt: { x: 45, y: 6 },
+  alarmBeachGuard: { uid: 'g_dem30_t2_bai', kind: 'guard_patrol', area: 'K4', at: { x: 25, y: 4 }, angleDeg: 180, patrolId: 'R_dem30_k4_bailach' },
+  informerBeachGuard: { uid: 'g_dem30_chỉdiem_bai', kind: 'guard_patrol', area: 'K4', at: { x: 35, y: 5 }, angleDeg: 180, patrolId: 'R_dem30_k4_bailach' },
+  // (22,6): lối tuần chân tường ngay dưới bệ đèn pha (22,7) — "ca mới từ tháp canh xuống". Cách chỗ đáp dây (45,6) 23 ô, ô cổng
+  // phụ phía bãi (30,7) 8,06 ô, thúng (7,3) 15,3 ô (đều ≥ 8). Đoạn sinh → điểm 0 (10,6) đi thẳng hàng 6, không chạm vật cản.
+  guardChange: { uid: 'g_dem30_doigac', kind: 'guard_patrol', area: 'K4', at: { x: 22, y: 6 }, angleDeg: 180, patrolId: 'R_dem30_k4_bailach' },
+  windowBars: { x: 15, y: 17 },
+  windowOpenTile: '.',
+  nuDoor: { x: 9, y: 24 },
+  nuDoorOpenTile: 'I',
+  ladderStand: { x: 45, y: 14 },
+  ladderDoor: { x: 45, y: 13 },
+  ladderOpenTile: 'I',
+  grappleAnchor: { x: 45, y: 8 },
+  grappleLanding: { x: 45, y: 6 },
+  sideGate: { x: 30, y: 8 },
+  sideGateOpenTile: 'I',
+  sideGateClosedTile: 'i',
+  seaWallRow: 8,
+  ambushZoneMinX: 38,
+  boatLightAt: { x: 40, y: 0 },
+  noUnlockTiles: [
+    { x: 9, y: 21 },
+    { x: 30, y: 8 },
+    { x: 45, y: 13 },
+    { x: 66, y: 21 },
+  ],
+  sealedTiles: [{ at: { x: 9, y: 13 }, tile: '#', note: 'Ô thoáng buồng nam đóng ván (D19): "Ô thoáng bị đóng ván."' }],
+  exitThresholds: {
+    // Đỉnh mái xưởng: hàng trên cùng của mái (41..45, 9), sát tường biển — chỗ móc dây. Đứng (45,10) nhìn xuống bãi lạch
+    // (camera phủ hàng 2–18) vẫn chưa chọn đường: còn kịp quay sang cổng phụ nếu thấy Cai Hứa phục kích.
+    mai: [
+      { x: 41, y: 9 },
+      { x: 42, y: 9 },
+      { x: 43, y: 9 },
+      { x: 44, y: 9 },
+      { x: 45, y: 9 },
+    ],
+    cong_phu: [{ x: 30, y: 8 }],
+  },
+  bayThanD23: {
+    // (29,9): ô sân sau ngay trước cổng phụ, cạnh tây ô trình giấy (30,9) — không chắn lối vào cổng (lính không chặn va chạm).
+    // Nhìn Nam (sân sau, phía cổng song (30,12)) rồi Tây (dọc chân tường biển), 4 s mỗi hướng; đêm thấy 48 px.
+    // Chòi `C` (31,8) ở Đông-Bắc ông, không chắn tầm nhìn → giữ làm cảnh.
+    spawn: { uid: 'bay_than_k4', kind: 'bay_than', area: 'K4', at: { x: 29, y: 9 }, angleDeg: 90, patrolId: 'POST_DEM30_bay_than_d23' },
+    post: { guardPoint: { x: 30, y: 8 }, guardPointLabel: 'Cổng phụ K4', facings: [90, 180], dwellMs: 4000 },
+    note: 'Thay khi T-047b #13 xong (lộ trình POST_DEM30_bay_than_d23 đã có sẵn trong patrolRoutes)',
+  },
 };

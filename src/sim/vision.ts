@@ -201,8 +201,17 @@ export function angleDiffDeg(aDeg: number, bDeg: number): number {
   return ((((aDeg - bDeg + 180) % 360) + 360) % 360) - 180;
 }
 
+/**
+ * T-039: lính đang bị Khải Ăn nói (`chatted`) hoặc bị Hai Lò Vật ngã (`downed`) — không nhìn (nón + khóe mắt),
+ * không nghe, không đuổi, đứng yên. Bản M1 không bao giờ vào hai trạng thái này.
+ */
+export function isEnemyDisabled(enemy: EnemyState): boolean {
+  return enemy.alertState === 'chatted' || enemy.alertState === 'downed';
+}
+
 /** Lính `enemy` có đang thấy nhân vật `actorId` (trong nón + đường nhìn thông) ở tick hiện tại không. */
 export function canSee(state: GameState, enemy: EnemyState, actorId: ActorId): boolean {
+  if (isEnemyDisabled(enemy)) return false;
   const range = enemyVisionRangePx(state, enemy);
   if (range <= 0) return false;
   const actor = state.actors[actorId];

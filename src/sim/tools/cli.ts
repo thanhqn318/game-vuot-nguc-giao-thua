@@ -38,6 +38,18 @@ export function wallClockMs(): number {
   return Date.now();
 }
 
+/**
+ * T-062: thời gian CPU (user + system, ms) của tiến trình này từ lúc khởi động — dùng cho ngân sách `T035-budget-60s`.
+ * Khác đồng hồ thật, số này gần như không đổi khi máy đang bận việc khác (nhiều agent chạy test cùng lúc, chạy song song).
+ * KHÔNG dùng trong mô phỏng. Không có `process.cpuUsage` (không phải Node) → trả đồng hồ thật kể từ lúc nạp module.
+ */
+const moduleLoadedAt = Date.now();
+export function cpuTimeMs(): number {
+  const p = (globalThis as { process?: { cpuUsage?: () => { user: number; system: number } } }).process;
+  const u = p?.cpuUsage?.();
+  return u ? (u.user + u.system) / 1000 : Date.now() - moduleLoadedAt;
+}
+
 interface MinimalFs {
   writeFileSync: (p: string, d: string) => void;
   readFileSync: (p: string, enc: 'utf8') => string;

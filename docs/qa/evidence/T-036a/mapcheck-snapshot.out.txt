@@ -1,0 +1,105 @@
+T-036a — kiểm bản đồ full (ban ngày + đêm 28–29). Tọa độ theo ô (16 px).
+
+[#2] W4: 6 điểm quanh miếu, ≥ 4 phi lao, ≥ 3 cụt ngọn, điểm đúng = phi lao cụt ngọn thứ 3 tính từ miếu, không bao giờ dính đèn pha
+  ĐẠT   Nhãn 6 điểm = W4_STORY.spotLabels (một nguồn), đúng thứ tự index
+  ĐẠT   Miếu 2×2 ô tại (13..14, 3..4) là khối đặc
+  ĐẠT   Phi lao: 4 (cần ≥ 4)
+  ĐẠT   Phi lao cụt ngọn: 3 (cần ≥ 3)
+        cụt ngọn thứ 1 tính từ tâm miếu: điểm #1 (16,3) — 2,55 ô
+        cụt ngọn thứ 2 tính từ tâm miếu: điểm #2 (19,3) — 5,52 ô
+        cụt ngọn thứ 3 tính từ tâm miếu: điểm #3 (7,3) — 6,52 ô  [THÚNG]
+  ĐẠT   Đúng 1 điểm isCoracle (có 1)
+  ĐẠT   Phi lao cụt ngọn thứ 3 theo khoảng cách = điểm thúng (#3, hơn thứ 2 1,00 ô)
+        điểm #1 (16,3) phi_lao cụt ngọn: CÓ LÚC dính đèn (gần đèn nhất 87,7 px)
+        điểm #2 (19,3) phi_lao cụt ngọn: CÓ LÚC dính đèn (gần đèn nhất 52,5 px)
+  ĐẠT   Điểm thúng #3: ô cây + mọi chỗ đứng lên thúng (≤ 28 px) KHÔNG BAO GIỜ trong vệt đèn ở mọi góc 190°..350° (gần đèn nhất 220,7 px > tầm 160 px)
+        điểm #4 (34,3) phi_lao: không dính đèn (gần đèn nhất 174,6 px)
+        điểm #5 (11,4) dua_dai: CÓ LÚC dính đèn (gần đèn nhất 154,7 px)
+        điểm #6 (3,4) bang: không dính đèn (gần đèn nhất 280,1 px)
+
+[#3] 3 chỗ giấu giả: chum nước (nhà ăn, K2), bao trấu (kho bếp, K3), xà nhà (xưởng, K2); có tọa độ, không trùng chỗ giấu thật, lính tới được
+  ĐẠT   Chum nước nhà ăn (tu_keo) tại (54,24) khu 'nha_an' K2, lính đứng lục (53,24), từ sân trong (30,25) đi 25,9 ô
+  ĐẠT   Bao trấu kho bếp (do_luong) tại (62,24) khu 'bep' K3, lính đứng lục (62,25), từ sân trong (30,25) đi 47,8 ô
+  ĐẠT   Xà nhà xưởng (nam_cuoi) tại (51,19) khu 'xuong' K2, lính đứng lục (51,20), từ sân trong (30,25) đi 24,7 ô
+
+[#4] Hầm: ≥ 2 ô hầm cạnh nhau; ô người bị biệt giam chung đúng 1 bức tường đá với góc gõ buồng nam
+  ĐẠT   2 ô hầm, mọi ô sàn thuộc khu 'ham'
+  ĐẠT   Hai ô hầm cạnh nhau, ngăn bằng cửa sắt (2,17) 'i' (trao qua song hand_ham)
+  ĐẠT   Góc gõ khớp interactable knock_nam / knock_ham
+  ĐẠT   Chỗ thả người biệt giam (2,19) = safeSpotForLevel('full','ham') (2,19)
+  ĐẠT   Người biệt giam + góc gõ hầm ở hầm B, Ông Cả ở hầm A
+  ĐẠT   Hầm A (Ông Cả): mọi ô sàn ↔ góc gõ (5,17) qua đúng 1 bức tường đá (phân bố số bức: 1 bức × 9 ô)
+  ĐẠT   Hầm B (biệt giam): mọi ô sàn ↔ góc gõ (5,17) qua đúng 1 bức tường đá (phân bố số bức: 1 bức × 9 ô)
+
+[#5] Xưởng ↔ nhà ăn: cặp ô qua cửa cách ≤ 12 ô, tia không qua tường đá
+  ĐẠT   (45,18) xưởng ↔ (45,28) nhà ăn: 10,0 ô, tia qua cửa rộng (4 ô 'D'), tường đá 0, song 0, cửa gỗ đóng 0
+
+[#6] Dấu hiệu 2: từ điểm dừng chân tường biển của lính sân sau, có ô khu hợp lệ ngày 29 cách ≤ 16 ô, tia không qua tường đá
+  ĐẠT   Điểm dừng (39,9) ở sân sau K1, sát chân tường biển (ô phía Bắc '#'), nằm trên lộ trình R_DH2_sansau
+  ĐẠT   interactable diem_dau_hieu_2 trùng điểm dừng
+  ĐẠT   Lộ trình R_DH2_sansau 46 ô + đoạn sinh (30,12) → điểm 0 không chạm ô đặc
+  ĐẠT   12 ô sân trong (hợp lệ: Tí chiều 29, cả nhóm lúc tắm giặt) thấy/ping được; gần nhất (30,14) 10,3 ô; ô mẫu (30,14): 10,3 ô, 1 đoạn song, 0 tường đá
+
+[#7] Nhà ăn: ≥ 1 chỗ ngồi ở bàn ăn cách MỌI đoạn lộ trình nghi phạm > 2,5 ô
+  ĐẠT   Bàn góc nhà ăn chỗ (41,24): cách lộ trình nghi phạm gần nhất 3,61 ô (R_SUSPECT_3)
+  ĐẠT   Bàn góc nhà ăn chỗ (42,24): cách lộ trình nghi phạm gần nhất 2,83 ô (R_SUSPECT_3)
+  ĐẠT   Bàn góc nhà ăn chỗ (41,25): cách lộ trình nghi phạm gần nhất 3,00 ô (R_SUSPECT_1)
+  ĐẠT   3 chỗ ngồi yên (cần ≥ 1)
+        (tham khảo) ô nhà ăn cách mọi nghi phạm > 2,5 ô: 5/126 — nghi phạm KHÔNG phủ kín nhà ăn
+
+[#8] Vùng che bếp đỏ lửa: tâm ở bếp, bán kính 4 ô, che −1, khung 10:00–11:30 và 15:30–17:00
+  ĐẠT   mask_kitchen tâm (59,30) = bếp nấu (59,30) (khu 'bep'), r = 4 ô, −1, khung 10:00–11:30, 15:30–17:00
+  ĐẠT   Đĩa 4 ô phủ 39 ô sàn, tất cả thuộc bếp (không lọt qua tường sang nhà ăn/hành lang)
+
+[#9] Lộ trình tăng cường đủ mọi giai đoạn bảng GDD 5.3 (+ R_T1_dem30), điểm vào ở cửa khu gần nhất, không chạm tường
+  ĐẠT   T1 work_morning: R_T1_xuong (28 ô), vào (41,18) cạnh cửa
+  ĐẠT   T2 work_morning: R_T2_k3 (34 ô), vào (56,21) cạnh cửa
+  ĐẠT   T1 work_afternoon: R_T1_xuong (28 ô), vào (41,18) cạnh cửa
+  ĐẠT   T2 work_afternoon: R_T2_k3 (34 ô), vào (56,21) cạnh cửa
+  ĐẠT   T1 meal: R_T1_nhaan (34 ô), vào (41,28) cạnh cửa
+  ĐẠT   T2 meal: R_T2_san (42 ô), vào (29,32) cạnh cửa
+  ĐẠT   T1 bath: R_T1_san (50 ô), vào (29,32) cạnh cửa
+  ĐẠT   T2 bath: R_T2_hlbuong (32 ô), vào (19,22) cạnh cửa
+  ĐẠT   T1 evening: R_T1_hlbuong (32 ô), vào (19,23) cạnh cửa
+  ĐẠT   T2 evening: R_T2_sansau (70 ô), vào (30,12) cạnh cửa
+  ĐẠT   T1 night: R_T1_hlbuong (32 ô), vào (19,23) cạnh cửa
+  ĐẠT   T2 night: R_T2_sansau (70 ô), vào (30,12) cạnh cửa
+  ĐẠT   T1 night30: R_T1_dem30 (38 ô), vào (29,32) cạnh cửa
+        32/32 lộ trình không chạm ô đặc (hitbox 10×6, cả đoạn khép vòng)
+  ĐẠT   Gác trạm xá có mặt suốt đêm 28–29 (tới 29:00, đêm hết 28:30)
+
+[#11] Lịch ô có trường `days`; cửa phòng thăm chỉ mở 9:00–10:00 ngày 28
+  ĐẠT   5 dòng lịch đều có days ⊂ {27, 28, 29}
+  ĐẠT   Cửa phòng thăm (29,33): lưới 'd' (đóng), mở 'D' 9:00–10:00 days = [28]
+
+[#13] Ô dành sẵn cho cờ chờ chủ dự án: lỗ rào = ô tường có id; dải mái nối buồng nữ ↔ buồng nam, mỗi ô có id
+  HỎNG  lo_rao_cho (0,10) '#' — cờ enableMarketFenceHole (đang true)
+  HỎNG  mai_noi_1 (16,21) '#' — cờ enableNightPathB (đang true)
+  HỎNG  mai_noi_2 (17,21) '#' — cờ enableNightPathB (đang true)
+  HỎNG  mai_noi_3 (18,21) '#' — cờ enableNightPathB (đang true)
+  HỎNG  bam_leo_mai_noi (18,22) '.' — cờ enableNightPathB (đang true)
+  ĐẠT   Lỗ rào là ô TƯỜNG kề sân sau
+  ĐẠT   Dải mái nối 3 ô liền nhau, mỗi ô nằm giữa mái thấp (Bắc) và hành lang buồng — lối từ buồng nữ (Nam)
+  ĐẠT   Điểm bám leo đi được, kề dải mái
+
+[#14] W1: hình cá + 8 viên gạch có tọa độ; viên đúng ở hàng sát nền, thứ 3 theo hướng miệng cá
+  ĐẠT   Hình cá ở ô tường (14,21), mặt quay vào buồng nam, miệng quay TÂY
+  ĐẠT   8 viên gạch khác nhau, cùng bức tường với hình cá, nhìn từ trong buồng nam
+  ĐẠT   Viên đúng index 2 (11,21) hàng sat_nen = viên sát nền thứ 3 theo miệng cá
+  ĐẠT   Ô đứng chọn gạch (12,20): tới cá và mọi viên ≤ 35,8 px (≤ 48)
+  ĐẠT   Vè (interactable ca_khac_w1) (12,21) trong tầm E 22 px từ ô đứng
+
+[#16] Đường A khứ hồi (D15): Tí trong buồng nam → vent_nam → sân sau → trạm xá (ledger_2 + medicine) → về buồng, ≤ 38 s
+  ĐẠT   Từ ô trong buồng ngay dưới ô thoáng (9,14) (gầm giường trước): 134,49 ô + thao tác 7,0 s = 30,7 s (thể lực engine) · 31,7 s (D5 trung bình 5,45 ô/s, không hồi khi thao tác) — ngân sách 38 s
+          tới cạnh (75,16) → (74,16): chui (9,13) + 30,00 ô + chui (40,12) + 30,00 ô + chui (71,13) + 3,83 ô + nhặt 0,5 s
+          tới cạnh (70,20) → (70,19): 5,24 ô + nhặt 0,5 s
+          về (9,14) → (9,14): 5,41 ô + chui (71,13) + 30,00 ô + chui (40,12) + 30,00 ô + chui (9,13)
+          tham khảo: chỉ đi thường 36,9 s · rón rén cả đường 66,8 s · cửa sổ giữa 2 lần rọi buồng nam 7 → 52 s = 45 s (D15) → dư 14,3 s khi chạy
+        Từ chỗ nằm của Tí (10,17) (gầm giường trước): 141,31 ô + thao tác 7,0 s = 31,7 s (thể lực engine) · 32,9 s (D5 trung bình 5,45 ô/s, không hồi khi thao tác) — ngân sách 38 s
+          tới cạnh (75,16) → (74,16): 3,41 ô + chui (9,13) + 30,00 ô + chui (40,12) + 30,00 ô + chui (71,13) + 3,83 ô + nhặt 0,5 s
+          tới cạnh (70,20) → (70,19): 5,24 ô + nhặt 0,5 s
+          về (10,17) → (10,17): 5,41 ô + chui (71,13) + 30,00 ô + chui (40,12) + 30,00 ô + chui (9,13) + 3,41 ô
+          tham khảo: chỉ đi thường 38,4 s · rón rén cả đường 69,8 s · cửa sổ giữa 2 lần rọi buồng nam 7 → 52 s = 45 s (D15) → dư 13,3 s khi chạy
+
+T-036a: 5 mục HỎNG
+[ssr-test] docs/qa/evidence/T-036a/mapcheck-t036a.ts THẤT BẠI (exit 1).

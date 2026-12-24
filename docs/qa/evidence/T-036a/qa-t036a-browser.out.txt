@@ -1,0 +1,14 @@
+w4-mieu-cay-1-2-5: ngày 29 8:00 ô 14,6 che=0 trần=V2 cửa thăm=(gốc)
+w4-cay-3-thung-va-6: ngày 29 8:00 ô 6,5 che=0 trần=V2 cửa thăm=(gốc)
+w4-cay-4: ngày 29 8:00 ô 33,5 che=0 trần=V2 cửa thăm=(gốc)
+w1-tuong-nam: ngày 27 19:00 ô 12,20 che=0 trần=V2 cửa thăm=(gốc)
+chum-nuoc: ngày 28 11:20 ô 53,24 che=1 trần=V2 cửa thăm=(gốc)
+bao-trau: ngày 28 9:00 ô 62,25 che=0 trần=V2 cửa thăm=D
+xa-nha: ngày 28 9:00 ô 51,20 che=0 trần=V2 cửa thăm=D
+ban-goc: ngày 27 11:20 ô 41,24 che=1 trần=V2 cửa thăm=(gốc)
+bep-do-lua: ngày 28 10:30 ô 59,29 che=1 trần=V2 cửa thăm=(gốc)
+song-cong-dau-hieu-2: ngày 29 13:00 ô 30,14 che=0 trần=V2 cửa thăm=(gốc)
+ham: ngày 28 19:30 ô 2,19 che=0 trần=V2 cửa thăm=(gốc)
+cua-tham-28: ngày 28 9:20 ô 29,32 che=0 trần=V1 cửa thăm=D
+cua-tham-27: ngày 27 9:20 ô 29,32 che=0 trần=V2 cửa thăm=(gốc)
+lỗi trang: 0

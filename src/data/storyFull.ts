@@ -326,6 +326,8 @@ export const M2_HINTS = {
   night28Rules: 'Đêm chỉ dài 60 giây. Ra khỏi buồng là cấm. Bấm T để đi ngủ.',
   /** 28 · 21:00, đêm đầu tiên, dòng 2. */
   night28Lamp: 'Lính rọi đèn đầu đêm và gần sáng. Tí chui được ô thoáng, nhớ về kịp.',
+  /** 28–29 · đêm, lần đầu mỗi ván người chơi cầm Út (D26, T-042 #8). Chỉ máy đó, hiện sau hai dòng trên. */
+  nightPathB: 'Út mở được cửa buồng nữ, leo mép mái tới cửa sổ buồng nam. Nhớ về kịp.',
   /** 29 · 6:00, chỉ khi P5 xong. */
   day29BanhTet: 'Có đòn bánh tét gửi trả về cổng bếp. Chú Hai ra nhận.',
   /** 30 · 21:00, cùng dòng dũa (PLAN_BOARD_29.file*). */
@@ -336,6 +338,8 @@ export const M2_HINTS = {
   night30FollowKey: 'R: gọi đồng đội theo. Họ tự qua cửa sổ, xuống dây, lên thúng.',
   /** 30 · giây 435, dòng sự kiện hiện mọi ván (D24). */
   night30GuardChange: 'Đổi gác. Ca đầu năm xuống bãi lạch.',
+  /** 30 · lần đầu mỗi ván một nhân vật do người chơi điều khiển đứng ≤ 3 ô lỗ rào đã mở (D27, T-047 #21). HUD 4 s. */
+  night30FenceHole: 'Rào tre hở một khe ra ngõ chợ. Chỉ Tí chui lọt.',
   /** 30 · lần đầu Hai Lò đủ điều kiện Vật ngã. Bong bóng ≤ 40. */
   vatNga: 'Q: vật ngã. Lính sẽ bị thương.',
 } as const;
@@ -634,16 +638,21 @@ export const BAY_THAN_LINES = {
 } as const;
 
 /**
- * Đối chất 19:00–21:00 ngày 29 (story §7.3.a; GDD 7.4; T-043 #6).
- * M2 không dùng nhánh "Út ở cửa sổ" (spec §1.3): khung 5 của Thú nhận luôn là câu của Khải.
+ * Đối chất từ 19:00 ngày 29 tới hết đêm 29 nếu chưa dùng (story §7.3.a; GDD 7.4; D26 ý 5; T-043 #6).
+ * Út ở `FULL_NIGHT_PATH_B.windowRing` lúc cảnh bắt đầu (chỉ ban đêm 29, đường B): khung 5 của Thú nhận
+ * là `confessUtFrame` (thay `confessFrames[1]`), tiêu đề `titleNight`, dòng mở `openPromptWithUt`. Không thì như cũ.
  */
 export const CONFRONT_STORY = {
   title: 'Đối chất chú Hai Lò (19:00 ngày 29)',
+  /** D26: đối chất bắt đầu sau 21:00 ngày 29 (ban đêm), có hay không có Út. */
+  titleNight: 'Đối chất chú Hai Lò (đêm 29)',
   buttonLabel: 'Hỏi chuyện chú Hai Lò',
   /** Lính hành lang đi ngang mỗi 20 s: khung thoại tạm dừng. */
   guardPassNote: '(lính đi ngang)',
   /** Dòng mở công khai (đang được `council.ts` ghi vào log). Không lộ nhánh A hay B. */
   branchAPrompt: 'Cả buồng ngồi sát quanh chú Hai Lò. Ai cũng nói thì thầm.',
+  /** D26: thay `branchAPrompt` khi Út ở vòng cửa sổ lúc cảnh bắt đầu (cả nhánh A và B). Không lộ nhánh. */
+  openPromptWithUt: 'Cả buồng ngồi sát quanh chú Hai Lò. Út ghé sát song cửa sổ.',
   /** Nhánh A, khung chung 1–3 (mở bằng đủ 2 dấu hiệu). */
   branchAFrames: [
     { speaker: 'Thầy Khải', text: 'Anh Hai. Bát cá trưa ni. Lính ở chân tường biển. Anh nói đi.' },
@@ -664,6 +673,11 @@ export const CONFRONT_STORY = {
     { speaker: 'Thầy Khải', text: 'Anh Hai. Tụi tôi cũng sợ. Mà không ai trách anh một mình.' },
     { speaker: 'Chú Hai Lò', text: 'Để tau sửa. Tau lên nói với hắn: một giờ sáng mới đi. Hắn sẽ chờ sai giờ.' },
   ],
+  /**
+   * D26 ý 5: khung 5 nhánh A (Thú nhận) khi Út ở vòng cửa sổ lúc cảnh bắt đầu. THAY `confessFrames[1]` (lời Khải).
+   * Câu để dành từ story §7.3.a. Út nói thẳng, không tha; Khải tha. Câu cứng này là cái đẩy chú Hai tới "Để tau sửa".
+   */
+  confessUtFrame: { speaker: 'Út Rèn', text: 'Chú sợ. Tụi tui cũng sợ. Mà tụi tui không bán ai.' },
   denyFrames: [
     { speaker: 'Chú Hai Lò', text: 'Cá thì tau không ăn. Lính thì tau không biết. Ngủ đi.' },
     { speaker: 'Thầy Khải', text: 'Được. Tôi tin anh. … Tôi muốn tin anh.' },
@@ -679,6 +693,46 @@ export const CONFRONT_STORY = {
   confessText: 'Hai Lò: "Tau khai rồi. Đường mái. Hắn nhắc tên con Hến. Tau… tau sợ."',
   denyText: 'Hai Lò: "Cá thì tau không ăn. Lính thì tau không biết. Ngủ đi."',
   branchBText: 'Hai Lò: "Hắn gọi tau lên. Hắn nhắc tên con Hến. Tau không nói một chữ."',
+} as const;
+
+/**
+ * Đường B, đêm 28–29 (story §7.2.h; D26; T-042 #7). Mọi chuỗi là bong bóng ≤ 40 ký tự.
+ * Dòng nhắc lần đầu cầm Út: M2_HINTS.nightPathB. Đối chất có Út: CONFRONT_STORY.confessUtFrame.
+ * Online: ở cửa sổ người chơi nói bằng giọng qua song (GDD 5.8.4); các bong bóng dưới đây chỉ tạo không khí, không thay giọng.
+ */
+export const NIGHT_PATH_B_LINES = {
+  /** Út bấm E ở cửa buồng nữ lúc 18:30–21:00 ngày 28, 29 (chưa có hành động Mở khóa). */
+  utDoorTooEarly: 'Chưa khuya. Lính còn thức.',
+  /** Út bấm E ở cửa khóa khác ban đêm 28–29 (cửa buồng nam, cổng song, trạm xá, văn phòng…). */
+  utOtherLock: 'Khóa ni mở ra là lính biết liền.',
+  /** Người khác Út bấm E ở mép mái `^` (mọi lúc). */
+  climbOnlyUt: 'Chỉ Út leo được.',
+  /** Út vào vòng cửa sổ buồng nam (`windowRing`), lần đầu mỗi đêm. Thì thầm. */
+  utAtWindow: {
+    night28: 'Tui đây. Nói nhỏ, song sắt vang lắm.',
+    night29: 'Tui đây. Đêm mai, pháo nổ là tui tới.',
+  },
+  /**
+   * Tùy chọn: một người buồng nam đáp lại (người đứng gần song nhất, không phải người đang cầm nếu online).
+   * Hai Lò gọi "con Út", Khải gọi "Út", Tí gọi "chị Út" (CALL_NAMES).
+   */
+  windowReply: {
+    ti_sao: 'Chị Út! Chị leo tới đây được hả?',
+    hai_lo: 'Con Út hả. Lạnh rứa mà cũng leo.',
+    thay_khai: 'Út. Lính vừa đi qua. Nói nhanh thôi.',
+  },
+  /** Út nhận `file` qua song ban đêm (GDD 4.2, D7). */
+  utGotFile: 'Dũa tui giữ. Đêm ba mươi khỏi chuyền.',
+  /** Tùy chọn: Út rời vòng cửa sổ (gợi lần rọi buồng nữ giây 56). */
+  utLeave: 'Tui về. Đèn sắp rọi lại rồi.',
+} as const;
+
+/**
+ * Bong bóng khi bấm E ở chỗ nhặt đồ ngoài khung giờ (story §7.3, P6). Khóa trùng tên khung ở `FULL_PICKUP_WINDOWS`.
+ * Hiện trên đầu người bấm (Út hay bất kỳ ai), mọi lúc ngoài khung, kể cả ban đêm 28–29 (T-042 #7 (k), T-043 #2). ≤ 40 ký tự.
+ */
+export const PICKUP_WINDOW_LINES = {
+  day_phoi: 'Dây phơi cất vô kho rồi.',
 } as const;
 
 /** Bảng kế hoạch 21:00 ngày 29 (story §7.3.b; D5, D7, D24; T-043 #8). */
@@ -730,6 +784,15 @@ export const DAY30_MONTAGE_DULL_FILE_LINE = 'Út mài lại một cái dũa từ
 export const DAY30_MONTAGE_DULL_FILE_INSERT_AT = 3;
 
 /**
+ * T-056 #8 (D27): chỉ khi cờ `enableMarketFenceHole` bật. Chèn ngay sau dòng ô thoáng bị đóng ván (chỉ số 1),
+ * tức chèn ở chỉ số 2. Tổng vẫn 40 s (chia đều cho số dòng).
+ * Hai chỉ số chèn (dòng này và dòng dũa cùn) tính trên mảng GỐC: chèn chỉ số lớn trước (dũa cùn ở 3), rồi tới dòng này ở 2.
+ * Củi để lính nấu tất niên (khớp dòng "Chiều… nhậu"); GDD ghi "đốt lửa Giao thừa", story chọn chữ này, ý không đổi.
+ */
+export const DAY30_MONTAGE_FENCE_LINE = 'Lính khiêng đống củi góc sân đi nấu tất niên. Rào tre hở một khe.';
+export const DAY30_MONTAGE_FENCE_INSERT_AT = 2;
+
+/**
  * Đêm 30 bản đầy đủ (story §8; D5, D19, D20, D23, D24). Mọi bong bóng ≤ 40 ký tự.
  * HUD đầu đêm: M2_HINTS.night30Match + dòng dũa (PLAN_BOARD_29.file*), rồi M2_HINTS.night30Boat.
  */
@@ -775,11 +838,66 @@ export const NIGHT30_FULL_LINES = {
     haiLoSparse: 'Nhỏ thôi. Đèn quay lại kìa.',
     chinLuoi: 'Lên đi. Nước ròng rồi.',
   },
-  /** Chỉ khi `enableMarketFenceHole` bật (spec §1.3). */
+  /**
+   * Bản cũ của cảnh lỗ rào (một câu Tí, một câu mạ). Đã thay bằng FENCE_HOLE_STORY (D27, T-056 #8);
+   * hai câu này vẫn nằm nguyên trong bản mới (`scene.opening.letter`, `motherLeave`). Giữ tới khi code chuyển, rồi bỏ.
+   */
   fenceLetter: {
     ti_sao: 'Mạ! Thư nè. Đốt giấy dưới chum đi!',
     mother: 'Đi! Mạ ra bến chờ con.',
   },
+} as const;
+
+/**
+ * Lỗ rào phía chợ, đêm 30 (story §8.2; D27; T-047 #17, #21). Bong bóng ≤ 40, khung cảnh ≤ 80.
+ * HUD lần đầu đứng gần lỗ rào: M2_HINTS.night30FenceHole. Hoạt cảnh ngày 30: DAY30_MONTAGE_FENCE_LINE.
+ */
+export const FENCE_HOLE_STORY = {
+  /**
+   * Tùy chọn, ngày 28–29: lần đầu mỗi ván Tí đứng ≤ 2 ô đoạn rào tre sau đống củi (chân tường nam sân trong). Bong bóng Tí.
+   * Gieo trước: ngoài rào là chợ. Không nói tới lỗ hở (ngày 27–29 chưa có).
+   */
+  tiDayForeshadow: 'Chợ Tết ngay sau rào. Gần rứa mà xa.',
+  /** Đêm 30: Tí lần đầu đứng ≤ 3 ô lỗ rào đã mở, cùng lúc HUD. Bong bóng Tí. */
+  tiNear: 'Ngõ chợ… Chỗ mạ ngồi bán bánh bèo.',
+  /** Tùy chọn: người khác Tí bấm E ở ô lỗ rào. */
+  notTi: 'Khe hẹp quá. Chỉ Tí chui lọt.',
+  /**
+   * Mạ đứng cuối ngõ, mặt hướng về nhà lao (art: tay cầm nén nhang). Bong bóng lặp khi Tí ở trong ngõ mà chưa gặp.
+   * Cho người chơi biết vì sao mạ ở đó: Giao thừa, mạ ra đứng chỗ gần con nhất.
+   */
+  motherIdle: 'Tết rồi. Trong nớ con có ăn chi không…',
+  /**
+   * Cảnh gặp mạ, chỉ trên máy đang cầm Tí. Thời lượng theo chữ (GDD v2.1 §6.3), không cố định:
+   * mỗi khung đứng max(1500 ms, số ký tự × 60 ms) rồi tự sang; người cầm Tí bấm E sang sớm, tối thiểu 800 ms mỗi khung.
+   * Ghép khung: opening[v], reply[v], rồi `boatHint` NẾU thúng chưa đánh dấu, rồi `farewell`. 3 hoặc 4 khung.
+   * Biến thể v, xét theo thứ tự:
+   *   'alreadySent'       — đã có `nho_gui_tin` từ buổi thăm (nguồn `buoi_tham`). Cờ không đổi.
+   *   'letterSelfWritten' — Tí đang giữ `letter_written` và có `day_chu`. Thư rời túi.
+   *   'letter'            — Tí đang giữ `letter_written`, chưa có `day_chu`. Thư rời túi.
+   *   'noLetter'          — còn lại (chưa viết thư, hoặc thư không ở trong túi Tí).
+   * Hết cảnh, lúc mạ rời ngõ: bong bóng `motherLeave` trên đầu mạ.
+   */
+  scene: {
+    opening: {
+      alreadySent: { speaker: 'Tí Sáo', text: 'Mạ! Thư tới tay mạ chưa?' },
+      letterSelfWritten: { speaker: 'Tí Sáo', text: 'Mạ! Thư con tự viết. Đốt giấy dưới chum!' },
+      letter: { speaker: 'Tí Sáo', text: 'Mạ! Thư nè. Đốt giấy dưới chum đi!' },
+      noLetter: { speaker: 'Tí Sáo', text: 'Mạ! Đốt xấp giấy dưới chum gạo đi!' },
+    },
+    reply: {
+      alreadySent: { speaker: 'Mạ Tí', text: 'Tới rồi, mạ đốt rồi. Con gầy quá…' },
+      letterSelfWritten: { speaker: 'Mạ Tí', text: 'Con mạ biết viết rồi… Mạ đốt liền.' },
+      letter: { speaker: 'Mạ Tí', text: 'Giấy chi… Ừ, mạ đốt liền.' },
+      noLetter: { speaker: 'Mạ Tí', text: 'Giấy chi… Ừ, mạ đốt liền.' },
+    },
+    /** Chỉ khi thúng chưa đánh dấu (chưa W4). Khớp đáp án W4 (story §10.6): phi lao cụt ngọn thứ ba tính từ miếu. */
+    boatHint: { speaker: 'Mạ Tí', text: 'Chú Chín dặn: thúng úp dưới phi lao cụt thứ ba.' },
+    /** Mọi biến thể. Lý do ngõ chợ không phải lối ra: đầu ngõ có đồn lính gác đêm Giao thừa. */
+    farewell: { speaker: 'Mạ Tí', text: 'Đầu ngõ có lính. Đi đường biển với chú Chín!' },
+  },
+  /** Bong bóng mạ lúc rời ngõ, sau cảnh. Cùng câu với NIGHT30_FULL_LINES.fenceLetter.mother. */
+  motherLeave: 'Đi! Mạ ra bến chờ con.',
 } as const;
 
 /** Câu của Cai Hứa, thư ký, lính đêm 30 (story §3.1, §3.2.a, §3.8, §8). Mục `night30*` và `guardNight30` ≤ 40. */
@@ -817,6 +935,18 @@ export const LAMP_SWEEP_LINES = {
   stashOpen: 'Gạch chi mà lòi ra rứa? Để tao coi.',
   stashOpenWomen: 'Gầm phản có chi đó?',
   emptyBed: 'Thiếu một đứa! Nó đi mô rồi?',
+  /**
+   * T-063: bắt gặp đang chui ô thoáng trong lúc rọi (`catchInSweep`, kind 'crawl'; hiện code chỉ hiện "!").
+   * `crawlOut`: ô bắt đầu chui (`crawl.origX/Y`) nằm trong buồng đang rọi, tức đang chui RA.
+   * `crawlIn`: ô bắt đầu chui nằm ngoài buồng, tức đang chui VÔ (đi đêm về). Không phân biệt được thì dùng `crawlOut`.
+   */
+  crawlOut: 'Chui mô đó? Ô thoáng chớ phải cửa mô!',
+  crawlIn: 'Đi chơi Tết sớm rứa hả? Đứng yên đó!',
+  /**
+   * T-056 #8 (D26, tùy chọn): kind 'forbidden' ở buồng nữ khi việc cấm đang làm là Mở khóa cửa buồng nữ (đường B).
+   * Việc cấm khác, hoặc không cài, thì giữ `crafting` như cũ.
+   */
+  craftingWomen: 'O làm chi ở cửa đó? Về phản nằm!',
 } as const;
 
 /** Kẻ chỉ điểm: các dòng KHÔNG nêu tên (D3). Dòng có tên: SUSPECT_INFO.reportWalkText. */
@@ -1037,8 +1167,17 @@ export const TRUTH_SCREEN_FULL = {
     vatNga: 'Trên đường ra, chú Hai Lò đã vật ngã một người lính gác.',
   },
   ti: {
+    /** Nguồn `buoi_tham` (thư qua o Lài), có / không `day_chu`. */
     nhoGuiTinDayChu: 'Tí Sáo đã tự viết thư cho mạ. Xấp giấy dưới chum gạo đã được đốt.',
     nhoGuiTin: 'Tí Sáo đã gửi được thư cho mạ, nhờ thầy Khải viết giùm.',
+    /** T-056 #8 (D27). Nguồn `lo_rao`: Tí gặp mạ ở ngõ chợ, không mang thư theo. */
+    loRao: 'Đêm Giao thừa, Tí Sáo chui rào ra chợ, tự nói với mạ. Không cần thư.',
+    /** Nguồn `lo_rao`, Tí trao thư lúc gặp, có `day_chu`. */
+    loRaoLetterDayChu: 'Đêm Giao thừa, Tí Sáo chui rào ra chợ, trao tận tay mạ lá thư tự viết.',
+    /** Nguồn `lo_rao`, Tí trao thư lúc gặp, chưa `day_chu`. */
+    loRaoLetter: 'Đêm Giao thừa, Tí Sáo chui rào ra chợ, trao mạ lá thư thầy Khải viết giùm.',
+    /** Thêm một dòng SAU nhoGuiTin / nhoGuiTinDayChu khi nguồn là `buoi_tham` mà đêm 30 Tí vẫn ra gặp mạ. */
+    metMotherToo: 'Đêm Giao thừa, Tí Sáo còn chui rào ra chợ, gặp mạ thêm một lần.',
     notSent: 'Thư cho mạ của Tí Sáo chưa bao giờ ra khỏi nhà lao.',
   },
   khai: {
@@ -1051,6 +1190,8 @@ export const TRUTH_SCREEN_FULL = {
     recognizedSpoke: 'Út đã nhận ra kẻ chỉ điểm ngày [ngày], và nói ra đúng lúc.',
     recognizedSilent: 'Út đã nhận ra kẻ chỉ điểm từ ngày [ngày] nhưng không nói.',
     notRecognized: 'Út chưa từng đứng đủ gần người đã dẫn lính vào Bến Than.',
+    /** T-056 #8 (D26): thêm một dòng SAU dòng Út ở trên, nếu Út dự đối chất từ cửa sổ (đêm 29). */
+    confrontFromWindow: 'Đêm 29, Út leo mái tới song cửa sổ, cùng cả buồng hỏi chuyện chú Hai Lò.',
   },
   bayThanMarchand: {
     giupBayThan: 'Gói thuốc ho giúp mạ Bảy Thận qua cơn nguy. Đêm đó, anh lính trẻ ngó ra biển.',

@@ -45,6 +45,7 @@ export class EndingScene extends Phaser.Scene {
           night30Outcome: netTruth.night30Outcome,
           night30EscapedActors: [...netTruth.night30EscapedActors],
           endingId: netTruth.endingId ?? rawState.endingId,
+          eavesdropMeter: netTruth.eavesdropMeter ?? rawState.eavesdropMeter,
         }
       : rawState;
 

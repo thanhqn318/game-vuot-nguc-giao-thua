@@ -1,0 +1,14 @@
+ĐẠT  [2-W4-đèn-pha-thật] #1 phi_lao/cụt: dính 7/10 · #2 phi_lao/cụt: dính 8/11 · #3(thúng) phi_lao/cụt: dính 0/11 · #4 phi_lao: dính 0/11 · #5 dua_dai: dính 0/11 · #6 bang: dính 0/12
+ĐẠT  [3-chỗ-giấu-giả] (54,24) khu nha_an: đi từ (30,25) tới (53,24) được · (62,24) khu bep: đi từ (30,25) tới (62,25) được · (51,19) khu xuong: đi từ (30,25) tới (51,20) được
+ĐẠT  [4-hầm-1-bức] 18 ô sàn hầm, sai 0; góc gõ (5,17); gõ ở (5,17): từ=[{"sender":"hai_lo","audioKey":"bowl","words":["?"],"rawPattern":".","tick":17,"fromTx":5,"fromTy":17}]; hầm A/B: {"cells":[{"id":"ham_a","label":"Hầm A (Ông Cả)","rect":{"x":1,"y":14,"w":3,"h":3},"use":"ong_ca"},{"id":"ham_b","label":"Hầm B (biệt giam)","rect":{"x":1,"y":1
+ĐẠT  [5-xưởng-nhà-ăn] (45,18) xuong ↔ (45,28) nha_an: 10.0 ô, đá=0 song=0
+ĐẠT  [6-dấu-hiệu-2] Tí ở (30,14) khu valid; ping tới (39,9) được; đá=0 song=1; (tham khảo: tia NHÌN supercover của lính bị góc tường chặn; người chơi nhìn bằng camera nên không ảnh hưởng)
+ĐẠT  [7-bàn-góc-yên] khoảng cách nhỏ nhất khi nghi phạm đi thật: (41,24)=3.68 ô (42,24)=2.92 ô (41,25)=3.00 ô; hai người nói V2 suốt giờ cơm, thanh Nghe lỏm theo kẻ chỉ điểm: bàn góc 0,0,0 · giữa nhà ăn 0,0,6
+ĐẠT  [8-bếp-đỏ-lửa] 9:58=0 10:1=1 11:28=1 11:32=0 15:28=0 15:32=1 16:58=1 13:0=0 · 3,9 ô=1 4,1 ô=0 · nhà ăn (54,30)=0
+ĐẠT  [11-phòng-thăm] ngày 28 9:05→vào được · ngày 28 8:50→chặn · ngày 28 10:05→chặn · ngày 27 9:30→chặn · ngày 29 9:30→chặn
+ĐẠT  [13-ô-dành-sẵn] 27/work_afternoon: lo_rao_cho='#' mai_noi_1='#' mai_noi_2='#' mai_noi_3='#' bam_leo_mai_noi='.' | 28/night: lo_rao_cho='#' mai_noi_1='#' mai_noi_2='#' mai_noi_3='#' bam_leo_mai_noi='.' | 30/night30: lo_rao_cho='#' mai_noi_1='#' mai_noi_2='#' mai_noi_3='#' bam_leo_mai_noi='.'
+ĐẠT  [14-W1] cá (14,21) miệng Tây; viên thứ 3 sát nền = index 2 (11,21); đoán đúng → giải=true
+ĐẠT  [16-đường-A-ngày-28] ra giây 7, về giây 42.35 = 35.35 s (nhặt 1500+1500 ms trong code, spec 500); đồ letter_blank,ledger_2,medicine; Nghi ngờ sáng hôm sau=0 cg=0  
+ĐẠT  [16-đường-A-ngày-29] ra giây 7, về giây 42.35 = 35.35 s (nhặt 1500+1500 ms trong code, spec 500); đồ letter_blank,ledger_2,medicine; Nghi ngờ sáng hôm sau=0 cg=0  
+
+TỔNG: 12 đạt, 0 hỏng 

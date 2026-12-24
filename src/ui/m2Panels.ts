@@ -1,9 +1,11 @@
 import Phaser from 'phaser';
 import { CHARACTERS } from '../data/characters';
 import { FULL_DOCK_SPOTS } from '../data/levelsFull';
+import { W1_STORY, W4_STORY } from '../data/puzzles';
 import { DAY30_MONTAGE_SEC } from '../data/schedule';
 import { CONFRONT_STORY, DAY30_MONTAGE_LINES, H1_STORY, H5_STORY, SUSPECT_INFO } from '../data/storyFull';
-import { findZoneAtPx, getLevel, tileCenterPx } from '../sim/level';
+import { canVatNgaNow, getPuzzleHintLevel, HintPuzzleId } from '../sim/full/khai';
+import { tileCenterPx } from '../sim/level';
 import { SimSession } from '../sim/session';
 import { controllerOf } from '../sim/state';
 import { ActorId, GameState, PlayerId, SuspectId } from '../sim/types';
@@ -57,7 +59,11 @@ const SUSPECT_LIST: readonly SuspectId[] = ['tu_keo', 'do_luong', 'nam_cuoi'];
 export class M2Panels {
   private sessionRef: SimSession | null = null;
   private localPlayerId: PlayerId = 'local';
-  private activePicker: 'none' | 'khai_write' | 'fake_rumor' | 'w1' | 'w4' = 'none';
+  private activePicker: 'none' | 'fake_rumor' | 'w1' | 'w4' = 'none';
+
+  // T-039 #4: dòng gợi ý câu đố chữ (W1/W4) trên thanh chọn; #5: "nút Q sáng" khi Hai Lò đủ điều kiện Vật ngã.
+  private hintText: Phaser.GameObjects.BitmapText;
+  private qGlow: BtnEntry;
 
   // H1 & H5 Council box
   private councilBg: Phaser.GameObjects.Rectangle;
@@ -170,6 +176,14 @@ export class M2Panels {
       }, 54);
       this.pickerBtns.push({ entry, onClick: () => this.pickerHandlers[idx]?.() });
     }
+
+    // T-039 #4: dòng gợi ý ngay trên thanh chọn W1/W4.
+    this.hintText = createVnText(scene, 480, 374, '', 0xffd35c, 620).setOrigin(0.5, 0).setDepth(55).setVisible(false);
+    // T-039 #5: "nút Q sáng" — bấm (chuột / chạm) cũng như phím Q.
+    this.qGlow = makeBtn(scene, 860, 470, 150, 24, 'Q: Vật ngã', 0x6b2a1e, 0xfff6d8, () => {
+      this.sessionRef?.enqueue({ type: 'skill', playerId: this.localPlayerId });
+    });
+    this.qGlow.bg.setStrokeStyle(2, 0xffd35c);
   }
 
   private councilMode: 'none' | 'h1' | 'h5' = 'none';
@@ -275,27 +289,8 @@ export class M2Panels {
     const actions: Array<{ label: string; handler: () => void }> = [];
     if (active && !active.inCellar && !active.caughtNight30 && !active.busyActionId) {
       // Khai skills
+      // T-039: Giải thích giúp = giữ Q 800 ms (D10); Đọc & viết = giữ E ở bàn viết — không còn nút riêng ở đây.
       if (active.id === 'thay_khai') {
-        if (!state.khaiExplainUsedToday) {
-          const mate = Object.values(state.actors).find(
-            (m) => m.id !== 'thay_khai' && !m.inCellar && m.suspicion > 0 && Math.hypot(m.x - active.x, m.y - active.y) <= 48
-          );
-          if (mate) {
-            actions.push({
-              label: `Giải thích (${CHARACTERS[mate.id].name})`,
-              handler: () => session.enqueue({ type: 'khai_explain', playerId: localId, targetActorId: mate.id }),
-            });
-          }
-        }
-        const zId = findZoneAtPx(getLevel(state.levelId), active.x, active.y)?.id;
-        if (zId === 'buong_nam' || zId === 'nha_an') {
-          actions.push({
-            label: this.activePicker === 'khai_write' ? 'Đóng bảng viết' : 'Khải: Đọc và viết',
-            handler: () => {
-              this.activePicker = this.activePicker === 'khai_write' ? 'none' : 'khai_write';
-            },
-          });
-        }
         if (state.flags.thu_tin_gia && !state.flags.chi_diem_lo && state.day <= 28) {
           const nearSus = state.enemies.find(
             (e) => e.kind === 'suspect' && Math.hypot(e.x - active.x, e.y - active.y) <= 36
@@ -400,33 +395,9 @@ export class M2Panels {
       }
     });
 
-    // 6. Picker bar (khai_write / w1 / w4)
+    // 6. Picker bar (w1 / w4)
     const pickerItems: Array<{ label: string; handler: () => void }> = [];
-    if (this.activePicker === 'khai_write') {
-      pickerItems.push(
-        {
-          label: 'Viết thư mạ',
-          handler: () => {
-            session.enqueue({ type: 'khai_write', playerId: localId, doc: 'letter' });
-            this.activePicker = 'none';
-          },
-        },
-        {
-          label: 'Soạn thư P5',
-          handler: () => {
-            session.enqueue({ type: 'khai_write', playerId: localId, doc: 'p5_note' });
-            this.activePicker = 'none';
-          },
-        },
-        {
-          label: 'Thông hành giả',
-          handler: () => {
-            session.enqueue({ type: 'khai_write', playerId: localId, doc: 'fake_pass' });
-            this.activePicker = 'none';
-          },
-        }
-      );
-    } else if (this.activePicker === 'w1') {
+    if (this.activePicker === 'w1') {
       for (let g = 0; g < 8; g++) {
         const brickIndex = g;
         pickerItems.push({
@@ -467,6 +438,21 @@ export class M2Panels {
       this.pickerBg.setVisible(false);
       this.pickerBtns.forEach((pb) => setBtn(pb.entry, false));
     }
+
+    // 7. T-039 #4: gợi ý câu đố chữ đang mở
+    const hintPuzzle: HintPuzzleId | null = this.activePicker === 'w1' ? 'W1' : this.activePicker === 'w4' ? 'W4' : null;
+    if (hintPuzzle) {
+      const lines = hintPuzzle === 'W1' ? W1_STORY.hints : W4_STORY.hints;
+      const lv = Math.min(lines.length, getPuzzleHintLevel(state, hintPuzzle));
+      this.hintText
+        .setVisible(true)
+        .setText(lv > 0 ? `Gợi ý ${lv}/${lines.length}: ${lines[lv - 1]}` : 'Chưa có gợi ý. Đứng gần thầy Khải, hoặc chờ một lát.');
+    } else {
+      this.hintText.setVisible(false);
+    }
+
+    // 8. T-039 #5: nút Q sáng khi Hai Lò đủ điều kiện Vật ngã
+    setBtn(this.qGlow, canVatNgaNow(state, localId));
   }
 
   private hideAll(): void {
@@ -485,5 +471,7 @@ export class M2Panels {
     this.pickerBg.setVisible(false);
     this.ctxBtns.forEach((b) => setBtn(b.entry, false));
     this.pickerBtns.forEach((b) => setBtn(b.entry, false));
+    this.hintText.setVisible(false);
+    setBtn(this.qGlow, false);
   }
 }

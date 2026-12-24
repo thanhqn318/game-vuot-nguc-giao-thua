@@ -1,0 +1,46 @@
+
+> vuot-nguc-giao-thua@0.1.0 test
+> node scripts/check-node.cjs && node scripts/test-all.mjs
+
+
+========== sim:test ==========
+[mic] lỗi getUserMedia không xác định: Error: Weird failure
+    at file:///C:/Users/DuowngTora/AppData/Local/Temp/claude/s/681924632292/scratchpad/qa-snap/dist-ssr/runSimTests/runSimTests.js:15008:125
+    at ModuleJob.run (node:internal/modules/esm/module_job:263:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:540:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+[mic] lỗi getUserMedia không xác định: Error: Weird failure
+    at file:///C:/Users/DuowngTora/AppData/Local/Temp/claude/s/681924632292/scratchpad/qa-snap/dist-ssr/runSimTests/runSimTests.js:15008:191
+    at ModuleJob.run (node:internal/modules/esm/module_job:263:25)
+    at async ModuleLoader.import (node:internal/modules/esm/loader:540:24)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+  [g-m2-gemini.test.ts] G-M2 (Gemini, ca đơn vị — không phải tiêu chí M2) — 8 ca, hỏng 0, 0.8 s
+  [t035.test.ts] T-035 hạ tầng kiểm thử — 9 ca, hỏng 0, 1.0 s
+    [t038] #7 CHƯA NỐI (việc sau): 27 7:00 Ông Cả thì thầm (T-040)
+    [t038] #7 CHƯA NỐI (việc sau): 27 14:00 Ông Cả bị giải xuống hầm (T-040)
+    [t038] #7 CHƯA NỐI (việc sau): 27 18:30 W2 + Dạy gõ Hai Lò (T-040)
+    [t038] #7 CHƯA NỐI (việc sau): 28 12:00–14:00 Dạy gõ Út chỉ ngày 28 (hiện mở mọi ngày — T-041)
+    [t038] #7 CHƯA NỐI (việc sau): 29 6:00 bánh tét trả về cổng bếp → W4 (T-043)
+    [t038] #7 CHƯA NỐI (việc sau): 29 21:00 bảng kế hoạch (T-043)
+  [t038.test.ts] T-038 lịch 3 ngày & luật theo ngày — 45 ca, hỏng 0, 22.7 s
+  [t039.test.ts] T-039 kỹ năng Khải, Vật ngã, cờ bị thương — 39 ca, hỏng 0, 3.6 s
+sim:test kết thúc — ĐẠT 236/236, THẤT BẠI 0 (57.4 s / ngân sách 60 s)
+
+========== net:test ==========
+[net] Từ chối lệnh của p-guest: Host từ chối cứng lệnh debug từ máy khách.
+T-028: stage_save = 19557 B UTF-8 (MAX_DC_BYTES 16384)
+net:test kết thúc — ĐẠT 212/212, THẤT BẠI 0
+
+========== ws:test ==========
+local-ws.test.mjs: ĐẠT 6/6
+
+========== TỔNG KẾT npm test ==========
+  ĐẠT       sim:test  62.5 s
+  ĐẠT       net:test  5.0 s
+  ĐẠT       ws:test   0.3 s
+Tất cả bộ test ĐẠT.
+
+real	1m9.887s
+user	0m0.106s
+sys	0m0.370s
+test exit 0

@@ -1,5 +1,13 @@
 import { ACTOR_ORDER } from '../data/characters';
 import { PATROL } from '../data/enemies';
+import { M1_START } from '../data/m1Start';
+import {
+  getRustleTick,
+  groupHasInformerClue,
+  informerViewFor,
+  isSuspectListening,
+} from '../sim/full/informer';
+import { utRecognizeLogText } from '../sim/storyEvents';
 import {
   ActivePairTalk,
   ActorId,
@@ -26,7 +34,6 @@ import {
   SimLogEntry,
   StoryItemId,
   SuspectId,
-  SuspectReportState,
   Vec2,
   VoiceLevel,
 } from '../sim/types';
@@ -103,12 +110,17 @@ export interface PublicEnemyState {
   returning: boolean;
   chaseTargetActorId: ActorId | null;
   chaseRemainingMs: number;
+  /** T-045 #8: nghi phạm đang nghiêng tai (hoạt cảnh; cả 3 như nhau). */
+  listening: boolean;
 }
 
+/**
+ * KHÔNG có trong snapshot (T-045 #2, #12): `seed` thật (từ seed tính ngay ra kẻ chỉ điểm), `chiDiemId`, `suspectReport`,
+ * `eavesdropMeter`, phiếu của người khác lúc còn kín, `state.informer`.
+ */
 export interface PublicSnapshot {
   schemaVersion: number;
   tick: number;
-  seed: number;
   levelId: string;
   isM1: boolean;
   mode: 'solo' | 'online';
@@ -121,7 +133,12 @@ export interface PublicSnapshot {
   playableActors: ActorId[];
   originalOwner: Record<ActorId, PlayerId | null>;
   canhGiac: 0 | 1 | 2;
-  eavesdropMeter: number;
+  /** T-045 #8: sự kiện tiếng "xột xoạt" — tick lần gần nhất (thay cho thanh ẩn). */
+  rustleTick: number | null;
+  /** T-045 (D4): nhóm có ≥ 1 manh mối về kẻ chỉ điểm (công khai; chữ manh mối thì không). */
+  groupHasClue: boolean;
+  /** Kẻ chỉ điểm, CHỈ khi đã lộ (`flags.chi_diem_lo`); không thì null. */
+  revealedInformer: SuspectId | null;
   /** seq lệnh cuối cùng của CHÍNH người nhận snapshot này. */
   lastSeq: number;
   players: Record<PlayerId, PublicPlayerSlot>;
@@ -142,7 +159,6 @@ export interface PublicSnapshot {
   };
   activePairTalk: ActivePairTalk | null;
   knockState: KnockState;
-  suspectReport: SuspectReportState | null;
   visitRoom: GameState['visitRoom'];
   pendingReinforcements: GameState['pendingReinforcements'];
   dailyPickups: Record<string, boolean>;
@@ -196,6 +212,8 @@ function maskBusyMeta(meta: BusyMeta | null, canSeePrivate: boolean): BusyMeta |
   if (!meta) return null;
   if (canSeePrivate) return { ...meta };
   const copy: BusyMeta = { ...meta };
+  // F2: đưa thư ở buổi thăm — máy khác thấy có người đưa đồ, không biết là thư.
+  if (copy.interactId === 'letter_written') delete copy.interactId;
   if (copy.product === 'banh_tet') {
     delete copy.hideBagIndex;
     delete copy.hideStoryItemId;
@@ -203,23 +221,128 @@ function maskBusyMeta(meta: BusyMeta | null, canSeePrivate: boolean): BusyMeta |
   return copy;
 }
 
-function filterLogsForPublic(logs: SimLogEntry[]): SimLogEntry[] {
-  const recent = logs.slice(-20);
-  return recent.filter((entry) => {
-    if (entry.tag === 'clue' && entry.message.includes('Tư Kéo')) return false;
-    if (entry.tag === 'story' && (entry.message.includes('Hai Lò') || entry.message.includes('Cảnh riêng'))) {
-      return false;
-    }
-    return true;
-  });
+/* ------------------------------------------------------------------ */
+/* Gói riêng theo máy: ai được nhận gì (T-045 #2, D27-a, critic §17 F2)  */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Hai loại người nhận gói riêng (ngoài "chủ phòng" giữ mọi thứ và "mọi khách" nhận snapshot công khai):
+ * - `original_owner`: máy cầm BAN ĐẦU nhân vật X (thẻ bí mật, dòng của Út, cảnh riêng Hai Lò) — không đổi khi cho mượn.
+ * - `current_holder`: máy ĐANG CẦM nhân vật X — chuyển theo ngay từ tick đổi người cầm; nhân vật do AI cầm → không máy nào.
+ */
+export type PrivateAudience =
+  | { by: 'original_owner'; actorId: ActorId }
+  | { by: 'current_holder'; actorId: ActorId };
+
+export function canReceivePrivate(state: GameState, audience: PrivateAudience, playerId: PlayerId): boolean {
+  return audience.by === 'original_owner'
+    ? state.originalOwner[audience.actorId] === playerId
+    : state.players[playerId]?.actorId === audience.actorId;
+}
+
+/**
+ * Một trường chỉ đi trong gói riêng. T-047c đăng ký `fenceMeet` (Tí gặp mạ) như sau, không phải sửa gì khác ở `src/net/`:
+ *
+ *   registerPrivateField({
+ *     key: 'fenceMeet',
+ *     audience: { by: 'current_holder', actorId: 'ti_sao' },
+ *     secretActions: ['fence_meet'],                 // busyActionId lúc giữ E
+ *     read: (s) => s.fenceMeet, // đã gặp, nguồn, cảnh đang chạy, biến thể, khung đang chiếu, ms đã chiếu — ĐỦ để vẽ
+ *     apply: (local, v) => { local.fenceMeet = v; }, // v = undefined khi máy này thôi được nhận
+ *   });
+ */
+export interface PrivateFieldDef {
+  key: string;
+  audience: PrivateAudience;
+  /** Giá trị gửi (JSON thuần). `undefined` = không gửi gì. Phải kèm mọi thứ máy nhận cần để vẽ (vd. khung đang chiếu). */
+  read(state: GameState): unknown;
+  /** Ghi vào trạng thái máy khách. Gọi mỗi lần nhận gói, `undefined` khi máy này không (còn) được nhận. */
+  apply?(localState: GameState, value: unknown): void;
+  /** `busyActionId` của `audience.actorId` cũng là bí mật: máy không được nhận trường này thấy nhân vật đứng yên. */
+  secretActions?: readonly string[];
+}
+
+const privateFields = new Map<string, PrivateFieldDef>();
+
+/** Đăng ký một trường riêng (gọi một lần lúc nạp module). Trả hàm gỡ — ca thử dùng để dọn. */
+export function registerPrivateField(def: PrivateFieldDef): () => void {
+  if (privateFields.has(def.key)) throw new Error(`Trường riêng "${def.key}" đã đăng ký.`);
+  privateFields.set(def.key, def);
+  return () => {
+    privateFields.delete(def.key);
+  };
+}
+
+function isSecretActionFor(state: GameState, actor: ActorState, playerId: PlayerId): boolean {
+  if (!actor.busyActionId) return false;
+  for (const def of privateFields.values()) {
+    if (def.audience.actorId !== actor.id || !def.secretActions?.includes(actor.busyActionId)) continue;
+    if (!canReceivePrivate(state, def.audience, playerId)) return true;
+  }
+  return false;
+}
+
+/** Log chỉ để gỡ rối hoặc chứa điều riêng — không bao giờ gửi tới máy khách. Thêm log bí mật: dùng tag `rieng`. */
+const HOST_ONLY_LOG_TAGS: ReadonlySet<string> = new Set(['rieng', 'debug', 'stuck', 'patrol_stuck', 'eavesdrop']);
+
+function filterLogsForPublic(state: GameState, recipientPlayerId: PlayerId): SimLogEntry[] {
+  const ownsUt = canReceivePrivate(state, { by: 'original_owner', actorId: 'ut_ren' }, recipientPlayerId);
+  // M1 còn ghi dòng Út nhận ra vào log chung (giữ hash); bản full không ghi. So đúng cả dòng, không dò tên.
+  const utLine = utRecognizeLogText(state.chiDiemId);
+  // Lọc TRƯỚC rồi mới lấy 20 dòng cuối: lọc sau thì số dòng bị giấu làm xê dịch cửa sổ, tức là vẫn lộ.
+  return state.logs
+    .filter((entry) => {
+      if (HOST_ONLY_LOG_TAGS.has(entry.tag)) return false;
+      if (entry.tag === 'clue' && entry.message === utLine && !ownsUt) return false;
+      if (entry.tag === 'story' && (entry.message.includes('Hai Lò') || entry.message.includes('Cảnh riêng'))) {
+        return false;
+      }
+      return true;
+    })
+    .slice(-20);
+}
+
+/** Lượt gõ có `privateTo` (nhịp bước của kẻ chỉ điểm) chỉ tới máy nghe được lúc gõ. */
+function knockStateFor(state: GameState, recipientPlayerId: PlayerId): KnockState {
+  const copy = JSON.parse(JSON.stringify(state.knockState)) as KnockState;
+  copy.recentWords = copy.recentWords.filter((e) => !e.privateTo || e.privateTo.includes(recipientPlayerId));
+  for (const e of copy.recentWords) delete e.privateTo;
+  return copy;
+}
+
+/**
+ * Phiếu Hội ý (H1, H3, H5) là phiếu KÍN tới lúc bắt đầu lật (`reveal`; H1/H5 hiện chốt thẳng sang `done`). Trước đó máy
+ * khách chỉ nhận phiếu của nhân vật mình đang cầm và danh sách AI ĐÃ chọn (`votedActors`), không nhận chọn gì.
+ */
+function sealCouncil<T extends GameState['h1State'] | GameState['h3State'] | GameState['h5State']>(
+  council: T,
+  heldActorId: ActorId | null
+): T {
+  const copy = JSON.parse(JSON.stringify(council)) as T;
+  if (council.phase === 'reveal' || council.phase === 'done') return copy;
+  copy.votedActors = ACTOR_ORDER.filter((id) => council.votes[id] !== undefined);
+  const own = heldActorId ? council.votes[heldActorId] : undefined;
+  copy.votes = (heldActorId && own !== undefined ? { [heldActorId]: own } : {}) as T['votes'];
+  copy.aiVotes = {};
+  copy.winningChoice = 'none';
+  if ('accusedSuspect' in copy) {
+    const accused = heldActorId ? copy.accusedSuspect[heldActorId] : undefined;
+    copy.accusedSuspect = heldActorId && accused ? { [heldActorId]: accused } : {};
+    delete copy.winningSuspect;
+  }
+  return copy;
 }
 
 /**
  * Cắt `PublicSnapshot` từ `GameState` của host cho riêng `recipientPlayerId` (§2.2, GDD 5.9.2):
- * - Ẩn hoàn toàn `chiDiemId`.
+ * - Kẻ chỉ điểm (T-045 #2, #12): không gửi `chiDiemId`, `seed`, `suspectReport`, `eavesdropMeter`, `state.informer`; điểm
+ *   lộ trình của nghi phạm đặt về 0; trần an toàn chỉ gửi của nhân vật mình cầm; phiếu Hội ý kín tới lúc lật.
+ * - Bí mật của thẻ Tí (#12, F2): `flags.nho_gui_tin` và lá thư (chưa viết / đã viết) khi ở túi Tí chỉ tới máy người cầm BAN
+ *   ĐẦU Tí và máy ĐANG cầm Tí, cho tới màn "Sự thật" (`ending_truth`). Thư ở túi người khác vẫn công khai.
+ * - Thao tác bí mật đã đăng ký (`PrivateFieldDef.secretActions`, vd. gặp mạ): máy khác thấy nhân vật đứng yên.
  * - Ẩn `banh_tet` payload của người khác.
  * - Tách `haiLoPrivate` (chỉ trả `{ triggered, bannerRemainingMs }`, ẩn `modalOpen` & `choice`).
- * - Ẩn dòng `"Cái dáng đi này… Tư Kéo."` khỏi người không phải `originalOwner.ut_ren`.
+ * - Ẩn dòng `"Cái dáng đi này…"` khỏi người không phải `originalOwner.ut_ren`.
  */
 export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerId): PublicSnapshot {
   const recipientSlot = state.players[recipientPlayerId];
@@ -238,11 +361,16 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     };
   }
 
+  const isUtOwner = canReceivePrivate(state, { by: 'original_owner', actorId: 'ut_ren' }, recipientPlayerId);
+  const knowsTiCard =
+    canReceivePrivate(state, { by: 'original_owner', actorId: 'ti_sao' }, recipientPlayerId) ||
+    canReceivePrivate(state, { by: 'current_holder', actorId: 'ti_sao' }, recipientPlayerId);
+
   const actors = {} as Record<ActorId, PublicActorState>;
   for (const id of ACTOR_ORDER) {
     const a: ActorState = state.actors[id];
     const isHeldByRecipient = heldActorId === id;
-    const isUtOwner = state.originalOwner.ut_ren === recipientPlayerId;
+    const hideAction = isSecretActionFor(state, a, recipientPlayerId);
     let bubble = a.bubble ? { ...a.bubble } : null;
     if (id === 'ut_ren' && !isUtOwner && bubble && bubble.text.startsWith('Cái dáng đi này')) {
       bubble = null;
@@ -268,7 +396,10 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
       confiscatedPayloads: isHeldByRecipient
         ? [...a.confiscatedPayloads]
         : a.confiscatedPayloads.map(() => null),
-      storyItems: [...a.storyItems],
+      storyItems:
+        id === 'ti_sao' && !knowsTiCard
+          ? a.storyItems.filter((s) => s !== 'letter_blank' && s !== 'letter_written')
+          : [...a.storyItems],
       inCellar: a.inCellar,
       cellarPhasesLeft: a.cellarPhasesLeft,
       caughtNight30: a.caughtNight30,
@@ -280,13 +411,14 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
       flaggedForSearchToday: a.flaggedForSearchToday,
       searchLampActive: a.searchLampActive,
       escort: a.escort ? { ...a.escort } : null,
-      busyActionId: a.busyActionId,
-      busyProgressMs: a.busyProgressMs,
-      busyTargetMs: a.busyTargetMs,
-      busyMeta: maskBusyMeta(a.busyMeta, isHeldByRecipient),
+      busyActionId: hideAction ? null : a.busyActionId,
+      busyProgressMs: hideAction ? 0 : a.busyProgressMs,
+      busyTargetMs: hideAction ? 0 : a.busyTargetMs,
+      busyMeta: hideAction ? null : maskBusyMeta(a.busyMeta, isHeldByRecipient),
       maskReduction: a.maskReduction,
-      safeRaw: a.safeRaw,
-      safeCeiling: a.safeCeiling,
+      // T-045: trần an toàn của người KHÁC đổi theo việc nghi phạm nào vừa rời chỗ họ → chỉ gửi trần của chính mình.
+      safeRaw: isHeldByRecipient ? a.safeRaw : 1,
+      safeCeiling: isHeldByRecipient ? a.safeCeiling : 1,
       textWhisperMs: a.textWhisperMs,
       disperseOrderRemainingMs: a.disperseOrderRemainingMs,
       disperseOrderPos: a.disperseOrderPos ? { ...a.disperseOrderPos } : null,
@@ -304,7 +436,8 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     y: e.y,
     angleDeg: e.angleDeg,
     patrolId: e.patrolId,
-    waypointIndex: e.waypointIndex,
+    // T-045: kẻ thật đi báo thì điểm lộ trình đứng lại, hai người kia thì không → không gửi cho nghi phạm nào.
+    waypointIndex: e.kind === 'suspect' ? 0 : e.waypointIndex,
     alertState: e.alertState,
     stateTimerMs: e.stateTimerMs,
     investigateTarget: e.investigateTarget ? { ...e.investigateTarget } : null,
@@ -313,6 +446,7 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     returning: e.returning,
     chaseTargetActorId: e.chaseTargetActorId,
     chaseRemainingMs: e.chaseRemainingMs,
+    listening: isSuspectListening(state, e),
   }));
 
   const cratePositions: Record<string, Vec2> = {};
@@ -329,12 +463,16 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     ...state.flags,
     // Giấu lựa chọn cảnh riêng Hai Lò khỏi snapshot công khai tới màn "Sự thật"
     bep_khai: false,
+    // #12 (F2): mục tiêu bí mật của Tí, kể cả khi thư đi bằng buổi thăm — tới màn "Sự thật".
+    nho_gui_tin: knowsTiCard && state.flags.nho_gui_tin,
+    // Thanh Nghe lỏm là thanh ẩn: đầy hay chưa chỉ lộ ra khi lính đã khám buồng (hoặc đêm 30 hắn báo sớm).
+    lo_ke_hoach: state.flags.lo_ke_hoach && (state.eavesdropRaidDone || state.day === 30),
   };
+  const h3Sealed = state.h3State.phase !== 'reveal' && state.h3State.phase !== 'done';
 
   return {
     schemaVersion: state.schemaVersion,
     tick: state.tick,
-    seed: state.seed,
     levelId: state.levelId,
     isM1: state.isM1,
     mode: state.mode,
@@ -347,7 +485,9 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     playableActors: [...state.playableActors],
     originalOwner: { ...state.originalOwner },
     canhGiac: state.canhGiac,
-    eavesdropMeter: state.eavesdropMeter,
+    rustleTick: getRustleTick(state),
+    groupHasClue: groupHasInformerClue(state),
+    revealedInformer: state.flags.chi_diem_lo ? state.chiDiemId : null,
     lastSeq: recipientSlot?.lastSeq ?? 0,
     players,
     actors,
@@ -362,8 +502,8 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     pings: state.pings.map((p) => ({ ...p })),
     nextPingId: state.nextPingId,
     h3Active: state.h3Active,
-    h3State: JSON.parse(JSON.stringify(state.h3State)) as H3State,
-    h3Confessor: state.h3Confessor,
+    h3State: sealCouncil(state.h3State, heldActorId),
+    h3Confessor: h3Sealed ? null : state.h3Confessor,
     haiLoPublic: {
       triggered: state.haiLoPrivate.triggered,
       bannerRemainingMs: state.haiLoPrivate.bannerRemainingMs,
@@ -371,8 +511,7 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
     activePairTalk: state.activePairTalk
       ? (JSON.parse(JSON.stringify(state.activePairTalk)) as ActivePairTalk)
       : null,
-    knockState: JSON.parse(JSON.stringify(state.knockState)) as KnockState,
-    suspectReport: state.suspectReport ? { ...state.suspectReport } : null,
+    knockState: knockStateFor(state, recipientPlayerId),
     visitRoom,
     pendingReinforcements: state.pendingReinforcements.map((r) => ({ ...r })),
     dailyPickups: { ...state.dailyPickups },
@@ -409,8 +548,8 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
             night30GrappleAttached: state.night30GrappleAttached,
             night30SideGateOpenMs: state.night30SideGateOpenMs,
             night30AlarmCountdownMs: state.night30AlarmCountdownMs,
-            h1State: JSON.parse(JSON.stringify(state.h1State)) as GameState['h1State'],
-            h5State: JSON.parse(JSON.stringify(state.h5State)) as GameState['h5State'],
+            h1State: sealCouncil(state.h1State, heldActorId),
+            h5State: sealCouncil(state.h5State, heldActorId),
             confrontation: { ...state.confrontation },
             signFishSeen: state.signFishSeen,
             signWallSeen: state.signWallSeen,
@@ -423,7 +562,7 @@ export function buildPublicSnapshot(state: GameState, recipientPlayerId: PlayerI
             puzzlesDone: { ...state.puzzlesDone },
           },
         }),
-    logs: filterLogsForPublic(state.logs),
+    logs: filterLogsForPublic(state, recipientPlayerId),
   };
 }
 
@@ -445,18 +584,21 @@ export function buildPrivatePlayerInfo(state: GameState, recipientPlayerId: Play
     secretCardActorId: originalActorId,
   };
 
-  if (state.originalOwner.hai_lo === recipientPlayerId) {
+  const owns = (actorId: ActorId): boolean =>
+    canReceivePrivate(state, { by: 'original_owner', actorId }, recipientPlayerId);
+
+  if (owns('hai_lo')) {
     info.haiLoPrivate = { ...state.haiLoPrivate };
     info.privateDialogHaiLo = state.privateDialogHaiLo;
     info.bepKhai = state.flags.bep_khai;
   }
 
-  if (state.originalOwner.ut_ren === recipientPlayerId) {
+  if (owns('ut_ren')) {
     info.utRecognizedSuspect = state.utRecognizedSuspect;
-    info.utWalkClueUnlocked = state.cluesRead.includes('ut_walk_tu_keo');
+    info.utWalkClueUnlocked = state.cluesRead.includes(`ut_walk_${state.chiDiemId}`);
   }
 
-  if (state.originalOwner.thay_khai === recipientPlayerId) {
+  if (owns('thay_khai')) {
     const hasLedger3 = state.actors.thay_khai.storyItems.includes('ledger_3');
     info.thayKhaiLedgerSlot = hasLedger3 ? 'ledger_3' : null;
   }
@@ -464,6 +606,15 @@ export function buildPrivatePlayerInfo(state: GameState, recipientPlayerId: Play
   if (heldActorId && state.actors[heldActorId]) {
     info.ownBagPayloads = [...state.actors[heldActorId].bagPayloads];
     info.ownConfiscatedPayloads = [...state.actors[heldActorId].confiscatedPayloads];
+  }
+
+  const informer = informerViewFor(state, recipientPlayerId);
+  if (informer) info.informer = informer;
+
+  for (const def of privateFields.values()) {
+    if (!canReceivePrivate(state, def.audience, recipientPlayerId)) continue;
+    const value = def.read(state);
+    if (value !== undefined) (info.fields ??= {})[def.key] = JSON.parse(JSON.stringify(value));
   }
 
   return info;
@@ -474,7 +625,8 @@ export function buildPrivatePlayerInfo(state: GameState, recipientPlayerId: Play
 /* ------------------------------------------------------------------ */
 
 const MAGIC = [0x56, 0x4e, 0x47, 0x54] as const; // 'VNGT'
-const BINARY_VERSION = 1;
+/** v2 (T-045): bỏ `seed`, thanh Nghe lỏm; thêm `rustleTick`, `groupHasClue`, `revealedInformer`, cờ nghiêng tai của nghi phạm. */
+const BINARY_VERSION = 2;
 
 const PHASE_LIST: PhaseId[] = [
   'rollcall_morning',
@@ -512,6 +664,7 @@ const ALERT_LIST: EnemyState['alertState'][] = [
   'chase',
   'chatted',
   'guarding',
+  'downed', // T-039: Vật ngã (thêm cuối để mã nhị phân cũ giữ nguyên chỉ số)
 ];
 const ITEM_LIST: ItemId[] = [
   'wire',
@@ -687,7 +840,6 @@ function writeBinarySnapshot(snap: PublicSnapshot): ArrayBuffer {
 
   w.u16Write(snap.schemaVersion);
   w.u32Write(snap.tick);
-  w.i32Write(snap.seed);
   w.strWrite(snap.levelId);
   const headerFlags =
     (snap.isM1 ? 1 : 0) |
@@ -704,7 +856,11 @@ function writeBinarySnapshot(snap: PublicSnapshot): ArrayBuffer {
   w.f32Write(snap.clockMinutes);
   w.u8Write(indexOrThrow(ACTOR_ORDER, snap.mainActor));
   w.u8Write(snap.canhGiac);
-  w.f32Write(snap.eavesdropMeter);
+  w.i32Write(snap.rustleTick ?? -1);
+  w.u8Write(
+    (snap.groupHasClue ? 1 : 0) |
+      ((snap.revealedInformer ? indexOrThrow(SUSPECT_LIST, snap.revealedInformer) + 1 : 0) << 1)
+  );
   w.u32Write(snap.lastSeq);
   w.f32Write(snap.haiLoPublic.bannerRemainingMs);
 
@@ -859,7 +1015,7 @@ function writeBinarySnapshot(snap: PublicSnapshot): ArrayBuffer {
     w.u16Write(e.waypointIndex);
     w.u8Write(indexOrThrow(ALERT_LIST, e.alertState));
     w.f32Write(e.stateTimerMs);
-    w.u8Write(e.returning ? 1 : 0);
+    w.u8Write((e.returning ? 1 : 0) | (e.listening ? 2 : 0));
     w.u8Write(e.watchActor ? indexOrThrow(ACTOR_ORDER, e.watchActor) + 1 : 0);
     w.u8Write(e.chaseTargetActorId ? indexOrThrow(ACTOR_ORDER, e.chaseTargetActorId) + 1 : 0);
     w.f32Write(e.chaseRemainingMs);
@@ -929,7 +1085,6 @@ function writeBinarySnapshot(snap: PublicSnapshot): ArrayBuffer {
     h3Confessor: snap.h3Confessor,
     activePairTalk: snap.activePairTalk,
     knockState: snap.knockState,
-    suspectReport: snap.suspectReport,
     visitRoom: snap.visitRoom,
     pendingReinforcements: snap.pendingReinforcements,
     dailyPickups: snap.dailyPickups,
@@ -965,7 +1120,6 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
 
   const schemaVersion = r.u16Read();
   const tick = r.u32Read();
-  const seed = r.i32Read();
   const levelId = r.strRead();
   const headerFlags = r.u8Read();
   const isM1 = (headerFlags & 1) !== 0;
@@ -982,7 +1136,8 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
   const clockMinutes = r.f32Read();
   const mainActor = ACTOR_ORDER[r.u8Read()] ?? 'ut_ren';
   const canhGiac = r.u8Read() as 0 | 1 | 2;
-  const eavesdropMeter = r.f32Read();
+  const rustleRaw = r.i32Read();
+  const clueByte = r.u8Read();
   const lastSeq = r.u32Read();
   const haiLoBannerRemainingMs = r.f32Read();
 
@@ -1169,7 +1324,7 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
     const waypointIndex = r.u16Read();
     const alertState = ALERT_LIST[r.u8Read()] ?? 'idle';
     const stateTimerMs = r.f32Read();
-    const returning = r.u8Read() !== 0;
+    const motionFlags = r.u8Read();
     const watchIdx = r.u8Read();
     const chaseIdx = r.u8Read();
     const chaseRemainingMs = r.f32Read();
@@ -1191,9 +1346,10 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
       investigateTarget,
       watchActor: watchIdx > 0 ? ACTOR_ORDER[watchIdx - 1] : null,
       bubble,
-      returning,
+      returning: (motionFlags & 1) !== 0,
       chaseTargetActorId: chaseIdx > 0 ? ACTOR_ORDER[chaseIdx - 1] : null,
       chaseRemainingMs,
+      listening: (motionFlags & 2) !== 0,
     });
   }
 
@@ -1249,7 +1405,6 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
     h3Confessor: ActorId | null;
     activePairTalk: ActivePairTalk | null;
     knockState: KnockState;
-    suspectReport: SuspectReportState | null;
     visitRoom: GameState['visitRoom'];
     pendingReinforcements: GameState['pendingReinforcements'];
     dailyPickups: Record<string, boolean>;
@@ -1272,7 +1427,6 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
   return {
     schemaVersion,
     tick,
-    seed,
     levelId,
     isM1,
     mode,
@@ -1285,7 +1439,9 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
     playableActors,
     originalOwner,
     canhGiac,
-    eavesdropMeter,
+    rustleTick: rustleRaw >= 0 ? rustleRaw : null,
+    groupHasClue: (clueByte & 1) !== 0,
+    revealedInformer: clueByte >> 1 > 0 ? SUSPECT_LIST[(clueByte >> 1) - 1] : null,
     lastSeq,
     players,
     actors,
@@ -1302,7 +1458,6 @@ function readBinarySnapshot(buf: ArrayBuffer | ArrayBufferView): PublicSnapshot 
     haiLoPublic: { triggered: haiLoTriggered, bannerRemainingMs: haiLoBannerRemainingMs },
     activePairTalk: tail.activePairTalk,
     knockState: tail.knockState,
-    suspectReport: tail.suspectReport,
     visitRoom: tail.visitRoom,
     pendingReinforcements: tail.pendingReinforcements,
     dailyPickups: tail.dailyPickups,
@@ -1341,12 +1496,12 @@ export function encodeSnapshot(
   snapshot: PublicSnapshot,
   opts?: { forceBinary?: boolean }
 ): string | ArrayBuffer {
+  // JSON luôn dài hơn bản nhị phân của cùng snapshot (thêm tên trường), nên bản nhị phân đã quá ngưỡng thì khỏi phải tạo JSON
+  // chỉ để đo — snapshot thật luôn rơi vào nhánh này (15 lần/s mỗi khách).
+  const binary = writeBinarySnapshot(snapshot);
+  if (opts?.forceBinary || binary.byteLength > NET_CONFIG.BINARY_THRESHOLD_BYTES) return binary;
   const json = JSON.stringify(snapshot);
-  const byteLen = textEncoder.encode(json).byteLength;
-  if (!opts?.forceBinary && byteLen <= NET_CONFIG.BINARY_THRESHOLD_BYTES) {
-    return json;
-  }
-  return writeBinarySnapshot(snapshot);
+  return textEncoder.encode(json).byteLength <= NET_CONFIG.BINARY_THRESHOLD_BYTES ? json : binary;
 }
 
 /** Giải mã gói từ DataChannel `state` (JSON hoặc `DataView` nhị phân). */
@@ -1368,7 +1523,6 @@ export function applySnapshotToLocalState(
 ): void {
   localState.schemaVersion = snap.schemaVersion;
   localState.tick = snap.tick;
-  localState.seed = snap.seed;
   localState.levelId = snap.levelId;
   localState.isM1 = snap.isM1;
   localState.mode = snap.mode;
@@ -1381,7 +1535,16 @@ export function applySnapshotToLocalState(
   localState.playableActors = [...snap.playableActors];
   localState.originalOwner = { ...snap.originalOwner };
   localState.canhGiac = snap.canhGiac;
-  localState.eavesdropMeter = snap.eavesdropMeter;
+  // T-045: máy khách không biết thanh ẩn, báo cáo đang đếm, hay kẻ chỉ điểm (tới khi hắn lộ). `chiDiemId` cục bộ trước lúc đó
+  // chỉ là giá trị giữ chỗ — giao diện phải đọc `getInformerView`, không đọc nó.
+  localState.eavesdropMeter = 0;
+  localState.suspectReport = null;
+  if (snap.revealedInformer) localState.chiDiemId = snap.revealedInformer;
+  localState.guestView = {
+    informer: privateInfo?.informer ?? {},
+    groupHasClue: snap.groupHasClue,
+    rustleTick: snap.rustleTick,
+  };
   localState.tileOverrides = { ...snap.tileOverrides };
   localState.stashes = {
     buong_nam: [...snap.stashes.buong_nam],
@@ -1400,7 +1563,6 @@ export function applySnapshotToLocalState(
   localState.h3Confessor = snap.h3Confessor;
   localState.activePairTalk = snap.activePairTalk;
   localState.knockState = snap.knockState;
-  localState.suspectReport = snap.suspectReport;
   localState.visitRoom = snap.visitRoom;
   localState.pendingReinforcements = snap.pendingReinforcements;
   localState.dailyPickups = snap.dailyPickups;
@@ -1482,15 +1644,19 @@ export function applySnapshotToLocalState(
 
   // Cập nhật enemies
   const prevByUid = new Map(localState.enemies.map((e) => [e.uid, e]));
-  localState.enemies = snap.enemies.map((pe) => {
+  localState.enemies = snap.enemies.map((snapEnemy) => {
+    const { listening, ...pe } = snapEnemy;
+    const listenMs = listening ? 1 : 0;
     const base = prevByUid.get(pe.uid);
     if (base) {
       return {
         ...base,
         ...pe,
+        listenMs,
       };
     }
     return {
+      listenMs,
       uid: pe.uid,
       kind: pe.kind,
       ...(pe.suspectId ? { suspectId: pe.suspectId } : {}),
@@ -1563,8 +1729,13 @@ export function applySnapshotToLocalState(
     if (privateInfo.utRecognizedSuspect !== undefined) {
       localState.utRecognizedSuspect = privateInfo.utRecognizedSuspect;
     }
-    if (privateInfo.utWalkClueUnlocked && !localState.cluesRead.includes('ut_walk_tu_keo')) {
-      localState.cluesRead.push('ut_walk_tu_keo');
+    // M1 (kẻ cố định): sổ manh mối cũ đọc mục `ut_walk_*`. Bản full: `privateInfo.informer.utText`.
+    const utKey = `ut_walk_${M1_START.fixedSuspect}`;
+    if (snap.isM1 && privateInfo.utWalkClueUnlocked && !localState.cluesRead.includes(utKey)) {
+      localState.cluesRead.push(utKey);
     }
   }
+
+  // Trường riêng đã đăng ký: máy này không (còn) được nhận → `undefined`, để nơi đăng ký xóa phần đang vẽ.
+  for (const def of privateFields.values()) def.apply?.(localState, privateInfo?.fields?.[def.key]);
 }

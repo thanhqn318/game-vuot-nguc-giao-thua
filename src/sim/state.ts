@@ -3,6 +3,8 @@ import { PATROL } from '../data/enemies';
 import { FULL_GUARD_POSTS, FULL_SEARCHLIGHTS } from '../data/levelsFull';
 import { M1_GUARD_POSTS } from '../data/levelsM1';
 import { M1_START } from '../data/m1Start';
+import { FEATURE_FLAG_KEYS } from './featureFlags';
+import { applyReservedTiles } from './full/reservedTiles';
 import { EnemySpawnDef, getLevel, tileCenterPx } from './level';
 import { randomInt } from './rng';
 import {
@@ -10,6 +12,7 @@ import {
   ActorState,
   EnemySight,
   EnemyState,
+  FeatureFlagKey,
   GameState,
   PayloadItem,
   PlayerId,
@@ -30,6 +33,11 @@ export interface NewGameParams {
   earsOn?: boolean;
   /** Người chơi và nhân vật họ cầm lúc vào ván. Chơi đơn: [{ id: 'local', actorId: mainActor }]. */
   players: Array<{ id: PlayerId; name: string; actorId: ActorId }>;
+  /**
+   * T-037 #5: ghi đè cờ tính năng cho RIÊNG ván này (công tắc khẩn trong ca thử; không sửa `FEATURE_FLAGS`).
+   * Vắng hoặc rỗng = theo `FEATURE_FLAGS` và trạng thái không có trường `featureFlagOverrides` (giữ hash replay cũ).
+   */
+  featureFlags?: Partial<Record<FeatureFlagKey, boolean>>;
 }
 
 export function soloParams(
@@ -399,8 +407,10 @@ export function createM1InitialState(params: NewGameParams): GameState {
 /** Khởi tạo chuẩn theo levelId (`m1` giữ nguyên lát cắt M1, `full` là M2 đầy đủ 4 ngày K1–K4). */
 export function createInitialState(params: NewGameParams): GameState {
   const st = createM1InitialState(params);
+  applyFeatureFlagOverrides(st, params);
   if (st.levelId !== 'full') return st;
 
+  applyReservedTiles(st, 'day');
   st.isM1 = false;
   st.day = 27;
   st.phase = 'rollcall_morning';
@@ -436,6 +446,25 @@ export function createInitialState(params: NewGameParams): GameState {
     },
   ];
   return st;
+}
+
+/**
+ * T-037 #5: chép ghi đè cờ từ tham số ván vào trạng thái (chỉ khóa cờ đã biết, chỉ giá trị boolean). Không có ghi đè nào
+ * → không thêm trường (JSON trạng thái, hash, replay vàng giữ nguyên).
+ */
+function applyFeatureFlagOverrides(st: GameState, params: NewGameParams): void {
+  const src = params.featureFlags;
+  if (!src) return;
+  const out: Partial<Record<FeatureFlagKey, boolean>> = {};
+  let any = false;
+  for (const key of FEATURE_FLAG_KEYS) {
+    const v = src[key];
+    if (typeof v === 'boolean') {
+      out[key] = v;
+      any = true;
+    }
+  }
+  if (any) st.featureFlagOverrides = out;
 }
 
 /** Người chơi đang cầm nhân vật này (null = AI). */

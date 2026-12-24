@@ -17,7 +17,18 @@ export type MetricKind =
   | 'forbidden_action_start'
   | 'voice_level_sample'
   /** T-024: kết quả H3 (lựa chọn + người nhận) — một lần mỗi ván, lúc chốt phiếu. */
-  | 'h3_decision';
+  | 'h3_decision'
+  /** T-039 #5 (D14): mỗi lần Hai Lò Vật ngã — ai (speaker*), lính nào (guardId), giây đêm nào (vatNga.nightSec). */
+  | 'vat_nga';
+
+/** T-039 #5: chi tiết một lần Vật ngã cho log số đo (T-060 đo việc lạm dụng). */
+export interface VatNgaMetricDetail {
+  /** Giây đêm 30 (không tính thời gian H5, như night30Full). */
+  nightSec: number;
+  enemyKind: string;
+  /** Số lần Vật ngã trong ván tính cả lần này (`GameState.vatNgaCount`). */
+  countThisGame: number;
+}
 
 /** T-024: chi tiết H3 cho log chủ phòng (critic GDD 9.3). */
 export interface H3MetricDetail {
@@ -53,6 +64,8 @@ export interface MetricEvent {
   inMask: boolean;
   /** Chỉ có ở `h3_decision`. */
   h3?: H3MetricDetail;
+  /** Chỉ có ở `vat_nga`. */
+  vatNga?: VatNgaMetricDetail;
 }
 
 /** Phần sim điền; tick/phase/run/earsOn do sink tự thêm. */
@@ -117,6 +130,18 @@ export function summarizeH3Decisions(events: readonly MetricEvent[]): {
   };
 }
 
+/** T-039 #5 (D14): tổng số lần Vật ngã — cả log và theo từng lượt thử (`run`). "Cuối ván có tổng số lần". */
+export function summarizeVatNga(events: readonly MetricEvent[]): { total: number; byRun: Record<number, number> } {
+  const byRun: Record<number, number> = {};
+  let total = 0;
+  for (const ev of events) {
+    if (ev.kind !== 'vat_nga') continue;
+    total += 1;
+    byRun[ev.run] = (byRun[ev.run] ?? 0) + 1;
+  }
+  return { total, byRun };
+}
+
 export type MetricSink = (state: GameState, ev: MetricDraft) => void;
 
 export class MetricsLog {
@@ -174,6 +199,11 @@ export class MetricsLog {
   /** T-024: tóm tắt H3 của log này (xem summarizeH3Decisions). */
   h3Summary(): ReturnType<typeof summarizeH3Decisions> {
     return summarizeH3Decisions(this.events);
+  }
+
+  /** T-039 #5: tổng số lần Vật ngã của log này (xem summarizeVatNga). */
+  vatNgaSummary(): ReturnType<typeof summarizeVatNga> {
+    return summarizeVatNga(this.events);
   }
 
   duoHearShare(): number {

@@ -1,4 +1,4 @@
-import { ActorId, Command, EndingId, GameState, PhaseId, PlayerId, SuspectId, VoiceLevel } from '../sim/types';
+import { ActorId, Command, EndingId, GameState, InformerView, PhaseId, PlayerId, SuspectId, VoiceLevel } from '../sim/types';
 import { NewGameParams } from '../sim/state';
 
 /**
@@ -148,6 +148,11 @@ export interface RtcSignalPayload {
   description?: RTCSessionDescriptionInit;
   candidate?: RTCIceCandidateInit | null;
   iceRestart?: boolean;
+  /**
+   * T-029: kết nối nào. `'data'` (hoặc vắng — bản cũ) = kết nối dữ liệu hình sao khách ↔ chủ phòng (DataChannel `state`/`rel`);
+   * `'audio'` = kết nối âm thanh của lưới đầy đủ giữa mọi cặp (`net/audioMesh.ts`). Máy chủ báo hiệu chuyển nguyên, không đọc.
+   */
+  channel?: 'data' | 'audio';
 }
 
 /* ------------------------------------------------------------------ */
@@ -214,7 +219,7 @@ export interface PrivatePlayerInfo {
   haiLoPrivate?: GameState['haiLoPrivate'];
   privateDialogHaiLo?: GameState['privateDialogHaiLo'];
   bepKhai?: boolean;
-  /** Chỉ gửi tới originalOwner.ut_ren ("Cái dáng đi này… Tư Kéo."). */
+  /** Chỉ gửi tới originalOwner.ut_ren ("Cái dáng đi này…"). */
   utRecognizedSuspect?: boolean;
   utWalkClueUnlocked?: boolean;
   /** Chỉ gửi tới originalOwner.thay_khai (vị trí ngăn Sổ Chạp phần 3). */
@@ -222,6 +227,13 @@ export interface PrivatePlayerInfo {
   /** Payload bánh tét của nhân vật người nhận đang giữ. */
   ownBagPayloads?: GameState['actors'][ActorId]['bagPayloads'];
   ownConfiscatedPayloads?: GameState['actors'][ActorId]['confiscatedPayloads'];
+  /** T-045 (D3, D4; bản full): phần về kẻ chỉ điểm mà RIÊNG máy này được biết (chữ manh mối, dòng của Út, dòng HUD…). */
+  informer?: InformerView;
+  /**
+   * T-045 #2 (D27-a): các trường đăng ký qua `registerPrivateField` (`net/snapshot.ts`) mà máy này được nhận lúc này.
+   * Vắng hẳn khi không có trường nào — máy khác không biết là có trường đó.
+   */
+  fields?: Record<string, unknown>;
 }
 
 export interface EndingTruthPayload {
@@ -232,6 +244,8 @@ export interface EndingTruthPayload {
   night30Outcome: GameState['night30Outcome'];
   night30EscapedActors: ActorId[];
   endingId?: EndingId;
+  /** T-045: thanh ẩn chỉ mở ở màn "Sự thật" (snapshot không bao giờ gửi). */
+  eavesdropMeter?: number;
 }
 
 export type RelGuestToHost =

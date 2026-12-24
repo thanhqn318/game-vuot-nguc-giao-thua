@@ -1,0 +1,12 @@
+[C] src/sim/full/khai.ts: nhả 300–800 ms cũng thành Ăn nói
+   exit 1 · sim:test kết thúc — ĐẠT 234/236, THẤT BẠI 2 (65.0 s / ngân sách 60 s)
+   ca hỏng: T039-2-cancel-300-800-and-guard-near, T035-budget-60s
+[D] src/sim/full/khai.ts: Vật ngã được từ trước mặt
+   exit 1 · sim:test kết thúc — ĐẠT 234/236, THẤT BẠI 2 (65.5 s / ngân sách 60 s)
+   ca hỏng: T039-5-front-or-17px-no-effect, T035-budget-60s
+[F] src/sim/vision.ts: lính đang nghe Khải vẫn nhìn thấy
+   exit 1 · sim:test kết thúc — ĐẠT 234/236, THẤT BẠI 2 (54.9 s / ngân sách 60 s)
+   ca hỏng: T039-1a-tap-20px-an-noi, T039-5-down-30s-blind-deaf
+[G] src/sim/interact.ts: bị bắt đêm 30 lại bật cờ bị thương
+   exit 1 · sim:test kết thúc — ĐẠT 235/236, THẤT BẠI 1 (55.1 s / ngân sách 60 s)
+   ca hỏng: T039-6-caught-night30-no-injury-flag

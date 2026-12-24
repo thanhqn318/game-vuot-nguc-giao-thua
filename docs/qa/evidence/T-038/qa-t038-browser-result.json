@@ -1,0 +1,28 @@
+{
+ "errors": [],
+ "steps": [
+  "ngày 27 5:32 rollcall_morning | ti_sao@24,19*(0) hai_lo@26,19(0) thay_khai@28,19(5) ut_ren@30,19(0) cg=0",
+  "17:30 → ngày 27 17:30 bath | ti_sao@24,19*(0) hai_lo@26,19(0) thay_khai@28,19(5) ut_ren@30,19(0) cg=0",
+  "18:30 → ngày 27 18:30 evening | ti_sao@24,19*(0) hai_lo@12,17(0) thay_khai@10,19(5) ut_ren@9,28(0) cg=0 cửa buồng nam=i",
+  "đi tới 9,22 ngày 27 18:40 evening | ti_sao@9,22*(16.5) hai_lo@12,17(0) thay_khai@10,19(5) ut_ren@9,28(0) cg=0",
+  "giữ W trước cửa: ở ô 9,22, cửa=i",
+  "bấm E: \"\"",
+  "đứng chờ hết tối 27 → ngày 28 5:31 rollcall_morning | ti_sao@24,19*(75) hai_lo@26,19(0) thay_khai@28,19(0) ut_ren@30,19(0) cg=0",
+  "[14:00] wait: Đợi tới 14:00. || [17:00] phase: Chuyển sang Điểm danh & khám (17:00). || [17:30] phase: Chuyển sang Tắm giặt ở sân (17:30). || [18:30] phase: Chuyển sang Tối trong buồng (18:30). || [18:30] khai: Thầy Khải đọc câu đố W1: mở gợi ý bậc 1. || [21:00] day: Sáng 28 tháng Chạp (5:30).",
+  "sáng 28 9:00 thư ký có mặt=true | ngày 28 9:00 work_morning | ti_sao@24,19*(75) hai_lo@26,19(0) thay_khai@28,19(0) ut_ren@30,19(0) cg=0",
+  "10:00 thư ký có mặt=false",
+  "20:00 → ngày 28 20:00 evening | ti_sao@9,18*(75) hai_lo@9,18(0) thay_khai@9,18(0) ut_ren@9,28(0) cg=0",
+  "21:00 → ngày 28 21:02 night | ti_sao@9,18*(75) hai_lo@9,18(0) thay_khai@9,18(0) ut_ren@9,28(0) cg=0",
+  "ở 9,14 giây đêm 1.4",
+  "giây 5.0 gác nói \"\"",
+  "giây 7.2 gác nói \"…Lạnh muốn chết.\"",
+  "chui ra: ngày 28 22:10 night | ti_sao@9,12*(75) hai_lo@9,18(0) thay_khai@9,18(0) ut_ren@9,28(0) cg=0",
+  "về lúc giây 41.4: ngày 28 26:10 night | ti_sao@9,14*(75) hai_lo@9,18(0) thay_khai@9,18(0) ut_ren@9,28(0) cg=0",
+  "sáng 29 → ngày 29 5:31 rollcall_morning | ti_sao@24,19*(50) hai_lo@26,19(0) thay_khai@28,19(0) ut_ren@30,19(0) cg=0",
+  "29 18:30 → ngày 29 18:30 evening | ti_sao@24,19*(50) hai_lo@12,17(0) thay_khai@10,19(0) ut_ren@9,28(0) cg=0 cửa=i",
+  "29 21:00 → ngày 29 21:03 night | ti_sao@24,19*(50) hai_lo@12,17(0) thay_khai@10,19(0) ut_ren@9,28(0) cg=0",
+  "bấm T ban đêm: night [21:03] wait: Chưa đủ người về buồng để kết thúc đêm.",
+  "hết đêm 29 → ngày 30 7:00 day30_montage | ti_sao@2,19(100,HẦM) hai_lo@12,17*(0) thay_khai@10,19(0) ut_ren@9,28(0) cg=1",
+  "[22:22] lamp: Rọi đèn buồng nữ giây 8 xong. || [3:52] lamp: Rọi đèn buồng nam giây 52 xong. || [4:22] lamp: Rọi đèn buồng nữ giây 56 xong. || [4:30] alert: Bạn vừa làm Cảnh giác +1: Tí Sáo chưa về buồng lúc hết đêm (Cảnh giác 1). || [4:30] cellar: Tí Sáo bị đưa vào hầm biệt giam. || [7:00] ngay30: Ngày 30 Tết: Nghỉ lao động. Trạm chuẩn bị đón Giao thừa."
+ ]
+}

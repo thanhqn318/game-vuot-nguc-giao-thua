@@ -1,8 +1,10 @@
 import { CHARACTERS } from '../../data/characters';
-import { tileCenterPx } from '../level';
+import { TilePoint, tileCenterPx } from '../level';
 import { replayRecording, SimSession } from '../session';
 import { fullParams, LOCAL_PLAYER, soloParams } from '../state';
+import { GameState } from '../types';
 import { holdInteract, sendPlayerCommand, walkTo } from '../tools/scenario';
+import { measureFence, measureRouteB, utNightFrameMs } from '../tools/simPaths';
 import { StuckDetector } from '../tools/stuckDetector';
 import { freshStamina, travelMs } from '../tools/travelTime';
 import { check, makeFixture, sendInput, setPath, step, teleport } from './harness';
@@ -15,6 +17,103 @@ import { checkReplay, matchPartial, ReplayFile } from './replays';
 export const title = 'T-035 hạ tầng kiểm thử';
 
 export function run(): void {
+  // (Chạy đầu tiên: các phép đo lưới 2 px của sim:paths chậm đi ~3–4 lần nếu chạy sau walkTo/SimSession ở dưới — JIT/GC.)
+  // ---- #4b (e), (f): sim:paths đo đường B và đường vòng lỗ rào trên DỮ LIỆU GIẢ (độc lập với dữ liệu thật của T-036b #23, #24) ----
+  {
+    const ring: TilePoint[] = [];
+    for (let y = 14; y <= 20; y++) for (let x = 16; x <= 18; x++) if (Math.max(x - 15, Math.abs(y - 17)) <= 3) ring.push({ x, y });
+    const roofEdge = (st: GameState): void => {
+      for (const x of [16, 17, 18]) st.tileOverrides[`${x},21`] = '^';
+    };
+    const dataB = {
+      unlockable: [{ x: 9, y: 24 }],
+      windowRing: ring,
+      climbStandCorridor: [16, 17, 18].map((x) => ({ x, y: 22 })),
+      climbStandRoof: [16, 17, 18].map((x) => ({ x, y: 20 })),
+      roundTripBudgetMs: 30_000,
+    };
+    const b = measureRouteB(dataB, roofEdge);
+    const rt = b.roundTrip;
+    const climbs = rt ? rt.edgeLabels.filter((l) => l.startsWith('leo mép mái')).length : 0;
+    const unlocks = rt ? rt.actions.filter((a) => a.label.startsWith('Út mở khóa (9,24)')).length : 0;
+    check(
+      'T035-4b-e-route-b-fixture',
+      b.status === 'ok' &&
+        rt !== undefined &&
+        rt.ok &&
+        climbs === 2 &&
+        unlocks === 1 &&
+        b.frameMs === utNightFrameMs() &&
+        b.frameMs === 45_000 &&
+        b.oneWayMs !== undefined &&
+        b.oneWayMs < rt.totalMs &&
+        b.windowLeftMs === b.frameMs - rt.totalMs &&
+        b.checks.every((c) => c.ok),
+      `status=${b.status} missing=${b.missing.join('|')} rt=${rt?.ok ? rt.totalMs.toFixed(0) : rt?.reason} leo=${climbs} mở=${unlocks} ` +
+        `checks=${JSON.stringify(b.checks)}`
+    );
+    const tight = measureRouteB({ ...dataB, roundTripBudgetMs: 1000 }, roofEdge);
+    // Đối chứng âm D26 ý 2b: cửa xưởng (40,18) để mở ban đêm → Út ra được xưởng → kiểm vùng đêm phải hỏng.
+    const doorOpen = measureRouteB(dataB, (st) => {
+      roofEdge(st);
+      st.tileOverrides['40,18'] = 'D';
+    });
+    const reachCheck = doorOpen.checks.find((c) => c.id === 'e-night-reachable-zones');
+    const noData = measureRouteB(null, roofEdge);
+    check(
+      'T035-4b-e-route-b-budget-and-missing',
+      tight.checks.some((c) => c.id === 'e-route-b-round-trip' && !c.ok) &&
+        reachCheck?.ok === false &&
+        (doorOpen.reach?.zones ?? []).includes('xuong') &&
+        noData.status === 'missing' &&
+        noData.missing.some((m) => m.startsWith('FULL_NIGHT_PATH_B')),
+      `tight=${JSON.stringify(tight.checks)} cửa mở=${JSON.stringify(reachCheck)} noData=${noData.missing.join('|')}`
+    );
+
+    // Ngõ chợ giả ở dải trống phía nam, cô lập khỏi dữ liệu thật đang vẽ (xóa hàng 34–38 cột 36–79 và tường 36..40,33 trước).
+    const hole = { x: 37, y: 33 };
+    const lane = (openToVisitRoom: boolean) => (st: GameState): void => {
+      for (let y = 34; y <= 38; y++) for (let x = 36; x <= 79; x++) st.tileOverrides[`${x},${y}`] = ' ';
+      for (let x = 36; x <= 40; x++) st.tileOverrides[`${x},33`] = '#';
+      st.tileOverrides[`${hole.x},${hole.y}`] = 'V';
+      st.tileOverrides['37,34'] = '.';
+      for (let x = 37; x <= 50; x++) st.tileOverrides[`${x},35`] = '.';
+      if (openToVisitRoom) {
+        st.tileOverrides['36,35'] = '.';
+        st.tileOverrides['35,35'] = '.';
+      }
+    };
+    const reserved = [{ id: 'lo_rao_cho', flag: 'enableMarketFenceHole', at: hole, tile: '#', note: 'ca kiểm', onTile: 'V', when: 'night30' as const }];
+    const laneData = { standYard: { x: 37, y: 32 }, standLane: { x: 37, y: 34 }, meetAt: { x: 50, y: 34 }, meetStand: { x: 50, y: 35 } };
+    const fz = measureFence(laneData, lane(false), reserved);
+    const id = (k: string) => fz.checks.find((c) => c.id === k);
+    check(
+      'T035-4b-f-fence-fixture',
+      fz.status === 'ok' &&
+        fz.direct?.ok === true &&
+        fz.detour?.ok === true &&
+        fz.extraMs !== undefined &&
+        Math.abs(fz.extraMs - (fz.detour.totalMs - fz.direct.totalMs)) < 1e-6 &&
+        fz.extraMs > fz.holdMs + fz.sceneMs &&
+        id('f-detour-via-hole')?.ok === true &&
+        id('f-lane-dead-end')?.ok === true &&
+        id('f-stand-tiles')?.ok === true &&
+        fz.total?.ok === true &&
+        fz.total.edgeLabels.includes('xuống dây (đã có người móc)') &&
+        fz.safeWindow !== undefined &&
+        fz.safeWindow.periodMs > 20_000 &&
+        fz.safeWindow.longestSafeMs > 0,
+      `status=${fz.status} missing=${fz.missing.join('|')} extra=${fz.extraMs} sw=${JSON.stringify(fz.safeWindow)} checks=${JSON.stringify(fz.checks)}`
+    );
+    const leak = measureFence({ standLane: laneData.standLane, meetAt: laneData.meetAt, meetStand: laneData.meetStand }, lane(true), reserved);
+    const leakCheck = leak.checks.find((c) => c.id === 'f-lane-dead-end');
+    check(
+      'T035-4b-f-fence-dead-end-negative-control',
+      leakCheck?.ok === false && (leak.deadEnd?.leaks ?? []).includes('phong_tham'),
+      JSON.stringify(leak.deadEnd)
+    );
+  }
+
   // ---- #1: matchPartial ----
   const sample = {
     phase: 'night30',
@@ -187,4 +286,5 @@ export function run(): void {
     (wall?.tuan ?? 0) >= 1 && (san?.quave ?? 0) >= 1 && (k2?.dixem ?? 0) >= 1,
     `g_wall=${JSON.stringify(wall)} san=${JSON.stringify(san)} k2=${JSON.stringify(k2)}`
   );
+
 }

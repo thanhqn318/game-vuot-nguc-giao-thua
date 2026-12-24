@@ -33,7 +33,7 @@
 - Game là lén lút. Người chơi phải **thấy lính trước khi lính thấy mình**:
   - nón nhìn của gác đứng dài 96 px (6 ô);
   - tầm nghe V3 của lính là 8 ô (128 px), của Cai Hứa là 10 ô (160 px);
-  - vệt đèn pha dài 160 px.
+  - nón đèn pha dài 160 px.
 - Ở 320×180, tính từ nhân vật đứng giữa màn hình, chiều dọc chỉ còn khoảng 5,6 ô mỗi phía. Khi đó vòng tiếng V3 (8 ô) **tràn khỏi màn hình**, và lính đứng ở mép tầm nghe sẽ vô hình. Ở 480×270, khoảng nhìn là ±15 ô ngang và ±8,4 ô dọc: vừa đủ để thấy vòng tiếng lớn nhất và một khúc lộ trình tuần.
 - Trên điện thoại Full HD xoay ngang, 480×270 phóng **đúng ×4**. Nhân vật cao 96 px vật lý (khoảng 6 mm trên màn 6 inch): đủ để đọc hình bóng.
 - Máy 720p phóng ×2 và để viền đen, hoặc phóng không nguyên (nearest-neighbor) nếu người chơi tắt tùy chọn "Điểm ảnh chuẩn". Việc này do `tech-lead` quyết.
@@ -112,7 +112,8 @@ Asset chỉ vẽ một lần, ở ánh sáng ban ngày trung tính. Các biến 
 | Đêm: nhân vật | **Lớp nhân vật được sáng hơn môi trường** để giữ hình bóng | ×(0.70, 0.72, 0.88), thêm viền sáng 1 px ở mép trên-trái (ánh trăng) |
 | Pháo lẻ | Chớp cộng (additive) toàn màn hình 2 khung | maiGold 12% |
 | Pháo nổ liền | Chớp luân phiên đỏ / vàng / hồng mỗi 300–600 ms. Trời K4 có pháo hoa | 15–25% |
-| Đèn pha | Vệt sáng vẽ lên lớp sáng (không bị lớp tối nuốt) | flame 35% |
+| Đèn pha | Nón sáng 18° vẽ lên lớp sáng (không bị lớp tối nuốt) | flame 27–46% |
+| Ngõ chợ đêm 30 | Lớp tối ấm hơn trong lao + vòng sáng ba lồng đèn ~68 px | Môi trường ×(0.60, 0.51, 0.47), nhân vật ×(0.86, 0.76, 0.72) |
 
 Lớp UI (nón nhìn, vòng tiếng, vùng che tiếng, dấu góc, bong bóng) vẽ **sau** lớp tối, nên **không bao giờ bị tối đi**.
 
@@ -156,7 +157,8 @@ Lớp UI (nón nhìn, vòng tiếng, vùng che tiếng, dấu góc, bong bóng) 
 | **Tai lính** | Bong bóng 9×12 hình cái tai, đuôi chỉ xuống đầu lính | Paper và ink. Hiện khi lính nằm trong vòng tiếng |
 | **Vùng che tiếng** (lò rèn, bếp, nhà ăn, pháo) | Elip **sọc chéo thưa** cộng **viền gợn sóng đứt nét** | tiYellow 35%. Sọc và gợn sóng giúp người mù màu vẫn nhận ra (đọc bằng hoa văn, không bằng màu) |
 | **Khu hợp lệ / khả nghi / cấm** (GDD §9 "Chỉ báo khu") | Ô chữ cạnh đồng hồ trên HUD: **biểu tượng + chữ**, `"Khu của bạn: [Tên khu] · Hợp lệ / Khả nghi / Cấm"`. Biểu tượng `ui-zone-icons` (10×10, vẽ ×2): **tròn + dấu tích** = hợp lệ · **tam giác + "!"** = khả nghi · **bát giác + "X"** = cấm. Cũng hiện trên bản đồ (Tab). Không vẽ lên sàn | Nền ô: `paper` / `maiGold` / `tetRed` (chữ ink, riêng "Cấm" chữ paper). **An toàn cho người mù màu:** hình biểu tượng và chữ trạng thái mang nghĩa; màu chỉ là lớp thứ ba (đã thử ảnh xám + mô phỏng mù đỏ–lục trong `docs/preview/m1-hud.png`). Đổi trạng thái: ô nháy 2 lần (2 × 150 ms) |
-| **Đèn pha** | Vệt 24 × 160 px, hai mép chấm | flame 35% trên lớp sáng |
+| **Đèn pha** | **Nón 18°, tầm 160 px** (GDD §6.1, D25), đỉnh ở kính đèn, đầu nón rộng ≈ 50 px. Hai mép và cung cuối chấm. Texture `vfx-searchlight-cone` hoặc vẽ bằng code | flame, 4 bậc 46 → 27% từ gần ra xa, trên lớp sáng |
+| **Đèn bão của Cai Hứa** | Vòng tròn bán kính **40 px**, 4 bậc, viền chấm (`vfx-lantern-glow`) | maiGold → tiYellow → tiDark, 46 → 20% |
 | **Ping** | Hình thoi 4 khung, chữ tên người ping | ping cyan |
 | **Đèn "sẽ bị khám"** | Đèn bão nhỏ 8×10 trên đầu | maiGold |
 
@@ -183,11 +185,14 @@ Ba lớp nhận diện chồng nhau: **(1) đồ đội đầu, (2) khổ ngư�
 | Ai | Hình bóng | Màu | Ghi chú |
 |---|---|---|---|
 | **Lính khố xanh** (tuần, gác đứng) | **Nón dấu**: nón chóp bẹt rộng 16 px, núm đồng | Áo kaki, **khố xanh** ở bụng, xà cạp | Mặt luôn trong bóng vành nón (hàng da tối). Gác đứng: cùng thân, thêm súng dựng bên cạnh (đạo cụ) |
-| **Bảy Thận** | Như lính, gầy hơn, khố xanh có miếng vá | Như lính | Vẫn phải đọc ra là "lính", vì là thử thách ở cổng phụ. Khác biệt thể hiện qua chân dung và thoại |
+| **Bảy Thận** | Nón dấu như lính, gầy hơn, mặt cúi, khố xanh có miếng vá. **Ngày: áo tơi lá cuộn đeo sau lưng. Đêm 30: mặc áo tơi** | Kaki, khố xanh; áo tơi tiDark / woodLight | Vẫn phải đọc ra là "lính", vì là thử thách ở cổng phụ. Áo tơi cho người chơi tìm được anh giữa các lính khác (P9), kể cả ảnh xám |
 | **Cai Hứa** | Mũ kê-pi cứng (khác nón dấu), vai rộng, tay cầm roi mây. Đêm 30: thêm đèn bão (vùng sáng bán kính 40 px) | Kaki tối, khố xanh viền vàng, ria | Lính cấp cao nhất. Vùng sáng đèn của y đi theo y |
-| **Bác sĩ Marchand** | Mũ cát (mũ thực dân trắng tròn) | Áo vest trắng, không khố xanh | Không phải mối nguy, nên không có màu nguy |
+| **Bác sĩ Marchand** | Mũ cát vành rộng, **túi da** ở tay | Áo vest trắng, cà vạt tối, không khố xanh, không chữ thập đỏ | Không phải mối nguy, nên không có màu nguy |
 | **Chánh ngục Delorme** | Kê-pi trắng, đứng thẳng | Đồng phục sẫm | Chỉ có chân dung và 1 sprite đứng |
-| **3 nghi phạm** (tên do `narrative-writer` đặt) | Mỗi người một hình bóng riêng: (a) người gầy cao, khăn vắt vai, quần xắn; (b) ông già lưng còng, râu bạc, khăn xếp đen; (c) đầu trọc, vai to, nụ cười hở răng | Áo tù `garb`, **không màu khóa** | Cùng hoạt cảnh "khựng lại, nghiêng tai" (2 khung, giống hệt nhau về thời lượng) để không lộ ai thật |
+| **Thư ký** | **Khăn đóng** bẹt, rộng hơn đầu; ngồi sau bàn giấy | Áo dài nâu, cổ tay trắng | Tối vừa khi xem xám; không lẫn với Khải (tối nhất, không khăn) |
+| **Ông Cả Sóng** | Tóc bạc búi, râu bạc, **mắt nhắm** (mắt kém); hay ngồi xếp bằng | Áo tù `garb` | Đồ Lương cũng râu bạc nhưng khăn đen và có gậy |
+| **Mạ Tí** | Tóc búi thấp, **nón lá đeo sau lưng**, tay cầm nén nhang có đốm đỏ | Áo cánh nâu, quần đen, khăn cổ `tiDark` cùng mảnh vải với khăn của Tí | Vẽ như một người bán hàng vừa dọn sạp, không ủy mị |
+| **3 nghi phạm** | Mỗi người một hình bóng riêng: (a) Tư Kéo gầy cao, khăn vắt vai, quần xắn; (b) Ông Đồ Lương lưng còng, râu bạc, khăn xếp đen, **chống gậy**; (c) Năm Cười đầu trọc, vai to, nụ cười hở răng. Dáng đi: mục 13.1 | Áo tù `garb`, **không màu khóa** | Cùng hoạt cảnh "khựng lại, nghiêng tai" (2 khung, giống hệt nhau về thời lượng) để không lộ ai thật |
 | Tù nền (2–3 biến thể) | Thân ghép, đầu đổi | `garb` | Đứng, ngồi, ăn |
 
 ---
@@ -277,7 +282,7 @@ Hướng vẽ: **xuống, lên, ngang** (ngang lật gương cho trái/phải). 
 | | nói (khi có giọng) | 2 khung miệng, chèn lên mặt | theo mức giọng | |
 | **Lính** (tuần, gác đứng, Bảy Thận) | idle 2×3 · đi 4×3 · chạy 4×3 · "?" quay đầu 2 · "!" giật mình 2 (khung chuẩn bị) | | 8 / 12 | |
 | **Cai Hứa** | như lính, cộng quất roi 3 khung (không đánh trúng ai, chỉ đe) | | | |
-| **Nghi phạm** (×3) | idle 2×3 · đi 4×3 · **nghiêng tai 2** | | | Thời lượng giống hệt nhau giữa 3 người |
+| **Nghi phạm** (×3) | idle 2×3 · đi 7 / 4 / 7 khung ×3 hướng (Tư Kéo / Đồ Lương / Năm Cười) · **nghiêng tai 2** | | theo ms từng khung | Riêng nghiêng tai: thời lượng giống hệt nhau giữa 3 người. Nhịp đi: mục 13.1 |
 | **NPC thoại** | idle 2 (một hướng) | | | |
 | **Đạo cụ động** | lò rèn 4 · bếp lửa 4 · nồi nước lá hơi 6 · đèn dầu lay 2 · nước lạch 4 · thúng nhấp nhô 2 · song sắt 4 trạng thái dũa | | | |
 | **Hiệu ứng** | tia lửa dũa 3 · bụi chân 3 · hơi nước 6 · pháo lẻ trên trời 6 · pháo hoa 3 kiểu × 6 · ping 4 · dấu góc 2 | | | |
@@ -393,3 +398,46 @@ Script: `scripts/art/m2-tiles.mjs` (dữ liệu) + `scripts/art/generate-m2-tile
 | Bãi cát rộng | 45 × 6 ô cát khá trống, nhìn đơn điệu khi chạy dài | Phần 2 của T-054: rác biển, lưới phơi, vỏ sò, dấu chân (trang trí, không viền) — giữ thưa để không nhiễu với lính |
 | Đèn pha | Kính tĩnh (luôn vẽ hướng về người xem); hướng quét do vệt sáng lúc chạy thể hiện | Chấp nhận. Có thể thêm khung đầu đèn xoay 4 hướng nếu critic thấy khó đọc |
 | Nước | Mới có 2 kiểu (biển, sóng vỗ); chưa có cát–nước theo góc | Bản đồ hiện chỉ có mép nước thẳng nên chưa cần |
+
+---
+
+## 13. M2 — nhân vật, hoạt ảnh, đạo cụ (T-054 phần 2)
+
+Script: `generate-m2-chars.mjs`, `generate-m2-props.mjs`. Khung và cách nối dây: `docs/ASSETS.md`, mục "Nhân vật M2" và "Ô, đạo cụ, hiệu ứng M2". Ảnh duyệt: `docs/preview/m2-characters.png`, `m2-props.png`, `m2-ngo-cho.png`, `m2-mep-mai.png`.
+
+### 13.1. Dáng đi là manh mối
+- Tiếng chạm đất rơi **đúng khung** có bàn chân (hoặc gậy) chạm đất, theo bảng nhịp T-044. Người chơi nhìn dáng đi rồi nhớ tới nhịp Ông Cả gõ, nên lệch nhịp là hỏng câu đố.
+- Khoảng nghỉ có một bước **lướt không tiếng**, vì mô phỏng vẫn trượt người đều 40 px/s.
+- Không nghi phạm nào được có dấu hiệu "đáng ngờ" riêng. Nghiêng tai dùng chung hàm vẽ và chung thời lượng.
+
+### 13.2. Vật ngã không bạo lực (GDD §4.5)
+Hai Lò ôm từ sau, đỡ người lính xuống từ từ, rồi cúi đầu tay để trước ngực. Lính nằm **nón úp mặt, bụng phập phồng** như người ngủ, sau đó ngồi dậy xoa đầu. Không cú đánh, không sao, không máu.
+
+### 13.3. Viền ở ngõ chợ và rào
+Sạp, đống củi, rào chắn, lồng đèn, mặt nhà: viền `woodDark` / `brickDark` (nền). Bốn nhóm sạp theo nhãn của level-designer: gánh củi và gánh bánh bèo của mạ · lá dong, lạt giang · câu đối, tranh Tết · cúc vạn thọ, cành mai. Bóng người xa (cả nhà sau cửa sổ sáng, lính trong đồn) là hình ngược sáng `shadow`, không viền, không khố xanh, để không bị nhầm với lính thật. **Viền ink** chỉ ở thứ dùng được: khe rào, thang, cửa mái, cọc bám mép mái, cá và gạch W1.
+
+### 13.4. Màu Tết ba bậc
+| Bậc | Ngày | Đỏ |
+|---|---|---|
+| 1 | 27 | Không có. Cành mai trụi lá, vệt hồ câu đối cũ, lá chuối chưa gói |
+| 2 | 28–29 | Tối đa 3 điểm: một dải giấy đỏ, một dấu đỏ trên phong pháo |
+| 3 | đêm 30 | Đôi câu đối, dây pháo, xác pháo, mai nở, nhang trên bàn cúng |
+
+- Chum, bếp lò, chậu mai dùng nâu và lam, **không** dùng `brick`: ở cỡ thật nó đọc ra đỏ.
+- Đốm nhang của mạ và trên bàn cúng là đỏ Tết.
+- Nét chữ trên câu đối chỉ gợi hình, không phải chữ thật, để không vô tình viết sai chữ Hán / Nôm.
+- Bàn cúng chỉ có bát nhang, đèn, bánh tét, giấy đỏ: đơn sơ, nghiêm trang, không đùa.
+
+### 13.5. Alpha
+Mọi sheet chỉ có điểm ảnh đục hoặc trong hẳn. Ngoại lệ là hai **lớp sáng** `vfx-searchlight-cone` và `vfx-lantern-glow` (màu vẫn trong bảng 32).
+
+### 13.6. Còn yếu (thành thật)
+| Điểm | Đánh giá | Hướng sửa |
+|---|---|---|
+| Út mở khóa nhìn từ lưng (`pick_up`) | Chỉ thấy khuỷu tay và đầu nghiêng, khó hiểu nếu không có thanh tiến độ | Ưu tiên `pick_side`; hoặc thêm bóng ổ khóa bên cạnh |
+| Nghi phạm trượt chân lúc nghỉ | Mô phỏng đi đều nên Đồ Lương và Năm Cười hơi trôi trong khoảng nghỉ dài | Nếu cần: lệch hình 1–3 px theo khung ở lớp vẽ, không đụng sim |
+| Xuống dây | Hình đi **lên** trên màn hình (bãi ở phía bắc) nên có thể đọc thành leo lên | Thêm bóng đất to dần, hoặc tiếng dây tuột (`sfx-rope_descend`) |
+| Khải viết | Ngòi bút chỉ vài điểm ảnh, ở 1× đọc bằng tờ giấy sáng là chính | Chấp nhận |
+| Lồng đèn trong ngõ | Treo lơ lửng giữa đường, chưa có dây hay cọc đỡ | Nếu critic thấy lạ: thêm dây chăng từ mái nhà sang dãy sạp |
+| Mép mái ban đêm | Cọc tre tối đi, còn đọc nhờ khối đen của gạch sứt và rễ | Khi Út đứng gần, dấu góc giấy sẽ gánh phần còn lại |
+| Đi nhìn thẳng / lưng của NPC | Vẫn là phép nhấc chân kiểu M1, tay chưa đánh | Chỉ sửa nếu critic thấy cứng |

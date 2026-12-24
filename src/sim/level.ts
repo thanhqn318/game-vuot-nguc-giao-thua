@@ -1,6 +1,6 @@
 import { LEVELS } from '../data/levels';
 import { OUT_OF_BOUNDS_TILE, TILE_DEFS, TileDef } from '../data/tiles';
-import { ActorId, AreaId, EnemyId, GameState, SuspectId } from './types';
+import { ActorId, AreaId, Dir, EnemyId, GameState, SuspectId } from './types';
 
 /**
  * Định dạng bản đồ (level-designer viết trong src/data/levels*.ts — xem docs/TECH.md §6).
@@ -184,6 +184,46 @@ export function rectHitsSolid(
     }
   }
   return false;
+}
+
+/** Vector đơn vị (ô) của hướng quay mặt. */
+export function dirVec(dir: Dir): { vx: number; vy: number } {
+  if (dir === 'right') return { vx: 1, vy: 0 };
+  if (dir === 'left') return { vx: -1, vy: 0 };
+  if (dir === 'down') return { vx: 0, vy: 1 };
+  return { vx: 0, vy: -1 };
+}
+
+export interface ClimbSpot {
+  /** Ô `climb` ngay trước mặt. */
+  wall: TilePoint;
+  /** Ô đáp: cách 2 ô theo hướng quay mặt. */
+  land: TilePoint;
+  /** Hitbox chân `footW`×`footH` đứng được ở tâm ô đáp (chưa xét có người). */
+  landOpen: boolean;
+}
+
+/** Ô `climb` mà người đứng ở (x, y) px, quay mặt `dir`, đang đứng sát (≤ `reachPx` tới mép ô). `null` = không có. */
+export function findClimbSpot(
+  level: LevelDef,
+  state: GameState | null,
+  pos: { x: number; y: number; dir: Dir },
+  reachPx: number,
+  footW: number,
+  footH: number
+): ClimbSpot | null {
+  const t = pxToTile(pos.x, pos.y);
+  const { vx, vy } = dirVec(pos.dir);
+  const wall = { x: t.x + vx, y: t.y + vy };
+  if (!tileDefAt(level, state, wall.x, wall.y).climb) return null;
+
+  const c = tileCenterPx(wall);
+  const edgeDist = Math.abs(vx !== 0 ? c.x - pos.x : c.y - pos.y) - TILE / 2;
+  if (edgeDist > reachPx + 1e-6) return null;
+
+  const land = { x: t.x + 2 * vx, y: t.y + 2 * vy };
+  const p = tileCenterPx(land);
+  return { wall, land, landOpen: !rectHitsSolid(level, state, p.x - footW / 2, p.y - footH / 2, footW, footH) };
 }
 
 /** Tâm ô → px. */

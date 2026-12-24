@@ -78,4 +78,36 @@ export const INFORMER_RULES = {
     'potato_stamp',
     'fake_pass',
   ] as const,
+
+  // --- T-045: chỉ bản full ---
+  /**
+   * D3: ô kẻ thật đi tới khi đi báo — hành lang ngay trước cửa văn phòng (63,18) của bản đồ `full` (cửa gỗ đóng, hắn đứng
+   * đợi ở ngoài). Từ sân trong tới đây ≈ 45–50 ô = 18–20 s ở tốc 40 px/s, vừa bằng `reportDelayMs`.
+   */
+  reportWalkTile: { x: 64, y: 18 },
+  /** Mỗi dòng HUD của hệ kẻ chỉ điểm hiện chừng này (ms); nhiều dòng thì nối đuôi nhau (spec M2 §1.6: 4–6 s). */
+  noticeMs: 5000,
+  noticeQueueMax: 6,
+  /** #8: nghi phạm khựng lại, nghiêng tai chừng này sau mỗi lần kẻ thật nghe thêm lúc thanh > `eavesdropWarnAbove` (ms). */
+  listenPoseMs: 1500,
+  /** #8: tiếng "xột xoạt" phát lại sớm nhất sau chừng này (ms). */
+  rustleCooldownMs: 1500,
+  /** #8: nghi phạm trong tầm này quanh người nói đều nghiêng tai (ô). */
+  rustleRangeTiles: 8,
+  /** D17: hoạt cảnh lính dẫn kẻ thật đi (ms) và tốc bị dẫn (px/s). */
+  ledAwayMs: 3000,
+  ledAwaySpeed: 60,
+} as const;
+
+/** T-045: chữ giao diện nhỏ của hệ kẻ chỉ điểm (writer rà; lời thoại và dòng có tên ở `SUSPECT_INFO`, `INFORMER_PUBLIC_LINES`). */
+export const INFORMER_UI_TEXT = {
+  /** Sổ kế hoạch: nhóm có manh mối này nhưng máy mình không được đọc chữ (D4). Đứng sau tiêu đề manh mối. */
+  clueKnownByOther: 'đồng đội đã biết. Hỏi họ.',
+  walkClueTitle: 'Thấy tận mắt',
+  utClueTitle: 'Quan sát của Út Rèn',
+  noClue: 'Chưa có manh mối nào.',
+  /** Bát cơm khi không phải giờ cơm 28. */
+  emptyBowl: 'Bát không. Không có chi dưới đáy.',
+  /** Log trung tính khi có người đọc manh mối 1 / nghe nhịp bước. */
+  gaitLog: 'nhịp bước.',
 } as const;

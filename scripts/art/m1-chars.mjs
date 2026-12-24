@@ -441,17 +441,17 @@ export const CHARACTERS = {
 
 // ------------------------------------------------------------------ canvas helpers
 export function clone(c) { const o = new Canvas(c.w, c.h); o.data.set(c.data); return o; }
-function mirror(c) {
+export function mirror(c) {
   const o = new Canvas(c.w, c.h);
   for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) {
     const p = c.get(x, y); if (p[3]) o.set(c.w - 1 - x, y, p);
   }
   return o;
 }
-function clearRect(c, x0, y0, w, h) {
+export function clearRect(c, x0, y0, w, h) {
   for (let y = y0; y < y0 + h; y++) for (let x = x0; x < x0 + w; x++) if (c.inside(x, y)) c.set(x, y, [0, 0, 0], 0);
 }
-function copyRegion(dst, src, sx0, sy0, w, h, dx, dy) {
+export function copyRegion(dst, src, sx0, sy0, w, h, dx, dy) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     if (!src.inside(sx0 + x, sy0 + y)) continue;
     const p = src.get(sx0 + x, sy0 + y);
@@ -469,7 +469,7 @@ export function shiftUpper(base, legTop, dy) {
 }
 
 // Lift one leg (down/up views): leg pixels of that half move up 1 px, foot row clears.
-function liftLeg(c, legTop, side, legX) {
+export function liftLeg(c, legTop, side, legX) {
   const o = clone(c);
   const [x0, x1] = side === 'L' ? [legX[0], 7] : [8, legX[1]];
   for (let y = legTop; y < FH; y++) for (let x = x0; x <= x1; x++) {
@@ -499,7 +499,7 @@ export function crouch(base, legTop, n, legX) {
 }
 
 // Side-view procedural legs. off: horizontal offset of the foot (+ forward).
-function drawSideLeg(c, legTop, s, off, fill, lift = 0) {
+export function drawSideLeg(c, legTop, s, off, fill, lift = 0) {
   const L = FH - legTop - lift;
   const ink = col('k');
   for (let i = 0; i < L; i++) {
@@ -515,7 +515,7 @@ function drawSideLeg(c, legTop, s, off, fill, lift = 0) {
     }
   }
 }
-function sideFrame(upper, ch, near, far, bob = 0, liftFar = 0) {
+export function sideFrame(upper, ch, near, far, bob = 0, liftFar = 0) {
   const c = new Canvas(FW, FH);
   drawSideLeg(c, ch.legTop, ch.side, far, ch.side.Pd, liftFar);
   drawSideLeg(c, ch.legTop, ch.side, near, ch.side.P);

@@ -1,0 +1,26 @@
+vào ván: cầm thay_khai, level full, ngày 27
+chạm Q 90 ms: lính=chatted, bong bóng lính="Thầy nói chi mà dài rứa…", lượt giải thích=false
+chạm Q khi đang nói: "Chưa nói tiếp được. Còn 19 giây."
+giữ Q (lúc chụp qHoldMs=undefined) rồi nhả: lượt=true, Tí ng=25
+giữ thật 120 ms: lượt=true, Khải nói với=g_k2_banren "Chưa nói tiếp được. Còn 14 giây."
+giữ thật 420 ms: lượt=true, Khải nói với=g_k2_banren "Chưa nói tiếp được. Còn 14 giây."
+giữ thật 650 ms: lượt=true, Khải nói với=g_k2_banren "Chưa nói tiếp được. Còn 14 giây."
+giữ thật 1000 ms: lượt=true, Tí ng=25, gắn bó Khải=55
+giữ lần 2: "Hôm nay đã giải thích một lần rồi."
+không có ai: "Không có ai để nói chuyện."
+không ai cần giải thích: "Không ai cần giải thích."
+mở ô chat khi giữ Q: qHoldMs=undefined, lượt=false
+t039-11-dang-viet-thu: busy=write_letter 3100/5000
+nhả E giữa chừng: busy=null, Tí giữ letter_blank
+giữ E 5,4 s: Tí giữ letter_written
+t039-13-dang-soan-p5: busy=write_p5 3200/5000
+P5: Khải giữ p5_note
+t039-17-dang-lam-r5: busy=craft_R5 4850/8000
+R5: túi Khải fake_pass
+lỗi trang: 0 []
+W1: mở bảng bằng nút rồi chờ 65 s: puzzleFirstOpenTick={}
+Khải lại gần: khaiHintLevels={"W1":1}
+lỗi trang: 0 []
+Vật ngã: downed, cờ=true, "Xin lỗi chú em. Nằm đó một chút."
+Cai Hứa: idle "Không vật được Cai Hứa." bắt=false
+lỗi trang: 0 []

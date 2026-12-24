@@ -643,6 +643,8 @@ if (isMain) {
   main();
   // `npm run assets` runs only this file → chain the later scripts so it always yields the FULL set:
   // generate-m1-extra rewrites ui/mask-badge.png with the 3rd frame "che −3" (this file only draws 2),
-  // generate-m2-tiles writes tiles/prison-frames.json + docs/preview/m2-tiles.png. No top-level await (import cycle).
-  import('./generate-m1-extra.mjs').then(() => import('./generate-m2-tiles.mjs')).catch((e) => { console.error(e); process.exitCode = 1; });
+  // generate-m2-tiles writes tiles/prison-frames.json + docs/preview/m2-tiles.png; generate-m2-chars / generate-m2-props
+  // (T-054 phần 2) only write NEW files (sprites/*_m2 etc., tiles/prison-m2.png, props/, vfx/). No top-level await (import cycle).
+  import('./generate-m1-extra.mjs').then(() => import('./generate-m2-tiles.mjs'))
+    .then(() => import('./generate-m2-chars.mjs')).then(() => import('./generate-m2-props.mjs')).catch((e) => { console.error(e); process.exitCode = 1; });
 }

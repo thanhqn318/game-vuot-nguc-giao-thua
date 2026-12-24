@@ -1,0 +1,81 @@
+
+> vuot-nguc-giao-thua@0.1.0 sim:paths
+> node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/tools/runSimPaths.ts
+
+
+=== Bản đồ full — Đêm 30 (21:00), vị trí đầu đêm theo sim/night30Full.ts ===
+Tốc nhanh nhất hợp lệ = giữ Chạy (chạy 2,0 s, đi 3,0 s lúc hồi, lặp lại; luật engine theo tick). Lưới 8 hướng, bước 2 px. Không tính dũa, không tính lính.
+
+[a — D5] Cận trên: từ ô ngoài cửa sổ buồng nam (16,17) (song đã nhấc) tới lúc lên xong thúng. Cửa sắt: Út đứng đó mở (+8 s). Yêu cầu mọi giá trị ≤ 60 s
+Nhân vật     Đường        Ô đi  Đi (s) Thao tác (s)  TỔNG (s)  ≤ 60 s?
+Tí Sáo       mái          74,2    12,9          8,0      20,9  ĐẠT
+Tí Sáo       cổng phụ     73,3    12,5          7,0      19,5  ĐẠT
+Chú Hai Lò   mái          74,2    15,7          8,0      23,7  ĐẠT
+Chú Hai Lò   cổng phụ     47,0    10,1         13,0      23,1  ĐẠT
+Thầy Khải    mái          74,2    14,1          8,0      22,1  ĐẠT
+Thầy Khải    cổng phụ     47,0     9,1         13,0      22,1  ĐẠT
+Út Rèn       mái          74,2    14,1          8,0      22,1  ĐẠT
+Út Rèn       cổng phụ     47,0     9,1         13,0      22,1  ĐẠT
+Thao tác đã cộng, từng dòng:
+  Tí Sáo · mái: chìa xưởng 1,0 + móc dây + xuống dây 5,0 + lên thúng 2,0
+  Tí Sáo · cổng phụ: chìa xưởng 1,0 + chui ô thoáng (40,12) 1,0 + trình giấy cổng phụ 3,0 + lên thúng 2,0
+  Chú Hai Lò · mái: chìa xưởng 1,0 + móc dây + xuống dây 5,0 + lên thúng 2,0
+  Chú Hai Lò · cổng phụ: Út mở cửa sắt (30,13) 8,0 + trình giấy cổng phụ 3,0 + lên thúng 2,0
+  Thầy Khải · mái: chìa xưởng 1,0 + móc dây + xuống dây 5,0 + lên thúng 2,0
+  Thầy Khải · cổng phụ: Út mở cửa sắt (30,13) 8,0 + trình giấy cổng phụ 3,0 + lên thúng 2,0
+  Út Rèn · mái: chìa xưởng 1,0 + móc dây + xuống dây 5,0 + lên thúng 2,0
+  Út Rèn · cổng phụ: Út mở cửa sắt (30,13) 8,0 + trình giấy cổng phụ 3,0 + lên thúng 2,0
+Lớn nhất: 23,7 s (Chú Hai Lò, mái).
+
+[b — D15] Đường A khứ hồi của Tí (đêm 28, từ chỗ nằm, nhặt tram_xa_meds → tram_xa_ledger2, về chỗ nằm). Yêu cầu ≤ 38 s
+  137,7 ô, đi 24,2 s + thao tác 7,0 s = 31,2 s  [chui ô thoáng (9,13) 1,0 + chui ô thoáng (40,12) 1,0 + chui ô thoáng (71,13) 1,0 + nhặt tram_xa_meds 0,5 + nhặt tram_xa_ledger2 0,5 + chui ô thoáng (71,13) 1,0 + chui ô thoáng (40,12) 1,0 + chui ô thoáng (9,13) 1,0]
+
+[c] Út từ chỗ nằm buồng nữ tới ngoài cửa sổ buồng nam, đêm 30 (tham khảo, tốc D5)
+  qua sân + chỗ tụt (19,20): 22,0 ô, đi 4,1 s + thao tác 8,0 s = 12,1 s  [Út mở khóa buồng nữ (9,24) 8,0]
+  qua mép mái `^`:          chưa có dữ liệu (chưa có ô `^` trong dữ liệu)
+
+[d] Kiểm hở đêm 30: không ai tới bãi lạch mà không qua dây móc hoặc cổng phụ.
+Út mở xong cửa sắt sớm nhất (từ đầu đêm): 30,13: 21,6 s · 2,17: 26,5 s · 52,17: 25,7 s · 2,21: 17,8 s · 9,21: 16,9 s · 9,24: 8,4 s
+[Mốc] Giờ thật sớm nhất tới mỗi mốc từ đầu đêm 30 (đã gồm thao tác trên đường, chưa gồm thao tác tại mốc), giây
+Mốc                                     Tí Sáo  Chú Hai Lò   Thầy Khải      Út Rèn
+Ngoài cửa sổ buồng nam                     7,7         7,4         7,8        12,1
+Sân trong                                  8,6         8,5         8,8        10,4
+Chân thang xưởng (mở bằng chìa)           13,4        14,3        14,1        16,1
+Mép tường biển (điểm móc)                 15,2        16,8        16,0        18,5
+Sân sau                                   16,4        21,7        21,7        21,8
+Cổng phụ (phía sân sau)                   17,7        22,3        22,2        22,4
+Bãi lạch (bất kỳ)                         20,2        21,8        21,0        23,5
+Cạnh thúng (chưa lên)                     25,4        29,9        28,1        30,5
+[Báo động] Từ chỗ đang đứng lúc báo động tới lúc lên xong thúng (mái / cổng phụ), giây. Cửa sắt: Út đứng đó mở (+8 s). Ngoài cửa sổ: xem (a).
+Đang đứng ở                                       Tí Sáo      Chú Hai Lò       Thầy Khải          Út Rèn
+Sân trong cạnh cửa xưởng (39,18)             16,2 / 14,9     18,2 / 21,2     16,9 / 20,5     16,9 / 20,5
+Chân thang xưởng (45,15), thang khóa         15,2 / 13,9     17,0 / 23,0     15,9 / 22,0     15,9 / 22,0
+Trên mái xưởng (45,9)                        13,5 / 12,7     15,1 / 25,1     14,1 / 24,0     14,1 / 24,0
+Sân sau cạnh cổng phụ (30,10)                 16,5 / 9,5     29,5 / 10,6     27,9 / 10,2     27,9 / 10,2
+Vừa xuống dây (45,6)                           8,5 / 8,5     10,1 / 10,1       9,1 / 9,1       9,1 / 9,1
+
+[e — D26] Đường B khứ hồi của Út (đêm 28–29, ĐI THƯỜNG): chỗ nằm buồng nữ → mở khóa → hành lang → leo `^` → vòng cửa sổ → về. Khung 48 s, yêu cầu khứ hồi ≤ 30 s
+  chưa có dữ liệu: ô `^` (FULL_RESERVED_TILES mai_noi_*.onTile — T-036b #22; tiles.ts `^` — T-047 #20); FULL_NIGHT_PATH_B (T-036b #23)
+
+[f — D27] Đường vòng lỗ rào của Tí (đêm 30, tốc D5): (20,20) → chui → gặp mạ → chui về → cửa xưởng (40,18), trừ đường thẳng. Yêu cầu chênh 25–40 s; mái kèm đường vòng ≤ 100 s; cửa sổ an toàn ≥ 8 s; ngõ cụt
+  chưa có dữ liệu: FULL_RESERVED_TILES lo_rao_cho.onTile = 'V', when = 'night30' (T-036b #22); FULL_FENCE_LANE (T-036b #24)
+
+[Tổng kết full]
+  ĐẠT   a-upper-bound-60s: lớn nhất 23,7 s
+  ĐẠT   b-path-a-round-trip: 31,2 s / 38 s
+  ĐẠT   d-no-map-leak: không ai tới bãi lạch mà không qua dây móc / cổng phụ
+  CHƯA CÓ DỮ LIỆU  (e) ô `^` (FULL_RESERVED_TILES mai_noi_*.onTile — T-036b #22; tiles.ts `^` — T-047 #20)
+  CHƯA CÓ DỮ LIỆU  (e) FULL_NIGHT_PATH_B (T-036b #23)
+  CHƯA CÓ DỮ LIỆU  (f) FULL_RESERVED_TILES lo_rao_cho.onTile = 'V', when = 'night30' (T-036b #22)
+  CHƯA CÓ DỮ LIỆU  (f) FULL_FENCE_LANE (T-036b #24)
+
+=== Bản đồ m1 — Đêm 30 rút gọn (23:40), vị trí M1_NIGHT30 ===
+Từ vị trí đầu đêm tới lúc đứng ngoài cửa sổ buồng nam (đích của lát cắt M1). Không tính dũa.
+Nhân vật        Ô đi  TỔNG (s)  Thao tác
+Tí Sáo           2,2       4,3  nhấc song + qua cửa sổ 4,0
+Chú Hai Lò       2,2       4,4  nhấc song + qua cửa sổ 4,0
+Thầy Khải        4,8       4,8  nhấc song + qua cửa sổ 4,0
+Út Rèn           0,0       0,0  —
+
+sim:paths: mọi phép kiểm đo được ĐẠT (4 mục chưa có dữ liệu).
+exit 0

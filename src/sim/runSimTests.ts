@@ -13,29 +13,55 @@ import { finalizeThreeStepCalibration, MicLevelProcessor, defaultVoicePrefs } fr
 import { prepareNight30File } from './interact';
 import { buildKnockPlayback, w3SubtitleIndex } from './knockSchedule';
 import { summarizeH3Decisions } from './metrics';
-import { PATROL } from '../data/enemies';
 import { KNOCK_PLAYBACK, KNOCK_TIMING, W3_STORY } from '../data/puzzles';
 import { describeMicError, shouldShowSoloMicPrompt } from '../voice/micConsent';
 import { getNight30MaskLevel, isNight30Quiet } from './night30';
 import { countObstaclesOnRay, getLevel, isSolidTile, TILE, tileCenterPx, tileCharAt, tileDefAt } from './level';
 import { KNOCK_INPUT } from '../data/knockInput';
 import { replayRecording, SimSession } from './session';
-import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams, stateHash } from './state';
+import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams } from './state';
 import { computeSafeCeilingState, getActorZone, getMaskReductionAt } from './stealth';
 import { ActorId, CommandDraft, HeldInput } from './types';
 import { canSee } from './vision';
 import { aiOrder, approx, assertNoOverlap, check, jumpPhase, makeFixture, sendInput, setClock, setPath, step, switchActor, teleport, teleportPx, testCounts, TestModule } from './tests/harness';
 import { checkReplay, ReplayExpect, ReplayFile } from './tests/replays';
-import { wallClockMs } from './tools/cli';
+import { cpuTimeMs, flagValue, hasFlag, wallClockMs } from './tools/cli';
 
-/** T-035 #8: cả bộ sim:test (không kể thời gian đóng gói vite) phải chạy ≤ ngân sách này. */
+/**
+ * T-035 #8 / T-062 — ngân sách `T035-budget-60s` của bộ ca NHANH: THỜI GIAN THỰC ƯỚC TÍNH của phần sim trong `npm test`
+ * (chạy song song SIM_TEST_BUDGET_REF_JOBS luồng) = max(phần lâu nhất, tổng các phần / SIM_TEST_BUDGET_REF_JOBS) ≤ 60 s.
+ * Mỗi "phần" = legacy, replays, hoặc run() của một file tests/*.test.ts; thời gian mỗi phần đo bằng CPU (process.cpuUsage),
+ * không đo đồng hồ thật, nên số không đổi khi máy đang bận (nhiều agent cùng chạy test, chạy song song).
+ * Bắt được cả hai kiểu phình: một phần quá dài (→ tách file / chuyển ca thật sự dài sang runLong) và tổng quá lớn.
+ * `npm test` (scripts/test-all.mjs) tính từ CPU của từng tiến trình `--shard`; `npm run sim:test` (một tiến trình) tính
+ * từ CPU đo quanh từng phần — cùng công thức.
+ */
 const SIM_TEST_BUDGET_SEC = 60;
+const SIM_TEST_BUDGET_REF_JOBS = 4;
+/** T-062: ngân sách CPU cộng dồn của các ca dài (`npm run sim:test:long`). */
+const SIM_TEST_LONG_BUDGET_SEC = 300;
 const simTestStartMs = wallClockMs();
+const simTestStartCpuMs = cpuTimeMs();
+
+/**
+ * T-062 — chọn phần chạy (`--shard`), để scripts/test-all.mjs chạy song song nhiều tiến trình từ CÙNG một bundle:
+ *   (không có)       = mọi ca nhanh trong một tiến trình (`npm run sim:test`): legacy + replays + run() của mọi file test
+ *   legacy           = ca cũ §1–§12 của file này
+ *   replays          = §13 replay vàng
+ *   suite:<file>     = run() của src/sim/tests/<file>
+ *   long:<file>      = runLong() của src/sim/tests/<file>
+ *   long             = mọi runLong() trong một tiến trình
+ * `--list`: chỉ in danh sách phần (dòng `##SHARDS {json}`) rồi thoát. Mỗi phần in một dòng `##SHARD {json}` cuối cùng.
+ */
+const SHARD = flagValue('--shard');
+const LIST_ONLY = hasFlag('--list');
+const RUN_LEGACY = !LIST_ONLY && (SHARD === undefined || SHARD === 'legacy');
+const RUN_REPLAYS = !LIST_ONLY && (SHARD === undefined || SHARD === 'replays');
 
 // ============================================================================
 // 1. T-002: Bản đồ M1 (67×31, ô '_' rào thấp, gác đứng postAngles, 37.6s g_m1_san)
 // ============================================================================
-{
+if (RUN_LEGACY) {
   const m1 = new SimSession(soloParams('ut_ren', 2026, 'm1'));
   const lv = getLevel('m1');
   check('T002-size', lv.grid.length === 31 && lv.grid[0].length === 67);
@@ -65,7 +91,7 @@ const simTestStartMs = wallClockMs();
 // ============================================================================
 // 2. T-004 [TĐ]: A1–A4, B1–B8, C1–C6, D1–D5, D7–D10, E1–E6, F1–F2, G1–G9, H1–H2
 // ============================================================================
-{
+if (RUN_LEGACY) {
   // A1
   const s = makeFixture('ut_ren');
   teleportPx(s, 'ut_ren', 104, 24); step(s, 1);
@@ -84,7 +110,7 @@ const simTestStartMs = wallClockMs();
   check('T004-A1', approx(a1W, 32) && approx(a1Dx, 22.63, 0.02) && approx(a1Dy, 22.63, 0.02) && approx(a1S, 16) && approx(a1Ti, 36));
 }
 
-{
+if (RUN_LEGACY) {
   // A2, A3, A4
   const s = makeFixture('ut_ren');
   teleportPx(s, 'ut_ren', 216, 152); step(s, 1);
@@ -113,7 +139,7 @@ const simTestStartMs = wallClockMs();
   check('T004-A4', approx(s4.state.actors.ut_ren.x, 40) && s4.state.actors.ut_ren.runStaminaMs === 2000);
 }
 
-{
+if (RUN_LEGACY) {
   // B1..B8 & H1
   const s = makeFixture('ut_ren');
   teleportPx(s, 'ut_ren', 152, 40); step(s, 1);
@@ -168,7 +194,7 @@ const simTestStartMs = wallClockMs();
   check('T004-B8', approx(s8.state.actors.ut_ren.x + 5, 128));
 }
 
-{
+if (RUN_LEGACY) {
   // C1..C6
   const c1 = makeFixture('ti_sao');
   teleportPx(c1, 'ti_sao', 168, 56); step(c1, 1);
@@ -206,7 +232,7 @@ const simTestStartMs = wallClockMs();
   check('T004-C6', approx(c6.state.actors.ti_sao.x, 200) && c6.state.actors.ti_sao.aiMode === 'wait');
 }
 
-{
+if (RUN_LEGACY) {
   // D1..D5, D7..D10
   const d1 = makeFixture('ut_ren');
   setClock(d1, 7, 0); setPath(d1, 'enemies.1.angleDeg', 0); setPath(d1, 'enemies.1.savedAngleDeg', 0);
@@ -231,7 +257,7 @@ const simTestStartMs = wallClockMs();
   check('T004-D5-diag', !canSee(d5.state, d5.state.enemies[0], 'ut_ren'));
 }
 
-{
+if (RUN_LEGACY) {
   // E1, E3, F1, F2, G1, G3, G8
   const e1 = makeFixture('ut_ren');
   let minY = Infinity;
@@ -276,7 +302,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   return new SimSession(soloParams(actor, seed, 'm1'));
 }
 
-{
+if (RUN_LEGACY) {
   // A1: Trọn ngày 28 = 8500 tick lịch + 420 tick dừng đồng hồ H3 (intro+deliberate+tiebreak+reveal) = 8920 tick -> night30_m1
   const a1 = makeM1('ut_ren');
   step(a1, 8920);
@@ -361,7 +387,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   check('T005-A5c', a5c.state.actors.hai_lo.bag.length === 0 && a5c.state.actors.hai_lo.suspicion === 30);
 }
 
-{
+if (RUN_LEGACY) {
   // B1: Zone chính xác
   const b1 = makeM1('hai_lo');
   const vpSpot = tileToPx(64, 13);
@@ -434,7 +460,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   );
 }
 
-{
+if (RUN_LEGACY) {
   // C1, C3, C4, C5: Nhặt, Chỗ giấu, Đẩy thùng, Nơi cấm escort & Hầm
   const c1 = makeM1('hai_lo');
   setClock(c1, 7, 0); step(c1, 1);
@@ -493,7 +519,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   );
 }
 
-{
+if (RUN_LEGACY) {
   // D1..D7: Full-day kịch bản P5 + P3 + P4 + Mở khóa + Q + Dũa cùn + replay()
   const run = makeM1('hai_lo', 888);
 
@@ -624,7 +650,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   check('T005-D7-replay', fullRep.matches, `matches=${fullRep.matches}`);
 }
 
-{
+if (RUN_LEGACY) {
   // =========================================================================
   // T-006: W3 gõ tường 12 từ, Trò chuyện, Cảnh Hai Lò 17:30, H3 rút gọn,
   //        Tư Kéo + manh mối + Nghe lỏm, Trao đồ qua song sắt (C1)
@@ -1230,7 +1256,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   check('T006-F1-replay', h3Rep.matches, `matches=${h3Rep.matches}`);
 }
 
-{
+if (RUN_LEGACY) {
   // =========================================================================
   // T-007: Đêm 30 rút gọn night30_m1 + "Sự thật" mini + nối âm thanh
   // =========================================================================
@@ -1338,7 +1364,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   check('T007-C1-replay', nWinRep.matches, `matches=${nWinRep.matches}`);
 }
 
-{
+if (RUN_LEGACY) {
   // =========================================================================
   // T-010: Giọng nói bậc B, Trần an toàn v1.4, Không mic, Thư thả, Log T1–T5
   // =========================================================================
@@ -1638,7 +1664,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
 // ============================================================================
 // 11. M3: Lưu/Tải 3 ô, SCHEMA_VERSION, Cài đặt & Đổi phím, Trần nền ồn +6 dB, Quyền riêng tư
 // ============================================================================
-{
+if (RUN_LEGACY) {
   const store = new Map<string, string>();
   let failOnceQuota = false;
   const g = globalThis as unknown as { localStorage?: Storage };
@@ -1764,7 +1790,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
 // ============================================================================
 // 12. Kiểm toán 2026-12-08: T-017, T-019, T-020, T-024 + phòng thủ lệnh (bổ sung T-018)
 // ============================================================================
-{
+if (RUN_LEGACY) {
   // T-020 / L3: giữ E từ 34,95 s (trong "Lặng") sang pháo liền -> Út vẫn dũa đứt song (kịch bản audit3 "masked")
   const runN30 = (mode: 'masked' | 'from36') => {
     const s = new SimSession(soloParams('ut_ren', 2031, 'm1'));
@@ -1805,66 +1831,7 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   const qRep = replayRecording(q.getRecording());
   check('T020-L3-replay', qRep.matches);
 
-  // T-020 / L5: lưu (qua bộ lưu thật) -> tải -> chơi tiếp = hash giống ván không ngắt (kịch bản audit7)
-  const store = new Map<string, string>();
-  const g = globalThis as unknown as { localStorage?: Storage };
-  const prevLs = g.localStorage;
-  g.localStorage = {
-    get length() { return store.size; },
-    clear() { store.clear(); },
-    key(i: number) { return [...store.keys()][i] ?? null; },
-    getItem(k: string) { return store.has(k) ? store.get(k)! : null; },
-    removeItem(k: string) { store.delete(k); },
-    setItem(k: string, v: string) { store.set(k, v); },
-  };
-  try {
-    const cases: Array<[string, NewGameParams, number]> = [
-      ['full', fullParams('hai_lo', 555), 3300],
-      ['m1', soloParams('ut_ren', 555, 'm1'), 3000],
-    ];
-    for (const [label, params, pre] of cases) {
-      const a = new SimSession(params);
-      for (let i = 0; i < pre; i++) {
-        if (i % 50 === 0) {
-          const k = i / 50;
-          sendInput(a, { moveX: ((k % 3) - 1) as -1 | 0 | 1, moveY: (((k >> 1) % 3) - 1) as -1 | 0 | 1 });
-        }
-        a.stepOnce();
-      }
-      const finiteSentinel = a.state.enemies.every((e) => Number.isFinite(e.stuckCheckDist));
-      const w = writeSaveSlot(1, a.state);
-      const slot = inspectSaveSlot(1);
-      const loaded = slot.status === 'ok' ? slot.record.payload : null;
-      const b = loaded ? new SimSession(params, loaded) : null;
-      let firstDiverge = -1;
-      if (b) {
-        for (let i = 0; i < 4000; i++) {
-          a.stepOnce();
-          b.stepOnce();
-          if (stateHash(a.state) !== stateHash(b.state)) {
-            firstDiverge = a.state.tick;
-            break;
-          }
-        }
-      }
-      check(
-        `T020-L5-save-load-continue-${label}`,
-        w.ok && b !== null && finiteSentinel && firstDiverge === -1 && stateHash(a.state) === stateHash(b.state),
-        `ok=${w.ok} finite=${finiteSentinel} diverge=${firstDiverge}`
-      );
-    }
-    // Bản lưu cũ (Infinity đã thành null) được chuẩn hóa khi tải
-    const old = new SimSession(fullParams('hai_lo', 556));
-    step(old, 5);
-    const raw = JSON.parse(JSON.stringify(old.state).replace(/"stuckCheckDist":\d+/g, '"stuckCheckDist":null'));
-    const fixed = new SimSession(fullParams('hai_lo', 556), raw);
-    check(
-      'T020-L5-old-save-null-normalized',
-      fixed.state.enemies.length > 0 && fixed.state.enemies.every((e) => e.stuckCheckDist === PATROL.stuckDistUnset)
-    );
-  } finally {
-    g.localStorage = prevLs;
-  }
+  // T-020 / L5 (lưu → tải → chơi tiếp, ~13 s): chuyển sang src/sim/tests/t020.test.ts để chạy song song (T-062).
 
   // T-024: log metrics ghi lựa chọn H3 + người nhận (critic 9.3)
   const h3Run = (actor: ActorId, seed: number, choice: 'a' | 'c') => {
@@ -2038,13 +2005,15 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   check('T018-sim-defense-confront-hai-lo-only', blockedOther && allowedHaiLo, `blocked=${blockedOther} allowed=${allowedHaiLo} actor=${cf.state.players[LOCAL_PLAYER].actorId}`);
 }
 
+const cpuAfterLegacy = cpuTimeMs();
+
 // ============================================================================
 // 13. Replay vàng (T-021, T-035 #1–#2): phát lại MỌI docs/qa/replays/*.json — so hash cuối với finalHash,
 //   kiểm trường "expect" (src/sim/tests/replays.ts) và CẤM lệnh debug (báo file + tick).
 //   Đổi luật sim làm lệch hash -> ca này HỎNG: xem lại thay đổi có cố ý không; nếu cố ý thì qa-tester ghi lại
 //   replay + cập nhật bảng chốt (docs/qa/T-021.md). Replay mới (M2) PHẢI có trường "expect" trong file.
 // ============================================================================
-{
+if (RUN_REPLAYS) {
   const goldenFiles = import.meta.glob<ReplayFile>('../../docs/qa/replays/*.json', { eager: true, import: 'default' });
   const byName = new Map<string, ReplayFile>();
   for (const [p, rec] of Object.entries(goldenFiles)) byName.set(p.slice(p.lastIndexOf('/') + 1), rec);
@@ -2144,35 +2113,93 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
   }
 }
 
+const cpuAfterReplays = cpuTimeMs();
+
 // ============================================================================
-// 14. T-035 — Ca theo việc: tự nạp MỌI src/sim/tests/*.test.ts (sắp theo tên file), mỗi file xuất run().
+// 14. T-035 — Ca theo việc: tự nạp MỌI src/sim/tests/*.test.ts (sắp theo tên file), mỗi file xuất run() và/hoặc runLong() (ca dài, T-062).
 //   Thêm ca cho việc T-0xx = tạo src/sim/tests/t0xx.test.ts; KHÔNG cần sửa file này.
 // ============================================================================
-{
-  const suites = import.meta.glob<TestModule>('./tests/*.test.ts', { eager: true });
-  for (const path of Object.keys(suites).sort()) {
-    const name = path.slice(path.lastIndexOf('/') + 1);
+const suites = import.meta.glob<TestModule>('./tests/*.test.ts', { eager: true });
+const suiteFiles = Object.keys(suites)
+  .sort()
+  .map((p) => ({ name: p.slice(p.lastIndexOf('/') + 1), mod: suites[p] }));
+
+if (LIST_ONLY) {
+  console.log(
+    `##SHARDS ${JSON.stringify({
+      fast: ['legacy', 'replays', ...suiteFiles.filter((x) => x.mod.run).map((x) => `suite:${x.name}`)],
+      long: suiteFiles.filter((x) => x.mod.runLong).map((x) => `long:${x.name}`),
+      budgetSec: SIM_TEST_BUDGET_SEC,
+      budgetRefJobs: SIM_TEST_BUDGET_REF_JOBS,
+      longBudgetSec: SIM_TEST_LONG_BUDGET_SEC,
+    })}`
+  );
+} else {
+  const partCpuMs: Array<{ part: string; ms: number }> = [];
+  if (RUN_LEGACY) partCpuMs.push({ part: 'legacy', ms: cpuAfterLegacy - simTestStartCpuMs });
+  if (RUN_REPLAYS) partCpuMs.push({ part: 'replays', ms: cpuAfterReplays - cpuAfterLegacy });
+  const runOne = (name: string, title: string | undefined, fn: () => void, tag: string): void => {
     const before = testCounts();
     const t0 = wallClockMs();
+    const c0 = cpuTimeMs();
     try {
-      suites[path].run();
+      fn();
     } catch (err) {
-      check(`suite-${name}`, false, `ném lỗi: ${String(err)}`);
+      check(`suite-${name}${tag}`, false, `ném lỗi: ${String(err)}`);
     }
+    partCpuMs.push({ part: name + tag, ms: cpuTimeMs() - c0 });
     const after = testCounts();
     const n = after.passed + after.failed - before.passed - before.failed;
+    console.log(`  [${name}${tag}] ${title ?? ''} — ${n} ca, hỏng ${after.failed - before.failed}, ${((wallClockMs() - t0) / 1000).toFixed(1)} s`);
+  };
+  for (const { name, mod } of suiteFiles) {
+    if (!mod.run && !mod.runLong) {
+      if (SHARD === undefined) check(`suite-${name}`, false, 'không xuất run() hay runLong()');
+      continue;
+    }
+    if (mod.run && (SHARD === undefined || SHARD === `suite:${name}`)) runOne(name, mod.title, mod.run, '');
+    if (mod.runLong && (SHARD === 'long' || SHARD === `long:${name}`)) runOne(name, mod.title, mod.runLong, ' (dài)');
+  }
+
+  const simTestSec = (wallClockMs() - simTestStartMs) / 1000;
+  const cpuSec = (cpuTimeMs() - simTestStartCpuMs) / 1000;
+  // Một tiến trình chạy cả bộ → tự kiểm ngân sách. Chạy theo phần (--shard) → scripts/test-all.mjs cộng CPU mọi phần rồi kiểm.
+  if (SHARD === undefined) {
+    const longest = partCpuMs.reduce((m, p) => (p.ms > m.ms ? p : m), { part: '—', ms: 0 });
+    const sumMs = partCpuMs.reduce((a, p) => a + p.ms, 0);
+    const estSec = Math.max(longest.ms, sumMs / SIM_TEST_BUDGET_REF_JOBS) / 1000;
+    check(
+      'T035-budget-60s',
+      estSec <= SIM_TEST_BUDGET_SEC,
+      `ước tính ${estSec.toFixed(1)} s > ${SIM_TEST_BUDGET_SEC} s (phần lâu nhất ${longest.part} ${(longest.ms / 1000).toFixed(1)} s CPU, tổng ${(sumMs / 1000).toFixed(1)} s / ${SIM_TEST_BUDGET_REF_JOBS} luồng)`
+    );
     console.log(
-      `  [${name}] ${suites[path].title ?? ''} — ${n} ca, hỏng ${after.failed - before.failed}, ${((wallClockMs() - t0) / 1000).toFixed(1)} s`
+      `  Ngân sách T035-budget-60s: max(phần lâu nhất ${longest.part} ${(longest.ms / 1000).toFixed(1)} s, tổng ${(sumMs / 1000).toFixed(1)} s / ${SIM_TEST_BUDGET_REF_JOBS}) = ${estSec.toFixed(1)} s CPU`
     );
   }
-}
-
-const simTestSec = (wallClockMs() - simTestStartMs) / 1000;
-check('T035-budget-60s', simTestSec <= SIM_TEST_BUDGET_SEC, `sim:test chạy ${simTestSec.toFixed(1)} s > ${SIM_TEST_BUDGET_SEC} s`);
-const totals = testCounts();
-console.log(
-  `sim:test kết thúc — ĐẠT ${totals.passed}/${totals.passed + totals.failed}, THẤT BẠI ${totals.failed} (${simTestSec.toFixed(1)} s / ngân sách ${SIM_TEST_BUDGET_SEC} s)`
-);
-if (totals.failed > 0) {
-  throw new Error(`sim:test thất bại ${totals.failed} ca kiểm thử: ${totals.failedNames.slice(0, 10).join(', ')}`);
+  if (SHARD === 'long') {
+    check('T062-long-budget', cpuSec <= SIM_TEST_LONG_BUDGET_SEC, `sim:test:long tốn ${cpuSec.toFixed(1)} s CPU > ${SIM_TEST_LONG_BUDGET_SEC} s`);
+  }
+  const totals = testCounts();
+  const label = SHARD === undefined ? 'sim:test' : `sim:test --shard ${SHARD}`;
+  console.log(
+    `${label} kết thúc — ĐẠT ${totals.passed}/${totals.passed + totals.failed}, THẤT BẠI ${totals.failed} ` +
+      `(${simTestSec.toFixed(1)} s thật, ${cpuSec.toFixed(1)} s CPU${SHARD === undefined ? ` / ngân sách ${SIM_TEST_BUDGET_SEC} s, xem dòng T035-budget-60s` : ''})`
+  );
+  console.log(
+    `##SHARD ${JSON.stringify({
+      shard: SHARD ?? 'all',
+      passed: totals.passed,
+      failed: totals.failed,
+      failedNames: totals.failedNames,
+      wallMs: Math.round(simTestSec * 1000),
+      cpuMs: Math.round(cpuSec * 1000),
+    })}`
+  );
+  if (totals.passed + totals.failed === 0 && SHARD !== undefined) {
+    throw new Error(`sim:test: phần "${SHARD}" không có ca nào (tên phần sai?)`);
+  }
+  if (totals.failed > 0) {
+    throw new Error(`sim:test thất bại ${totals.failed} ca kiểm thử: ${totals.failedNames.slice(0, 10).join(', ')}`);
+  }
 }

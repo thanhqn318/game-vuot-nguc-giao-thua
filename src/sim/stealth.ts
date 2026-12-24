@@ -7,6 +7,7 @@ import { DAY_SCHEDULE } from '../data/schedule';
 import { SUSPICION } from '../data/suspicion';
 import { VOICE_PARAMS } from '../data/voice';
 import { LogFn, sendToCellar, triggerCaughtAction, triggerForbiddenSeen } from './interact';
+import { stepSuspectOffRoute } from './full/informer';
 import { startSuspectReport } from './storyEvents';
 import {
   countObstaclesOnRay,
@@ -25,7 +26,7 @@ import { isNight30Quiet } from './night30';
 import { nextRandom } from './rng';
 import { controllerOf } from './state';
 import { ActorId, ActorState, EnemyState, GameState, PlayerId, PlayerSlot, Vec2, VoiceLevel } from './types';
-import { canSee, enemyVisionRangePx, hasLineOfSight } from './vision';
+import { canSee, enemyVisionRangePx, hasLineOfSight, isEnemyDisabled } from './vision';
 import {
   clampSuspicion,
   getActorZone,
@@ -36,7 +37,7 @@ import {
 
 export { getActorZone, getMaskReductionAt };
 
-function voiceObstacleMultiplier(leff: VoiceLevel, obs: RayObstacles, sleepMul: number): number {
+export function voiceObstacleMultiplier(leff: VoiceLevel, obs: RayObstacles, sleepMul: number): number {
   if (leff <= 0) return 0;
   if (obs.stone >= VOICE_PARAMS.obstacle.muteStoneWalls) return 0;
   const stoneMul = obs.stone === 1 ? (leff >= 3 ? VOICE_PARAMS.earsMul.stoneV3 : 0) : 1;
@@ -53,6 +54,7 @@ function isVoiceLevelSafe(state: GameState, level: LevelDef, actor: ActorState, 
   const leff = Math.max(0, voiceLv - che) as VoiceLevel;
   if (leff <= 0) return true;
   for (const enemy of state.enemies) {
+    if (isEnemyDisabled(enemy)) continue; // T-039: đang bị Ăn nói / Vật ngã → không nghe
     const baseTiles = earsRangeTiles(enemy.kind, 'V', leff, state.isM1);
     if (baseTiles <= 0) continue;
     const obs = countObstaclesOnRay(level, state, actor.x, actor.y, enemy.x, enemy.y);
@@ -98,7 +100,9 @@ export function computeSafeCeilingState(
   const zone = getActorZone(state, actor.x, actor.y, actor.id);
   const zoneAt = findZoneAtPx(level, actor.x, actor.y);
   const phaseDef = DAY_SCHEDULE.find((p) => p.id === state.phase);
-  const sleepMul = phaseDef?.isSleepHours ? VOICE_PARAMS.earsMul.sleep : 1;
+  // T-038 #5: đêm 28–29 (`night`) là giờ ngủ — tầm nghe ×1,5 như stepEnemies, và V1 không mặc nhiên an toàn.
+  const isSleepPhase = Boolean(phaseDef?.isSleepHours) || state.phase === 'night';
+  const sleepMul = isSleepPhase ? VOICE_PARAMS.earsMul.sleep : 1;
   const che = getMaskReductionAt(state, actor.x, actor.y);
   const fireworksOn = state.phase === 'night30_m1' && che >= VOICE_PARAMS.ceiling.maxShownFireworks;
 
@@ -128,7 +132,7 @@ export function computeSafeCeilingState(
         break;
       }
     }
-    const isDaytime = !phaseDef?.isSleepHours && state.phase !== 'night30_m1';
+    const isDaytime = !isSleepPhase && state.phase !== 'night30_m1';
     if (isDaytime && zone.kind === 'valid' && raw < 1) {
       raw = 1;
     }
@@ -177,6 +181,7 @@ export function startInvestigate(
   voiceMeta?: VoiceInvestigateMeta,
   metrics?: MetricSink
 ): void {
+  if (isEnemyDisabled(enemy)) return; // T-039: lính đang bị Ăn nói / Vật ngã không đi xem
   if (enemy.alertState !== 'investigate' && !enemy.returning) {
     enemy.leaveOrigin = { x: enemy.x, y: enemy.y };
     if (enemy.kind !== 'guard_post') enemy.savedAngleDeg = enemy.angleDeg;
@@ -246,7 +251,7 @@ export function performWhistle(state: GameState, actor: ActorState): boolean {
   let nearestDist = Infinity;
 
   for (const enemy of state.enemies) {
-    if (enemy.kind === 'scarecrow' || enemy.kind === 'searchlight') continue;
+    if (enemy.kind === 'scarecrow' || enemy.kind === 'searchlight' || isEnemyDisabled(enemy)) continue;
     const obs = countObstaclesOnRay(level, state, actor.x, actor.y, enemy.x, enemy.y);
     if (obs.stone >= 1) continue;
     const effRange =
@@ -273,6 +278,39 @@ export function performWhistle(state: GameState, actor: ActorState): boolean {
     startInvestigate(state, nearest, { x: actor.x, y: actor.y }, 'whistle');
   }
   return true;
+}
+
+/**
+ * T-039: một tiếng động tại điểm (x, y), mức N1–N3 (vd. Vật ngã = N2), cùng phép nghe với tiếng bước
+ * (`processFootstepNoise`): bảng tai N, tường đá chặn, song ×0,5, giờ ngủ ×1,5, trừ vùng che tại điểm phát.
+ * N2+ → lính nghe được đi xem; N1 → quay mặt. Lính đang bị Ăn nói / Vật ngã không nghe.
+ */
+export function emitNoiseAt(state: GameState, x: number, y: number, noise: 1 | 2 | 3): void {
+  const eff = Math.max(0, noise - getMaskReductionAt(state, x, y));
+  if (eff < 1) return;
+  const lv = (eff >= 3 ? 3 : eff >= 2 ? 2 : 1) as 1 | 2 | 3;
+  const phaseDef = DAY_SCHEDULE.find((p) => p.id === state.phase);
+  const sleepMul =
+    phaseDef?.isSleepHours || state.phase === 'night' || state.phase === 'night30' ? VOICE_PARAMS.earsMul.sleep : 1;
+  const level = getLevel(state.levelId);
+  for (const enemy of state.enemies) {
+    if (isEnemyDisabled(enemy) || enemy.kind === 'searchlight' || enemy.kind === 'scarecrow') continue;
+    const baseTiles = earsRangeTiles(enemy.kind, 'N', lv, state.isM1);
+    if (baseTiles <= 0) continue;
+    const obs = countObstaclesOnRay(level, state, x, y, enemy.x, enemy.y);
+    if (obs.stone >= 1) continue;
+    const rangeTiles = baseTiles * sleepMul * Math.pow(VOICE_PARAMS.earsMul.bars, obs.bars);
+    const distTiles = Math.hypot(x - enemy.x, y - enemy.y) / TILE;
+    if (distTiles > rangeTiles + 1e-6) continue;
+    if (lv >= 2) {
+      startInvestigate(state, enemy, { x, y }, 'noise_n2');
+    } else if (enemy.alertState !== 'investigate' && !enemy.returning) {
+      if (enemy.alertState !== 'pause' && enemy.kind !== 'guard_post') enemy.savedAngleDeg = enemy.angleDeg;
+      enemy.alertState = 'pause';
+      enemy.stateTimerMs = NOISE_REACT.turnMs;
+      enemy.angleDeg = (Math.atan2(y - enemy.y, x - enemy.x) * 180) / Math.PI;
+    }
+  }
 }
 
 export function stepEnemies(
@@ -323,6 +361,11 @@ export function stepEnemies(
     const eligible = isActorEligibleForDetection(state, actorId, leadersArg);
     const actor = state.actors[actorId];
     for (const enemy of state.enemies) {
+      if (isEnemyDisabled(enemy)) {
+        // T-039: nón nhìn và khóe mắt tắt NGAY (không giữ "đã thấy" thêm 1000 ms).
+        clearSight(enemy, actorId);
+        continue;
+      }
       if (!eligible) {
         if (controllerOf(state, actorId) === null && actor.aiMode !== 'follow') {
           clearSight(enemy, actorId);
@@ -370,7 +413,8 @@ export function stepEnemies(
     const actor = state.actors[actorId];
     const hasVisibleContraband = actor.bag.some((it) => ITEMS[it].contraband);
     if (hasVisibleContraband || isDoingForbiddenAction(state, actor)) {
-      actor.flaggedForSearchToday = true;
+      // T-045 #7: bản full chỉ đánh dấu khám 17:00 khi báo cáo XONG (đánh dấu lúc vừa thấy là lộ ngay ai là kẻ thật).
+      if (state.isM1) actor.flaggedForSearchToday = true;
       startSuspectReport(
         state,
         state.chiDiemId,
@@ -519,6 +563,7 @@ function processFootstepNoise(
   if (candidates.length === 0) return;
 
   for (const enemy of state.enemies) {
+    if (isEnemyDisabled(enemy)) continue; // T-039: không nghe
     let best: { level: 1 | 2 | 3; dist: number; x: number; y: number } | null = null;
     for (const c of candidates) {
       const baseTiles = earsRangeTiles(enemy.kind, 'N', c.level, state.isM1);
@@ -717,7 +762,7 @@ function stepVoiceDetection(
     let nearestEnemy: EnemyState | null = null;
     let minDist = Infinity;
     for (const enemy of state.enemies) {
-      if (enemy.kind === 'searchlight') continue;
+      if (enemy.kind === 'searchlight' || isEnemyDisabled(enemy)) continue;
       const d = Math.hypot(enemy.x - sp.actor.x, enemy.y - sp.actor.y);
       if (d < minDist) {
         minDist = d;
@@ -740,6 +785,7 @@ function stepVoiceDetection(
       enemy.spokenVoiceWindowMs = Math.max(0, enemy.spokenVoiceWindowMs - dtMs);
       if (enemy.spokenVoiceWindowMs === 0) enemy.spokenVoiceAccumMs = 0;
     }
+    if (isEnemyDisabled(enemy)) continue; // T-039: đang bị Ăn nói / Vật ngã → không nghe giọng
 
     let best: { sp: ActiveSpeaker; distTiles: number } | null = null;
     for (const sp of speakers) {
@@ -928,6 +974,8 @@ function updateEnemyMotion(
   metrics?: MetricSink,
   log?: LogFn
 ): void {
+  // T-039: đứng yên khi bị Ăn nói / Vật ngã; bộ đếm của hai trạng thái này chạy ở full/khai.ts (stepFullSkills).
+  if (isEnemyDisabled(enemy)) return;
   if (enemy.alertState !== 'investigate' && enemy.alertState !== 'chase' && enemy.alertState !== 'guarding' && !enemy.returning) {
     advanceGuardPostTimer(enemy, dtMs);
   }
@@ -1121,6 +1169,8 @@ function updateEnemyMotion(
   }
 
   if (enemy.kind === 'guard_post' || enemy.kind === 'clerk' || enemy.kind === 'searchlight') return;
+  // T-045: nghi phạm nghiêng tai / kẻ thật đang đi báo, đi về, bị dẫn đi — không đi tuần tick này.
+  if (enemy.kind === 'suspect' && stepSuspectOffRoute(state, enemy, dtMs)) return;
 
   const route = level.patrolRoutes[enemy.patrolId];
   if (!route || route.length === 0) return;

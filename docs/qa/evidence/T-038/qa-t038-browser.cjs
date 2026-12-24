@@ -1,0 +1,34 @@
+// QA T-038 trên trình duyệt: bản full (?m2=1), Tí, CHỈ bàn phím + chuột (móc debug chỉ ĐỌC trạng thái). Ngày 27 → hết đêm 28 → sáng 29.
+const path = require('path'); const fs = require('fs');
+const { chromium } = require('C:/Users/DuowngTora/AppData/Roaming/nvm/v20.13.1/node_modules/@executeautomation/playwright-mcp-server/node_modules/playwright-core');
+const OUT = __dirname; const PORT = process.argv[2] || '5188';
+(async () => {
+  const R = { errors: [], steps: [] }; const log = (m) => { R.steps.push(m); console.log(m); };
+  const browser = await chromium.launch({ headless: true, channel: 'chromium' }); const page = await (await browser.newContext({ viewport: { width: 960, height: 540 } })).newPage(); page.on('pageerror', (e) => R.errors.push('' + e));
+  await page.goto(`http://localhost:${PORT}/?m2=1`, { waitUntil: 'networkidle' }); await page.waitForTimeout(2500);
+  await page.keyboard.press('KeyM', { delay: 80 }); await page.keyboard.press('Digit1', { delay: 80 }); await page.waitForTimeout(150); await page.screenshot({ path: path.join(OUT, 'b-00-title-full.png') }); await page.keyboard.press('Enter', { delay: 80 });
+  await page.waitForFunction(() => window.__VNGT_DEBUG__ && window.__VNGT_DEBUG__.isActive(), null, { timeout: 30000 }); await page.waitForTimeout(1000); await page.mouse.click(756, 436);
+  const st = () => page.evaluate(() => { const s = window.__VNGT_DEBUG__.getState(); const z = (a) => `${Math.floor(a.x / 16)},${Math.floor(a.y / 16)}`; return { day: s.day, phase: s.phase, clock: s.clockMinutes, el: s.phaseElapsedMs, a: Object.fromEntries(Object.entries(s.actors).map(([k, a]) => [k, { t: z(a), x: a.x, y: a.y, sus: Math.round(a.suspicion * 10) / 10, mode: a.aiMode, cellar: a.inCellar, crawl: !!a.crawl, bub: a.bubble?.text }])), me: s.players.local.actorId, h1: s.h1State.active, h3: s.h3State.active, priv: s.haiLoPrivate.modalOpen, cg: s.canhGiac, door: s.tileOverrides['9,21'], hl: s.enemies.find((e) => e.uid === 'g_k1_hl')?.bubble?.text, logs: s.logs.slice(-6).map((l) => `[${l.clockText}] ${l.tag}: ${l.message}`), clerk: s.enemies.some((e) => e.uid === 'clerk_vp') }; });
+  const who = (s) => `ngày ${s.day} ${Math.floor(s.clock / 60)}:${String(Math.floor(s.clock % 60)).padStart(2, '0')} ${s.phase} | ` + Object.entries(s.a).map(([k, a]) => `${k}@${a.t}${k === s.me ? '*' : ''}(${a.sus}${a.cellar ? ',HẦM' : ''})`).join(' ') + ` cg=${s.cg}`;
+  const key = async (k, ms = 90) => { await page.keyboard.down(k); await page.waitForTimeout(ms); await page.keyboard.up(k); };
+  const shot = (n) => page.screenshot({ path: path.join(OUT, n + '.png') });
+  const hold = async (k, cond, max) => { await page.keyboard.down(k); const t0 = Date.now(); let s = await st(); while (!cond(s) && Date.now() - t0 < max) { await page.waitForTimeout(40); s = await st(); } await page.keyboard.up(k); return s; };
+  const T = async () => { await key('KeyT'); await page.waitForTimeout(250); return st(); };
+  let s = await st(); log(who(s));
+  const goTo = async (day, clock) => { for (let i = 0; i < 120; i++) { s = await st(); if (s.day > day || (s.day === day && s.clock >= clock - 0.5)) return s; if (s.h1) { await page.waitForTimeout(400); await page.mouse.click(480, 208); await page.waitForTimeout(500); continue; } if (s.h3) { await page.waitForTimeout(700); await page.mouse.click(690, 200); await page.waitForTimeout(600); continue; } s = await T(); } return s; };
+  // --- Ngày 27: T tới 17:30 rồi T tới 18:30
+  s = await goTo(27, 1050); log('17:30 → ' + who(s)); s = await T(); log('18:30 → ' + who(s) + ` cửa buồng nam=${s.door}`); await shot('b-01-27-1830-ngoai-san');
+  // đi bộ: sang trái tới cửa hành lang buồng, rồi lên/xuống tìm cửa buồng nam
+  s = await hold('KeyS', (x) => x.a.ti_sao.y >= 22 * 16 + 8, 6000); s = await hold('KeyA', (x) => x.a.ti_sao.x <= 9 * 16 + 9, 9000); log('đi tới ' + s.a.ti_sao.t + ' ' + who(s)); s = await hold('KeyW', (x) => x.a.ti_sao.y < 21 * 16, 2500); log('giữ W trước cửa: ở ô ' + s.a.ti_sao.t + `, cửa=${s.door}`); await shot('b-02-27-cua-buong-khoa'); await key('KeyE', 600); await page.waitForTimeout(150); await shot('b-03-27-bam-E-truoc-cua'); s = await st(); log(`bấm E: "${s.a.ti_sao.bub ?? ''}"`);
+  for (let i = 0; i < 400; i++) { s = await st(); if (s.day !== 27) break; await page.waitForTimeout(250); } log('đứng chờ hết tối 27 → ' + who(s)); log(s.logs.join(' || ')); await shot('b-04-28-0530');
+  // --- Ngày 28
+  s = await goTo(28, 540); log('sáng 28 9:00 thư ký có mặt=' + s.clerk + ' | ' + who(s)); s = await goTo(28, 600); log('10:00 thư ký có mặt=' + s.clerk); s = await goTo(28, 1200); log('20:00 → ' + who(s)); s = await goTo(28, 1260); log('21:00 → ' + who(s));
+  s = await hold('KeyW', (x) => x.a.ti_sao.y <= 14 * 16 + 5 || x.el > 3800, 3500); if (Math.abs(s.a.ti_sao.x - 152) > 5) { await hold(s.a.ti_sao.x < 152 ? 'KeyD' : 'KeyA', (x) => Math.abs(x.a.ti_sao.x - 152) <= 3, 2000); } s = await st(); log(`ở ${s.a.ti_sao.t} giây đêm ${(s.el / 1000).toFixed(1)}`);
+  while ((s = await st()).el < 5000) await page.waitForTimeout(40); await shot('b-10-dem28-giay5-roi-den'); log(`giây ${(s.el / 1000).toFixed(1)} gác nói "${s.hl ?? ''}"`); while ((s = await st()).el < 7150) await page.waitForTimeout(30); await shot('b-11-dem28-giay7-xong'); log(`giây ${(s.el / 1000).toFixed(1)} gác nói "${s.hl ?? ''}"`);
+  while ((s = await st()).el < 8000) await page.waitForTimeout(20); await key('KeyW', 80); await page.keyboard.down('KeyE'); await page.waitForTimeout(500); await shot('b-12-dem28-dang-chui'); await page.waitForTimeout(700); await page.keyboard.up('KeyE'); s = await st(); log('chui ra: ' + who(s)); await shot('b-13-dem28-san-sau');
+  while ((s = await st()).phase === 'night' && s.el < 40000) await page.waitForTimeout(100); await key('KeyS', 80); await page.keyboard.down('KeyE'); await page.waitForTimeout(1250); await page.keyboard.up('KeyE'); s = await st(); log(`về lúc giây ${(s.el / 1000).toFixed(1)}: ` + who(s));
+  while ((s = await st()).phase === 'night') await page.waitForTimeout(100); await page.waitForTimeout(200); log('sáng 29 → ' + who(await st())); await shot('b-14-29-0530');
+  // --- Ngày 29 tối: như ngày 27 (không có H3 đưa về)
+  s = await goTo(29, 1110); log('29 18:30 → ' + who(s) + ` cửa=${s.door}`); s = await goTo(29, 1260); log('29 21:00 → ' + who(s)); await key('KeyT'); await page.waitForTimeout(300); await shot('b-20-dem29-ngoai-san-T-bi-tu-choi'); s = await st(); log('bấm T ban đêm: ' + s.phase + ' ' + s.logs[s.logs.length - 1]); for (let i = 0; i < 700; i++) { s = await st(); if (s.phase !== 'night') break; await page.waitForTimeout(100); } log('hết đêm 29 → ' + who(s)); log(s.logs.join(' || '));
+  await browser.close(); fs.writeFileSync(path.join(OUT, 'qa-t038-browser-result.json'), JSON.stringify(R, null, 1)); console.log('lỗi trang', R.errors.length);
+})().catch((e) => { console.error(e); process.exit(1); });

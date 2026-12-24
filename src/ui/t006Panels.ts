@@ -2,13 +2,21 @@ import Phaser from 'phaser';
 import { CHARACTERS } from '../data/characters';
 import { KNOCK_HINTS } from '../data/knockInput';
 import { KNOCK_WORDS, W3_CONFIRM_SEQUENCE, W3_STORY } from '../data/puzzles';
-import { H3_RULES, HAI_LO_PRIVATE_SCENE, STORY_CLUES } from '../data/storyM1';
+import { H3_RULES, HAI_LO_PRIVATE_SCENE, PAIR_TALK_RULES } from '../data/storyM1';
+import { INFORMER_UI_TEXT } from '../data/suspicion';
+import { getInformerView } from '../sim/full/informer';
 import { SimSession } from '../sim/session';
 import { controllerOf } from '../sim/state';
 import { w3SubtitleIndex } from '../sim/knockSchedule';
 import { canHearKnockEntry } from '../sim/storyEvents';
 import { ActorId, GameState, PlayerId } from '../sim/types';
 import { createVnText } from './bitmapFont';
+import { informerClueLines, utClueLine } from './clueText';
+
+/** Còn bỏ phiếu H3 được (phiếu còn kín). */
+function canVoteNow(phase: GameState['h3State']['phase']): boolean {
+  return phase === 'intro' || phase === 'deliberate';
+}
 
 interface BtnEntry {
   bg: Phaser.GameObjects.Rectangle;
@@ -31,6 +39,12 @@ const KNOCK_BOARD_LAYOUT = {
   ctrlGap: 50,
   bottomPad: 12,
 } as const;
+
+/**
+ * T-045: dải dòng HUD của hệ kẻ chỉ điểm (dòng riêng từng máy và dòng công khai). Nằm dưới chân nhân vật ở giữa màn hình,
+ * trên khung Trò chuyện (y 348) — không đè bảng Hội ý (y 74–250).
+ */
+const NOTICE_LAYOUT = { x: 480, y: 308, padX: 10, padY: 5, maxWidth: 560 } as const;
 
 function makeButton(
   scene: Phaser.Scene,
@@ -99,6 +113,12 @@ export class T006Panels {
   private sceneRef: Phaser.Scene;
   private w3SubStartMs = -1;
   private w3SubManual = 0;
+  /** T-045 #3: khung lời W3 phần 2 (theo kẻ thật) đang chiếu lần lượt; -1 = chưa. */
+  private w3Part2StartMs = -1;
+
+  // T-045: dòng HUD của hệ kẻ chỉ điểm
+  private noticeBg: Phaser.GameObjects.Rectangle;
+  private noticeText: Phaser.GameObjects.BitmapText;
 
   // Notebook / Clues overlay
   private noteBg: Phaser.GameObjects.Rectangle;
@@ -106,6 +126,16 @@ export class T006Panels {
 
   constructor(scene: Phaser.Scene) {
     this.sceneRef = scene;
+    this.noticeBg = scene.add
+      .rectangle(NOTICE_LAYOUT.x, NOTICE_LAYOUT.y, 10, 10, 0x14101a, 0.92)
+      .setStrokeStyle(1, 0xffd35c)
+      .setDepth(57)
+      .setVisible(false);
+    this.noticeText = createVnText(scene, NOTICE_LAYOUT.x, NOTICE_LAYOUT.y, '', 0xffd35c, NOTICE_LAYOUT.maxWidth)
+      .setOrigin(0.5, 0)
+      .setDepth(58)
+      .setVisible(false);
+
     // 1. Pair talk
     this.pairBg = scene.add
       .rectangle(480, 385, 560, 74, 0x14101a, 0.94)
@@ -171,7 +201,7 @@ export class T006Panels {
     this.knockSubText = createVnText(scene, 618, 146, '', 0xf2e8d0, 316).setDepth(55).setVisible(false);
     this.knockSubText.setInteractive({ useHandCursor: true });
     this.knockSubText.on('pointerdown', () => {
-      if (this.w3SubStartMs >= 0) this.w3SubManual += 1;
+      if (this.w3SubStartMs >= 0 || this.w3Part2StartMs >= 0) this.w3SubManual += 1;
     });
 
     const holdBtn = scene.add
@@ -254,6 +284,20 @@ export class T006Panels {
     this.knockBg.setSize(this.knockBg.width, h).setPosition(this.knockBg.x, L.panelTop + h / 2);
   }
 
+  /** T-045: dòng HUD đang hiện cho RIÊNG máy này (hàng đợi và thời gian do sim giữ). */
+  private updateNotice(state: GameState, localId: PlayerId): void {
+    const text = getInformerView(state, localId).notice;
+    this.noticeBg.setVisible(Boolean(text));
+    this.noticeText.setVisible(Boolean(text));
+    if (!text || this.noticeText.text === text) return;
+    this.noticeText.setText(text);
+    const b = this.noticeText.getTextBounds(true).local;
+    const w = 2 * Math.ceil(b.width / 2) + NOTICE_LAYOUT.padX * 2;
+    const h = 2 * Math.ceil(b.height / 2) + NOTICE_LAYOUT.padY * 2;
+    this.noticeText.setPosition(NOTICE_LAYOUT.x, NOTICE_LAYOUT.y);
+    this.noticeBg.setSize(w, h).setPosition(NOTICE_LAYOUT.x, NOTICE_LAYOUT.y - NOTICE_LAYOUT.padY + h / 2);
+  }
+
   private setBtnVisible(btn: BtnEntry, vis: boolean): void {
     btn.bg.setVisible(vis);
     btn.txt.setVisible(vis);
@@ -268,12 +312,15 @@ export class T006Panels {
   ): void {
     this.sessionRef = session;
     this.localPlayerId = localId;
+    this.updateNotice(state, localId);
 
     // 1. Pair talk
     const pt = state.activePairTalk;
     if (pt) {
       const linesText = pt.lines.map((l) => `${l.speaker}: ${l.text}`).join('\n');
-      const warn = pt.eavesdropped ? ' [Bị nghe lỏm +20!]' : ' [Gắn bó +5]';
+      // T-045: bản full chỉ nói "Có người đứng gần" — nói bị nghe lỏm hay không là lộ người đứng gần có phải kẻ thật.
+      const nearby = state.isM1 ? 'Bị nghe lỏm +20!' : PAIR_TALK_RULES.nearbyWarningText;
+      const warn = pt.eavesdropped ? ` [${nearby}]` : ' [Gắn bó +5]';
       this.pairBg.setVisible(true);
       this.pairText.setVisible(true).setText(`${linesText}\n${warn}`);
     } else {
@@ -338,13 +385,23 @@ export class T006Panels {
       const winText =
         h3.winningChoice !== 'none'
           ? `Kết quả: ${h3.winningChoice.toUpperCase()}${h3.tieBrokenByMatch ? ' (bốc que diêm)' : ''}`
-          : bubbles;
-      this.h3Body.setVisible(true).setText(`${H3_RULES.caiHuaPrompt}\n${winText}\n${mySlotText} · ${myVoteText}`);
+          : h3.phase === 'tiebreak'
+            ? 'Hòa phiếu: bốc que diêm…'
+            : bubbles;
+      // T-045 #2 (c): online chỉ cho biết ai ĐÃ chọn, không nói chọn gì (máy khách nhận `votedActors`, chủ phòng tự tính).
+      const votedIds = h3.votedActors ?? (Object.keys(h3.votes) as ActorId[]);
+      const votedText =
+        state.mode === 'online' && canVoteNow(h3.phase) && votedIds.length > 0
+          ? ` · Đã chọn: ${votedIds.map((id) => CHARACTERS[id].name).join(', ')}`
+          : '';
+      this.h3Body
+        .setVisible(true)
+        .setText(`${H3_RULES.caiHuaPrompt}\n${winText}\n${mySlotText} · ${myVoteText}${votedText}`);
 
       const canSwap = myActor && !h3.swapUsed[myActor] && swapSec > 0;
       this.setBtnVisible(this.h3BtnSwapLeft, Boolean(canSwap));
       this.setBtnVisible(this.h3BtnSwapRight, Boolean(canSwap));
-      const canVote = h3.phase === 'intro' || h3.phase === 'deliberate';
+      const canVote = canVoteNow(h3.phase);
       this.setBtnVisible(this.h3BtnVoteA, canVote);
       this.setBtnVisible(this.h3BtnVoteC, canVote);
     } else {
@@ -382,10 +439,23 @@ export class T006Panels {
       const frameIdx = inPart1
         ? w3SubtitleIndex(this.sceneRef.time.now - this.w3SubStartMs, this.w3SubManual, frameCount, W3_STORY.subtitleFrameMs)
         : 0;
+      // T-045 #3: bản full chiếu lần lượt các khung của KẺ THẬT (chỉ máy nghe được có khung); M1 giữ hai khung cố định.
+      const part2 = !inPart1 && !state.isM1 && state.puzzlesSolved.W3 ? getInformerView(state, localId).w3Frames : undefined;
+      if (part2 && this.w3Part2StartMs < 0) {
+        this.w3Part2StartMs = this.sceneRef.time.now;
+        this.w3SubManual = 0;
+      } else if (!part2) {
+        this.w3Part2StartMs = -1;
+      }
+      const part2Idx = part2
+        ? w3SubtitleIndex(this.sceneRef.time.now - this.w3Part2StartMs, this.w3SubManual, part2.length, W3_STORY.subtitleFrameMs)
+        : 0;
       const w3Hint =
         inPart1
           ? `(${frameIdx + 1}/${frameCount}, bấm để sang câu) ${W3_STORY.part1Frames[frameIdx]}\nXác nhận ${W3_CONFIRM_SEQUENCE.join(' · ')} (${state.knockState.confirmBuffer.join(' · ') || '…'})`
-          : state.puzzlesSolved.W3
+          : part2
+            ? `(${part2Idx + 1}/${part2.length}, bấm để sang câu) ${part2[part2Idx]}`
+          : state.puzzlesSolved.W3 && state.isM1
             ? `${W3_STORY.part2Frames[2]} ${W3_STORY.part2Frames[3]}`
             : state.clockMinutes >= W3_STORY.unlockMinutes && state.knockState.w3Stage === 'not_started'
               ? KNOCK_HINTS.boardW3Ready
@@ -427,13 +497,13 @@ export class T006Panels {
     if (notebookOpen) {
       const status = `P3:${state.puzzlesSolved.P3 ? 'Xong' : '-'} · P4:${state.puzzlesSolved.P4 ? 'Xong' : '-'} · P5:${state.puzzlesSolved.P5 ? 'Xong' : '-'} · W3:${state.puzzlesSolved.W3 ? 'Xong' : '-'}`;
       const agenda = 'Việc hôm nay: 9h Thăm (P5) · 10h VP (P3) · 11h Cơm (Manh mối) · 12-14h Rèn (P4) · 20h Gõ (W3)';
-      const clueLines =
-        state.cluesRead.length > 0
-          ? state.cluesRead.map((id) => `- ${STORY_CLUES[id]?.text ?? id}`).join('\n')
-          : '- Chưa có manh mối nào.';
+      const clues = informerClueLines(state, localId);
+      const utLine = utClueLine(state, localId);
+      if (utLine) clues.push(`${INFORMER_UI_TEXT.utClueTitle}: ${utLine}`);
+      const clueLines = clues.length > 0 ? clues.map((c) => `- ${c}`).join('\n') : `- ${INFORMER_UI_TEXT.noClue}`;
       const logs = state.meetingLogs.length > 0 ? state.meetingLogs.join('\n') : 'Chưa họp H3.';
       this.noteText.setText(
-        `Sổ kế hoạch [B] · Từ gõ: ${state.wordsLearned.length}/12\n${agenda}\n${status} · Nghe lỏm: ${Math.round(state.eavesdropMeter)}%\nManh mối:\n${clueLines}\nHội ý:\n${logs}`
+        `Sổ kế hoạch [B] · Từ gõ: ${state.wordsLearned.length}/12\n${agenda}\n${status}\nManh mối:\n${clueLines}\nHội ý:\n${logs}`
       );
       const needH = Math.max(260, Math.round(this.noteText.height + 24));
       this.noteBg.setSize(440, needH).setPosition(236, 110 + needH / 2);

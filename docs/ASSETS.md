@@ -13,10 +13,20 @@
 | `scripts/art/font-vn.mjs` | Định nghĩa bảng glyph phông tiếng Việt `"Mực 18"` (cao 18 px ở lớp UI 960×540) | thư viện |
 | `scripts/art/font-test.mjs` | Sinh trang thử 134 ký tự có dấu + xuất atlas `public/assets/ui/font-vn-18.*`. Glyph thêm sau (`LATE_GLYPHS`, hiện có `↔`) được xếp **cuối** atlas để vị trí glyph cũ không đổi | `node scripts/art/font-test.mjs` |
 | `scripts/art/m1-chars.mjs` | Dữ liệu sprite 6 bộ nhân vật (xuống / lên / ngang) + phép sinh khung đi, rón rén, kỹ năng, phản ứng | thư viện |
-| `scripts/art/generate-m1-assets.mjs` | Sinh toàn bộ asset M1 (sprite, `anims.json`, tile, đèn dầu, vòng trần, nhãn che, biểu tượng khu) + ảnh duyệt `docs/preview/m1-*.png`. Tileset = 16 khung M1 (0–15) **cộng** khung M2 (16+) lấy từ `m2-tiles.mjs`. Chạy trực tiếp thì **tự gọi tiếp** `generate-m1-extra.mjs` rồi `generate-m2-tiles.mjs`, nên `npm run assets` luôn ra đủ bộ (trước T-054, `npm run assets` ghi đè `ui/mask-badge.png` còn 2 khung, mất "che −3") | `node scripts/art/generate-m1-assets.mjs` (hoặc `npm run assets`) |
+| `scripts/art/generate-m1-assets.mjs` | Sinh toàn bộ asset M1 (sprite, `anims.json`, tile, đèn dầu, vòng trần, nhãn che, biểu tượng khu) + ảnh duyệt `docs/preview/m1-*.png`. Tileset = 16 khung M1 (0–15) **cộng** khung M2 (16+) lấy từ `m2-tiles.mjs`. Chạy trực tiếp thì **tự gọi tiếp** `generate-m1-extra.mjs` rồi `generate-m2-tiles.mjs`, `generate-m2-chars.mjs`, `generate-m2-props.mjs`, nên `npm run assets` luôn ra đủ bộ (trước T-054, `npm run assets` ghi đè `ui/mask-badge.png` còn 2 khung, mất "che −3") | `node scripts/art/generate-m1-assets.mjs` (hoặc `npm run assets`) |
 | `scripts/art/generate-m1-extra.mjs` | Sinh phần asset bổ sung M1 & M2 (Cai Hứa, Bảy Thận, nghi phạm B/C, tù nền, `anims-extra.json`, chân dung 48×48, icon vật phẩm 16×16, tia lửa lò rèn, nhãn `che −3`) + ảnh duyệt `docs/preview/m1-extra.png` | `node scripts/art/generate-m1-extra.mjs` |
 | `scripts/art/m2-tiles.mjs` | Định nghĩa tile & prop M2 cho bản đồ `full` (cát, nước, 6 cây W4 + ô trên, miếu, mô đá, đèn pha, chòi gác, mái ngói, chỗ tụt, ô thoáng đóng ván, điểm móc dây, thúng chai, đèn ghe) | thư viện (`buildTileset()` gọi) |
 | `scripts/art/generate-m2-tiles.mjs` | Ghi `tiles/prison.png` (giống hệt bản `generate-m1-assets` ghi) + `tiles/prison-frames.json` (tên → khung, vị trí gợi ý trên bản đồ `full`) + ảnh duyệt `docs/preview/m2-tiles.png` (dựng K4 từ lưới thật `levelsFull.ts`, chỉ đọc) | `node scripts/art/generate-m2-tiles.mjs` |
+| `scripts/art/m1-extra-chars.mjs` | Dữ liệu 5 nhân vật bổ sung M1 (tách từ `generate-m1-extra.mjs`, không đổi điểm ảnh) | thư viện |
+| `scripts/art/m2-puppet.mjs` | Ghép tư thế: đầu/thân/chân lấy từ sprite M1, thân bản không tay, vẽ tay 2 px có viền ink | thư viện |
+| `scripts/art/m2-suspects.mjs` | Ba dáng đi nghi phạm + nghiêng tai chung | thư viện |
+| `scripts/art/m2-actions.mjs` | Hoạt ảnh kỹ năng của 4 nhân vật chính, lính ngã / nằm / lục đồ, bàn viết | thư viện |
+| `scripts/art/m2-npcs.mjs` | Thư ký, Marchand, Ông Cả, mạ Tí, Bảy Thận ngày / đêm, Cai Hứa đèn bão | thư viện |
+| `scripts/art/m2-portraits.mjs` | Chân dung mạ Tí | thư viện |
+| `scripts/art/m2-props.mjs` | Ô mới (mép mái, rào tre, ngõ chợ, thang, W1), đạo cụ, đồ Tết ba bậc, hiệu ứng | thư viện |
+| `scripts/art/m2-write.mjs` | Kiểm bảng màu, ghép sheet, nền ngày / đêm / xám cho ảnh duyệt | thư viện |
+| `scripts/art/generate-m2-chars.mjs` | Ghi 15 sheet nhân vật M2 + `sprites/anims-m2.json` + `ui/portraits-m2.png` + ảnh duyệt `m2-characters.png`. **Dừng với lỗi** nếu nhịp chân lệch bảng T-044 | `node scripts/art/generate-m2-chars.mjs` |
+| `scripts/art/generate-m2-props.mjs` | Ghi `tiles/prison-m2.png`, `props/*`, `vfx/*` mới + `props/props-m2.json` + ảnh duyệt `m2-props.png`, `m2-ngo-cho.png`, `m2-mep-mai.png` (đọc lưới thật, `FULL_FENCE_LANE`, `FULL_RESERVED_TILES` trong `levelsFull.ts`; **dừng với lỗi** nếu rào tre, lỗ rào, dãy sạp hay ô `^` đổi cỡ) | `node scripts/art/generate-m2-props.mjs` |
 
 ## Ảnh duyệt (không dùng trong game)
 
@@ -34,6 +44,10 @@
 | `docs/preview/m1-hud.png`, `m1-hud-1x.png` | ×2 / 1:1 lớp UI | Mô phỏng HUD 960×540: 4 trạng thái đèn + vòng (trần 0/1/2, vượt nhưng an toàn, nguy, pháo liền) + nhãn `che −n`, 3 trạng thái "Khu của bạn"; nửa dưới là bản xám + mù đỏ–lục |
 | `docs/preview/m1-extra.png` | 1092×1380 (×3 của 364×460) | Ảnh duyệt phần bổ sung: 6 chân dung 48×48 (màu + xám), 14 icon vật phẩm 16×16 (nền giấy + nền tối), tia lửa lò rèn 4 khung, nhãn `che −1`/`−2`/`−3`, 5 sheet nhân vật bổ sung |
 | `docs/preview/m2-tiles.png` | 1740×1944 | T-054: 43 khung M2 (×4, có chỉ số + tên), K4 dựng từ lưới thật hàng 0–13 cột 0–47 (ngày ×2; đêm 30 ×2 có lớp tối, vệt đèn pha, thúng chai, ô thoáng đóng ván), K1 mái thấp + chỗ tụt (ngày / đêm / xám), 6 điểm W4 cao đủ ô trên (màu / xám / đêm / 1×) |
+| `docs/preview/m2-characters.png` | rộng 1700 | T-054 phần 2: đội hình ngày / đêm / xám / 1×, dáng đi nghi phạm theo thời gian thật có vạch tiếng chạm đất, 15 sheet ngày + đêm ×3 có tên hoạt ảnh, chân dung mạ Tí |
+| `docs/preview/m2-props.png` | rộng 1500 | T-054 phần 2: mọi khung ô / đạo cụ / đồ Tết / hiệu ứng có chỉ số + cảnh dùng thật (lục đồ, Tết ba bậc, đèn pha, dây, đèn bão, vật ngã, bếp, thang, W1) |
+| `docs/preview/m2-ngo-cho.png` | rộng 1224 | T-054 #7: ngõ chợ đêm 30 và ngày 27–29 theo `FULL_FENCE_LANE`, khe rào, dây phơi, cảnh gặp mạ, xám, 1× |
+| `docs/preview/m2-mep-mai.png` | 1192×936 | T-054 #7: mép mái `^` ngày / đêm, so với tường thường, xám, 1×, ba khung ×8 |
 
 ## Asset game
 
@@ -138,3 +152,114 @@ Loại: **tile** = thay khung của ô (nền đục, đã ghép sẵn nền cá
 4. Nước động (tùy chọn): mỗi 250 ms đổi khung các ô biển 19→20→21→22→19 và 23→…→26→23 (cả hàng cùng pha là được). Không làm thì để tĩnh 19 / 23.
 5. Prop: thúng chai (55) hiện từ `night30.boatArriveSec` tới khi rời, depth 8 như thùng; đốm đèn ghe 56↔57 trước 0:00, đổi sang 58 khi báo động trước 0:00. Vị trí là gợi ý cho level-designer.
 6. Phương án khác cho level-designer (nếu muốn bỏ bảng vùng): thêm ký tự riêng cho biển (vd. `~`) và cát bãi (vd. `:`) với cùng thuộc tính như ` ` / `,` hiện tại rồi gán khung 19 / 16. Cây, miếu, mô đá vẫn cần bảng theo ô.
+
+### Nhân vật M2 (T-054, phần 2)
+
+Bảng máy đọc được: `sprites/anims-m2.json` — cùng kiểu với `anims.json` (`texture`, `frameWidth`, `frameHeight`, `frames`, `anims.{start,end}`), thêm `durationsMs` (ms **từng khung**), `repeat` (−1 = lặp), `origin`, `pairsWith`, và ở vài sheet `anchors`. Mọi file cũ (sheet M1, `anims.json`, `anims-extra.json`, `tiles/prison.png`, `ui/portraits.png`…) **giữ nguyên từng byte**: 24/24 file trùng SHA-256 trước và sau.
+
+- **Gốc neo** luôn là giữa đáy `(0.5, 1)`. Khung 24×32 chứa thân 16×24 ở đúng chỗ, nên đổi qua lại giữa sheet M1 và M2 không giật hình.
+- Hướng ngang (`_side`) vẽ quay **phải**; quay trái thì `flipX`.
+- **Bố cục A** (0–17) như M1: `idle_down` 0–1, `walk_down` 2–5, `idle_up` 6–7, `walk_up` 8–11, `idle_side` 12–13, `walk_side` 14–17.
+
+| Key | File | Khung | Số khung | Ai, dùng thế nào |
+|---|---|---|---|---|
+| `spr-suspect_m2` | `sprites/suspect_m2.png` | 16×24 | 29 | Tư Kéo. Thay hẳn spr-suspect ở bản full (cùng tên hoạt ảnh) |
+| `spr-suspect_b_m2` | `sprites/suspect_b_m2.png` | 16×24 | 20 | Ông Đồ Lương. Thay hẳn spr-suspect_b ở bản full |
+| `spr-suspect_c_m2` | `sprites/suspect_c_m2.png` | 16×24 | 29 | Năm Cười. Thay hẳn spr-suspect_c ở bản full |
+| `spr-ti_sao_m2` | `sprites/ti_sao_m2.png` | 24×32 | 11 | Tí Sáo. Hoạt ảnh kỹ năng, dùng kèm spr-ti_sao |
+| `spr-hai_lo_m2` | `sprites/hai_lo_m2.png` | 24×32 | 13 | Chú Hai Lò. Hoạt ảnh kỹ năng, dùng kèm spr-hai_lo |
+| `spr-thay_khai_m2` | `sprites/thay_khai_m2.png` | 24×32 | 17 | Thầy Khải. Hoạt ảnh kỹ năng, dùng kèm spr-thay_khai |
+| `spr-ut_ren_m2` | `sprites/ut_ren_m2.png` | 24×32 | 15 | Út Rèn. Hoạt ảnh kỹ năng, dùng kèm spr-ut_ren |
+| `spr-guard_m2` | `sprites/guard_m2.png` | 24×32 | 19 | Lính. Ngã, nằm, lục đồ; dùng kèm spr-guard |
+| `spr-cai_hua_lamp` | `sprites/cai_hua_lamp.png` | 24×32 | 22 | Cai Hứa, đèn bão. Thay spr-cai_hua ở đêm 30 |
+| `spr-bay_than_day` | `sprites/bay_than_day.png` | 24×32 | 26 | Bảy Thận, ngày 28–29. Thay spr-bay_than ở bản full ban ngày |
+| `spr-bay_than_night` | `sprites/bay_than_night.png` | 24×32 | 26 | Bảy Thận, đêm 30. Thay spr-bay_than ở đêm 30 |
+| `spr-clerk` | `sprites/clerk.png` | 24×32 | 34 | Thư ký. Nhân vật mới |
+| `spr-marchand` | `sprites/marchand.png` | 24×32 | 22 | Bác sĩ Marchand. Nhân vật mới |
+| `spr-ong_ca` | `sprites/ong_ca.png` | 24×32 | 25 | Ông Cả Sóng. Nhân vật mới |
+| `spr-ma_ti` | `sprites/ma_ti.png` | 24×32 | 20 | Mạ Tí. Nhân vật mới |
+| `ui-portraits-m2` | `ui/portraits-m2.png` | 48×48 | 2 | Mạ Tí: `0` lo (khung `reply`, `boatHint`), `1` cười nhẹ (khung `farewell`) |
+
+**Hoạt ảnh riêng từng sheet** (sheet có bố cục A chỉ ghi phần sau khung 17; phần A: `idle_*` 340 ms, `walk_*` 125 ms mỗi khung, trừ khi ghi khác):
+
+| Sheet | Hoạt ảnh (khung; ms mỗi khung) |
+|---|---|
+| `suspect_m2` | `idle_down` 0–1 (340, lặp) · `walk_down` 2–8 (90 · 90 · 90 · 90 · 110 · 160 · 180, lặp) · `idle_up` 9–10 (340, lặp) · `walk_up` 11–17 (90 · 90 · 90 · 90 · 110 · 160 · 180, lặp) · `idle_side` 18–19 (340, lặp) · `walk_side` 20–26 (90 · 90 · 90 · 90 · 110 · 160 · 180, lặp) · `listen` 27–28 (260, lặp) |
+| `suspect_b_m2` | A, nhưng `walk_*` là 150 · 150 · 210 · 160 (không phải 8 fps) + `listen` 18–19 (260, lặp) |
+| `suspect_c_m2` | `idle_down` 0–1 (340, lặp) · `walk_down` 2–8 (100 · 100 · 100 · 100 · 190 · 200 · 260, lặp) · `idle_up` 9–10 (340, lặp) · `walk_up` 11–17 (100 · 100 · 100 · 100 · 190 · 200 · 260, lặp) · `idle_side` 18–19 (340, lặp) · `walk_side` 20–26 (100 · 100 · 100 · 100 · 190 · 200 · 260, lặp) · `listen` 27–28 (260, lặp) |
+| `ti_sao_m2` | `whistle_down` 0–2 (120 · 120 · 460) · `whistle_side` 3–5 (120 · 120 · 460) · `hook_up` 6–8 (500 · 300 · 600) · `rope_slide` 9–10 (220, lặp) |
+| `hai_lo_m2` | `lift_side` 0–2 (260 · 200 · 200, lặp) · `lift_done_side` 3 (400) · `takedown_side` 4–7 (180 · 160 · 260 · 700) · `hook_up` 8–10 (500 · 300 · 600) · `rope_slide` 11–12 (220, lặp) |
+| `thay_khai_m2` | `talk_down` 0–3 (260 · 180 · 260 · 200, lặp) · `talk_side` 4–7 (260 · 180 · 260 · 200, lặp) · `write_down` 8–11 (220 · 220 · 220 · 420, lặp) · `hook_up` 12–14 (500 · 300 · 600) · `rope_slide` 15–16 (220, lặp) |
+| `ut_ren_m2` | `pick_side` 0–2 (320 · 260 · 320, lặp) · `pick_up` 3–5 (320 · 260 · 320, lặp) · `climb_up` 6–9 (350 · 400 · 400 · 350) · `hook_up` 10–12 (500 · 300 · 600) · `rope_slide` 13–14 (220, lặp) |
+| `guard_m2` | `fall_side` 0–2 (160 · 240 · 260) · `lie_side` 3–4 (700, lặp) · `getup_side` 5–7 (500 · 350 · 350) · `search_side` 8–10 (180, lặp) · `search_end_side` 11–12 (350 · 500) · `search_up` 13–15 (180, lặp) · `search_high_up` 16–18 (200, lặp) |
+| `cai_hua_lamp` | A + `alert_q` 18–19 (250, lặp) · `alert_x` 20–21 (160 · 400) |
+| `bay_than_day` | A + `alert_q` 18–19 (250, lặp) · `alert_x` 20–21 (160 · 340) · `take_side` 22–23 (300 · 600) · `look_away` 24–25 (900 · 700, lặp) |
+| `bay_than_night` | A + `alert_q` 18–19 (250, lặp) · `alert_x` 20–21 (160 · 340) · `take_side` 22–23 (300 · 600) · `look_away` 24–25 (900 · 700, lặp) |
+| `clerk` | A + `desk_write_side` 18–21 (220 · 220 · 220 · 320, lặp) · `desk_look_side` 22–23 (500, lặp) · `desk_shout_side` 24–25 (120 · 600) · `desk_write` 26–29 (220 · 220 · 220 · 320, lặp) · `desk_look` 30–31 (500, lặp) · `desk_shout` 32–33 (120 · 600) |
+| `marchand` | A + `talk_down` 18–21 (300 · 240 · 300 · 260, lặp) |
+| `ong_ca` | A + `sit_down` 18–19 (600, lặp) · `whisper_down` 20–21 (320, lặp) · `knock_side` 22–24 (140 · 100 · 360) |
+| `ma_ti` | A + `talk_side` 18–19 (320, lặp) |
+
+**Dáng đi nghi phạm khớp nhịp T-044.** `walk_*` có `tapFrames` (khung có tiếng chạm đất) và `cycleMs`:
+
+| Nghi phạm | Tiếng chạm (ms) | Chu kỳ | Hình |
+|---|---|---|---|
+| Tư Kéo (`suspect_m2`) | 180 · 180 · 450 | 810 | Ba bước ngắn dồn, người chúi tới, hai nắm tay trước bụng như nắm càng xe; bước thứ tư lướt không tiếng |
+| Ông Đồ Lương (`suspect_b_m2`) | 150 · 520 | 670 | Chân, rồi gậy; gục đầu lấy hơi; lê chân kia |
+| Năm Cười (`suspect_c_m2`) | 200 · 200 · 650 | 1050 | Hai bước nhẹ, bước thứ ba nhún sâu lệch vai phải, tay phải đỡ vai như đỡ đòn gánh |
+
+Hai vòng `walk_*` = đúng một câu nhịp Ông Cả gõ (`··· ···`, `·· ··`, `··— ··—`). `listen` của cả ba dùng **chung một hàm vẽ, chung 260 + 260 ms** để không lộ ai thật.
+
+**`anchors`** (tọa độ điểm ảnh trong khung, tính từ góc trên-trái, một mục mỗi khung): `cai_hua_lamp.anchors.lamp` = tâm bầu đèn; `ma_ti.anchors.ember` = đốm đỏ đầu nhang. Lớp tối nhân lên nhân vật làm hai điểm sáng này xỉn đi, nên vẽ thêm `vfx-lamp-core` / `vfx-ember` **trên** lớp tối tại đó (nhớ lật x khi `flipX`: `x' = 23 − x`).
+
+### Ô, đạo cụ, hiệu ứng M2 (T-054, phần 2)
+
+Bảng máy đọc được: `props/props-m2.json` (`sheets` = file, cỡ, tên khung → chỉ số, thời lượng; `full` = vị trí gợi ý trên bản đồ `full` theo `always` / `days27_29` / `night30`, ô đổi trạng thái, overlay, đạo cụ).
+
+| Key | File | Khung | Số khung | Ghi chú |
+|---|---|---|---|---|
+| `tiles-prison-m2` | `tiles/prison-m2.png` | 16×16 | 59 | Ô mới, sheet **riêng** (bảng khung bên dưới) |
+| `props-m2` | `props/props-m2.png` | 24×32 | 18 | Ba chỗ giấu giả × 4 trạng thái, bàn viết, bàn giấy, xà nối, dây phơi (còn / đã lấy), chõng |
+| `props-m2-16` | `props/props-m2-16.png` | 16×16 | 7 | Dây, móc, bát |
+| `props-tet` | `props/tet-decor.png` | 16×32 | 15 | Đồ Tết 5 loại × 3 bậc |
+| `props-stove` | `props/kitchen-stove.png` | 32×32 | 4 | Bếp lò lớn ở tâm vùng che (59,30). `burn` 0–3 (130 ms, lặp) |
+| `vfx-firecracker-smoke` | `vfx/firecracker-smoke.png` | 32×32 | 8 | Khói pháo: chớp, nổ, khói cuộn rồi tan (dither, không bán trong suốt). `pop` 0–7 (60 · 80 · 90 · 120 · 140 · 160 · 180 · 200 ms) |
+| `vfx-kitchen-steam` | `vfx/kitchen-steam.png` | 16×16 | 4 | Hơi bếp: rải ~16 chỗ dọc viền elip `mask_kitchen`, lệch pha nhau. `rise` 0–3 (180 ms, lặp) |
+| `vfx-ember` | `vfx/ember.png` | 5×5 | 2 | Đốm nhang, vẽ trên lớp tối. `glow` 0–1 (420 ms, lặp) |
+| `vfx-lamp-core` | `vfx/lamp-core.png` | 5×9 | 2 | Bầu đèn bão, vẽ trên lớp tối. `flicker` 0–1 (180 · 140 ms, lặp) |
+| `vfx-searchlight-cone` | `vfx/searchlight-cone.png` | 162×52 | 1 | Nón đèn pha 18°, tầm 160 px. Gốc neo (0, 0.5) đặt ở kính đèn, xoay bằng `angleDeg`. **Có alpha** |
+| `vfx-lantern-glow` | `vfx/lantern-glow.png` | 80×80 | 1 | Quầng đèn bão bán kính 40 px. **Có alpha** |
+
+- **`tiles-prison-m2`:** `0 climb_a` · `1 climb_b` · `2 climb_c` · `3 fence_a` · `4 fence_b` · `5 woodpile_l` · `6 woodpile_m` · `7 woodpile_r` · `8 fence_gap` · `9 fence_scrap_l` · `10 fence_scrap_r` · `11 market_a` · `12 market_b` · `13 market_c` · `14 stall_ganh_0` · `15 stall_ganh_1` · `16 stall_ganh_2` · `17 stall_ganh_3` · `18 stall_la_0` · `19 stall_la_1` · `20 stall_la_2` · `21 stall_la_3` · `22 stall_chu_0` · `23 stall_chu_1` · `24 stall_chu_2` · `25 stall_chu_3` · `26 stall_hoa_0` · `27 stall_hoa_1` · `28 stall_hoa_2` · `29 stall_hoa_3` · `30 stall_chu_dong_0` · `31 stall_chu_dong_1` · `32 stall_chu_dong_2` · `33 stall_chu_dong_3` · `34 alley_barrier` · `35 house_plain` · `36 house_couplet` · `37 house_door` · `38 house_window` · `39 house_family` · `40 post_wall` · `41 post_guard` · `42 hatch_locked` · `43 hatch_open` · `44 w1_brick` · `45 w1_brick_verse` · `46 w1_brick_loose` · `47 w1_fish` · `48 ladder` · `49 lantern_a` · `50 lantern_b` · `51 paper_bits_0` · `52 paper_bits_1` · `53 paper_bits_2` · `54 cloth_shadow` · `55 boat_glow_a` · `56 boat_glow_b` · `57 w1_mark_top` · `58 w1_mark_bottom`. Overlay (nền trong): `ladder`, `lantern_a`, `lantern_b`, `paper_bits_0`, `paper_bits_1`, `paper_bits_2`, `cloth_shadow`, `boat_glow_a`, `boat_glow_b`, `w1_mark_top`, `w1_mark_bottom`.
+- **`props-m2`:** `0 hide_jar_idle` · `1 hide_jar_a` · `2 hide_jar_b` · `3 hide_jar_done` · `4 hide_sack_idle` · `5 hide_sack_a` · `6 hide_sack_b` · `7 hide_sack_done` · `8 hide_beam_idle` · `9 hide_beam_a` · `10 hide_beam_b` · `11 hide_beam_done` · `12 writing_desk` · `13 office_desk` · `14 beam_ext` · `15 clothesline` · `16 clothesline_taken` · `17 bamboo_bed`.
+- **`props-m2-16`:** `0 rope_seg` · `1 rope_end` · `2 grapple` · `3 grapple_fly` · `4 bowl_plain` · `5 bowl_fish_a` · `6 bowl_fish_b`.
+- **`props-tet`:** `0 mai_1` · `1 mai_2` · `2 mai_3` · `3 couplet_1` · `4 couplet_2` · `5 couplet_3` · `6 banh_tet_1` · `7 banh_tet_2` · `8 banh_tet_3` · `9 altar_1` · `10 altar_2` · `11 altar_3` · `12 phao_1` · `13 phao_2` · `14 phao_3`. Bậc theo ngày: 27 → `_1`, 28–29 → `_2`, đêm 30 → `_3`.
+
+| Chỗ trên bản đồ `full` | Khung |
+|---|---|
+| Mép mái `^` (16..18,21) | `climb_a`, `climb_b`, `climb_c` |
+| Rào tre (36..40,33), ngày 27–29 | `fence_a`, `woodpile_l`, `woodpile_m`, `woodpile_r`, `fence_b` |
+| Rào tre, đêm 30 (ô `V` ở (38,33)) | `fence_a`, `fence_scrap_l`, **`fence_gap`**, `fence_scrap_r`, `fence_b` |
+| **Ngõ chợ** (36..56, 34..38), script **đọc thẳng** `FULL_FENCE_LANE` | đất `market_*`; hàng 35 (mỗi nhóm `_0`…`_3`): `stall_ganh` (36..39) · `stall_la` (40..43) · `stall_chu` (44..47) · `stall_hoa` (48..51); rào chắn `alley_barrier` cột 55; tường đồn lính `post_wall` / `post_guard` cột 56; mặt nhà `house_*` hàng 38. Ngày 27–29 dùng `stall_chu_dong` (trùm chiếu) và mặt nhà trơn: **không có đỏ** |
+| Lồng đèn (42,36) (47,36) (53,34), đêm 30 | overlay `lantern_a` ↔ `lantern_b` (~3 fps), vẽ **trên** đầu người |
+| Dây phơi (36,30), bóng áo (37,31) | prop `clothesline` → `clothesline_taken` khi đã lấy dây; overlay `cloth_shadow` (ô bóng tối của người Theo Tí) |
+| Quầng đèn ghe (40,1) | overlay `boat_glow_a` ↔ `boat_glow_b`, bật / tắt cùng `boat_light_*` ở (40,0), để người trên mái (45,9) thấy |
+| Thang xưởng (45,14), cửa mái (45,13) | overlay `ladder`; `hatch_locked` → `hatch_open` khi đã mở khóa |
+| W1 (10..14,21) | `w1_brick`, `w1_brick_verse` (12), `w1_fish` (14, miệng quay trái); giải xong (11,21) → `w1_brick_loose`; dấu chọn `w1_mark_top` / `w1_mark_bottom` |
+| Chỗ giấu giả (54,24) (62,24) (51,19) | `hide_jar_*`, `hide_sack_*`, `hide_beam_*` + `beam_ext` hai bên |
+| Dây ở tường biển | `wall_hook_rope` (46, sheet cũ) ở (45,8), `rope_seg` (45,7), `rope_end` (45,6) |
+
+#### Việc nối dây cho programmer (T-054 phần 2; không sửa `src/**` ở việc này)
+
+1. **Nạp** `anims-m2.json` và 15 sheet theo `frameWidth` / `frameHeight` của từng mục (đừng ghi cứng 16×24). Khóa hoạt ảnh theo kiểu sẵn có: `<tên sheet>-<hoạt ảnh>`, ví dụ `suspect_m2-walk_side`.
+2. **Thời lượng từng khung là bắt buộc** cho nghi phạm: gán `frames[i].duration = durationsMs[i]` khi `anims.create`, và `repeat` lấy từ JSON. Phaser bản đang cài coi `duration` là thời gian tuyệt đối của khung. Để `frameRate: 8` như `BootScene` hiện nay thì ba dáng đi mất nhịp.
+3. **Đổi texture ở bản `full`** (M1 giữ nguyên): `enemyTexKey` trả `suspect_m2` / `suspect_b_m2` / `suspect_c_m2`; `cai_hua_lamp` ở đêm 30; `bay_than_day` ngày 28–29, `bay_than_night` đêm 30; `kind: 'clerk'` → `clerk` (hiện rơi vào `guard`). Tên hoạt ảnh trùng nên phần chọn `idle` / `walk` / `listen` không đổi.
+4. **Kỹ năng:** `busyActionId` → hoạt ảnh: `unlock` → `ut_ren_m2-pick_side` (cửa bên cạnh) hoặc `pick_up` (cửa phía bắc) · Leo → `climb_up` (leo xuống phía nam: phát ngược) · `lift_bars` → `hai_lo_m2-lift_side` rồi `lift_done_side` · Vật ngã → `takedown_side` · huýt sáo → `ti_sao_m2-whistle_*` · Ăn nói → `thay_khai_m2-talk_*` · viết → `write_down` · móc dây → `<ai>_m2-hook_up` (giữ khung cuối tới 2000 ms) · xuống dây → `<ai>_m2-rope_slide` trong 3000 ms.
+5. **Vật ngã:** lính quay cùng hướng Hai Lò, tâm lính cách ông 17–18 px về phía trước. `guard_m2-fall_side` chạy cùng `takedown_side`, rồi `lie_side` tới hết 30 s, rồi `getup_side`. **Bỏ** `setAngle(90)` + alpha 0,75 ở `WorldScene`.
+6. **Thư ký** ngồi bàn, dữ liệu bản đồ quay 180° → dùng `desk_*_side` với `flipX`: `desk_write_side` (80 %), `desk_look_side` khi ngẩng lên, `desk_shout_side` khi quát. Bàn đã có trong khung: **đừng** đặt thêm `office_desk` cùng chỗ (khung này chỉ cho lúc thư ký vắng 10:00–11:00).
+7. **Khải viết:** `write_down` có bàn trong khung, trùng khít `writing_desk` nếu cùng gốc neo → đặt sprite vào ô bàn (12,15) lúc viết.
+8. **Ô:** hàm `artFrame` ở mục phần 1 nay cần trả **cả texture lẫn khung**, vì ô mới ở `tiles-prison-m2`. `TILE_DEFS['^'].frame = 2` giữ làm dự phòng; hình thật lấy theo tọa độ từ `props-m2.json`. `V` ở (38,33) phải ra `fence_gap`, không phải khung 6 (ô thoáng tường đá).
+9. **Lục đồ:** lính đứng `searchFrom`, phát `guardAnim`; đạo cụ đổi `_a` ↔ `_b` mỗi ~180 ms trong lúc lục, xong thì `_done` (cả ba đều trống) + `search_end_side`.
+10. **Đèn pha:** đặt `vfx-searchlight-cone` ở kính đèn (điểm (8, 5) trong ô (22,7)), xoay theo `angleDeg`, vẽ trên lớp tối. Texture **không** bị vật cản cắt: nếu cần thấy bóng của mô đá, cây thì vẽ nón bằng code như nón nhìn (18°, 160 px, `flame` 27–46 %, mép chấm) và bỏ texture.
+11. **Ngõ chợ** (zone `ngo_cho`): lớp tối ấm hơn trong lao, gợi ý ×(0.60, 0.51, 0.47) cho cảnh, ×(0.86, 0.76, 0.72) cho người; vòng sáng ~68 px ở ba lồng đèn. Bóng lính ở `post_guard` chỉ là hình vẽ ("Đầu ngõ có lính"), không phải lính thật, không có nón nhìn. Mạ Tí chỉ vẽ trên máy đang cầm Tí (D27 ý 8): `idle_up` khi chờ, `talk_side` trong cảnh, `walk_side` khi rời.
+12. **Tết:** vị trí đồ Tết trong `props-tet` do level-designer đặt; giữ ≤ 3 điểm đỏ mỗi màn hình ở ngày 28–29.

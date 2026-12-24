@@ -109,6 +109,8 @@ export class BootScene extends Phaser.Scene {
       'sfx-knock_iron_long',
       'sfx-knock_cellar',
       'sfx-knock_cellar_long',
+      // T-039: Vật ngã (docs/AUDIO.md)
+      'sfx-takedown',
     ];
     for (const key of audioKeys) {
       this.load.audio(key, `assets/audio/${key}.wav`);

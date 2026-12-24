@@ -2,10 +2,11 @@ import { CHARACTERS } from '../../data/characters';
 import { FULL_DOCK_SPOTS } from '../../data/levelsFull';
 import { CELLAR_RIDDLES, W1_STORY } from '../../data/puzzles';
 import { safeSpotForLevel } from '../../data/schedule';
-import { SUSPECT_INFO } from '../../data/storyFull';
 import { tileCenterPx } from '../level';
 import { LogFn, removeBagItemAt } from '../interact';
-import { GameState, PlayerSlot } from '../types';
+import { grantCellarReward } from './informer';
+import { markPuzzleOpened } from './khai';
+import { ActorId, GameState, PlayerSlot } from '../types';
 
 /**
  * Bản đầy đủ — CÂU ĐỐ & ĐƯỜNG DÂY: W1, W2 (đố hầm), W4, Bảy Thận (P9, P5 dự phòng, trình giấy), trạm xá (P7).
@@ -26,6 +27,7 @@ export function applyW1GuessBrick(state: GameState, player: PlayerSlot, brickInd
   const actor = state.actors[player.actorId];
   const wallPt = tileCenterPx({ x: 11, y: 20 });
   if (Math.hypot(actor.x - wallPt.x, actor.y - wallPt.y) > 48) return;
+  markPuzzleOpened(state, 'W1'); // T-039 #4: mốc gợi ý tính từ lần đầu mở câu đố
   if (brickIndex === 2) {
     state.w1Solved = true;
     state.puzzlesSolved.W1 = true;
@@ -41,6 +43,7 @@ export function applyW4GuessSpot(state: GameState, player: PlayerSlot, spotIndex
   if (!state.puzzlesSolved.P5 && !state.w4UnlockedAtNight29) return;
   const spot = FULL_DOCK_SPOTS[spotIndex];
   if (!spot) return;
+  markPuzzleOpened(state, 'W4'); // T-039 #4
   if (spot.isCoracle) {
     state.w4Solved = true;
     state.puzzlesSolved.W4 = true;
@@ -105,7 +108,8 @@ export function applyRequestClinicVisit(state: GameState, player: PlayerSlot, lo
   }
 }
 
-export function solveNextCellarRiddle(state: GameState, answerWord: string, log?: LogFn): boolean {
+/** `solverId`: người vừa gõ đáp án (chữ manh mối chỉ tới máy của người đó, T-045 #5). */
+export function solveNextCellarRiddle(state: GameState, answerWord: string, log?: LogFn, solverId?: ActorId): boolean {
   const riddle =
     state.cellarRiddlesSolved === 0
       ? CELLAR_RIDDLES.riddle1
@@ -114,13 +118,6 @@ export function solveNextCellarRiddle(state: GameState, answerWord: string, log?
         : null;
   if (!riddle || answerWord !== riddle.answerWord) return false;
   state.cellarRiddlesSolved += 1;
-  const info = SUSPECT_INFO[state.chiDiemId];
-  if (!state.cluesRead.includes('clue_2')) {
-    state.cluesRead.push('clue_2');
-    log?.(state, 'ham', `Ông Cả gõ trả Manh mối 2: ${info.clue2Text}`);
-  } else if (!state.cluesRead.includes('clue_1')) {
-    state.cluesRead.push('clue_1');
-    log?.(state, 'ham', `Ông Cả kể Manh mối 1: ${info.clue1Text}`);
-  }
+  grantCellarReward(state, solverId, log);
   return true;
 }

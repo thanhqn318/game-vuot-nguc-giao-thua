@@ -27,11 +27,15 @@ export {
   applySnapshotToLocalState,
   buildPrivatePlayerInfo,
   buildPublicSnapshot,
+  canReceivePrivate,
   decodeSnapshot,
   encodeSnapshot,
+  registerPrivateField,
 } from './snapshot';
 
 export type {
+  PrivateAudience,
+  PrivateFieldDef,
   PublicActorState,
   PublicEnemyState,
   PublicPlayerSlot,
@@ -60,6 +64,7 @@ export {
   PeerSession,
   readConnectionNatStats,
   shouldForceRelay,
+  toGuestMatchParams,
 } from './peerSession';
 
 export type {

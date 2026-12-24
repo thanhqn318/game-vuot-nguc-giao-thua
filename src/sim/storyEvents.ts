@@ -16,6 +16,19 @@ import {
   removeFromStash,
   sendToCellar,
 } from './interact';
+import {
+  addEavesdropFull,
+  beginInformerLedAway,
+  cellarKnockTile,
+  findInformer,
+  finishInformerLedAway,
+  groupHasInformerClue,
+  groupHasReadClue,
+  informerHears,
+  playW3Part2,
+  startReportFull,
+  stepInformerFull,
+} from './full/informer';
 import { solveNextCellarRiddle } from './full/puzzles';
 import { countObstaclesOnRay, findZoneAtPx, getLevel, pxToTile, TILE, tileCenterPx, tileCharAt } from './level';
 import { MetricSink } from './metrics';
@@ -204,7 +217,7 @@ export function canHearKnockEntry(
   return obs.stone <= KNOCK_RULES.hearStoneWallsMax;
 }
 
-function recordKnockWords(
+export function recordKnockWords(
   state: GameState,
   sender: ActorId | 'ong_ca',
   audioKey: 'wood' | 'bowl' | 'stone' | 'iron' | 'cellar',
@@ -250,9 +263,14 @@ function tryAdvanceW3Confirm(state: GameState, word: string, log?: LogFn): void 
   for (const w of W3_STORY.unlockedWords) {
     if (!state.wordsLearned.includes(w)) state.wordsLearned.push(w);
   }
+  // T-045 #3: bản full gõ nhịp bước của KẺ THẬT (hoặc nhánh `chi_diem_lo`). Phần dưới là M1 (kẻ cố định, giữ hash).
+  if (!state.isM1) {
+    playW3Part2(state, log);
+    return;
+  }
   if (!state.cluesRead.includes('clue_2')) state.cluesRead.push('clue_2');
 
-  const cellSpot = { x: 3, y: state.isM1 ? 11 : 19 };
+  const cellSpot = cellarKnockTile(state);
   recordKnockWords(state, 'ong_ca', KNOCK_RULES.ongCaAudioKey, ['Có'], '..', cellSpot.x, cellSpot.y, log);
   recordKnockWords(
     state,
@@ -287,7 +305,7 @@ function tryAdvanceW3Confirm(state: GameState, word: string, log?: LogFn): void 
 
 function tryAdvanceKnockStory(state: GameState, actor: ActorState, word: string, log?: LogFn): void {
   if (!state.isM1 && actor.inCellar) {
-    solveNextCellarRiddle(state, word, log);
+    solveNextCellarRiddle(state, word, log, actor.id);
     return;
   }
   if (!state.isM1 && !state.w2Solved && word === W2_STORY.expectedQuizAnswer) {
@@ -431,7 +449,7 @@ function pruneKnockPresses(state: GameState): void {
     const a = state.actors[id];
     const expired = t === undefined || (state.tick - t) * SIM_TICK_MS >= KNOCK_INPUT.maxHoldMs;
     const gone =
-      !a || a.inCellar || a.caughtNight30 || Boolean(a.escort) || controllerOf(state, id) === null || !isAtKnockSpot(state, a);
+      !a || (a.inCellar && state.isM1) || a.caughtNight30 || Boolean(a.escort) || controllerOf(state, id) === null || !isAtKnockSpot(state, a);
     if (expired || gone) cancelKnockPress(state, id);
   }
 }
@@ -483,7 +501,8 @@ export function stepKnockTimers(state: GameState, log?: LogFn): void {
 }
 
 export function startW3Event(state: GameState, actor: ActorState, log?: LogFn): boolean {
-  if (state.clockMinutes < W3_STORY.unlockMinutes) {
+  // T-045: bản full — W3 là tối 28 trở đi (tối 27 là W2); không thì manh mối 2 mở được từ ngày 27.
+  if (state.clockMinutes < W3_STORY.unlockMinutes || (!state.isM1 && state.day < 28)) {
     actor.bubble = { text: 'Ông Cả chỉ gõ W3 từ 20:00.', remainingMs: 1500 };
     return false;
   }
@@ -494,8 +513,10 @@ export function startW3Event(state: GameState, actor: ActorState, log?: LogFn): 
   if (state.knockState.w3Stage === 'not_started') {
     state.knockState.w3Stage = 'part1_waiting_confirm';
     state.knockState.confirmBuffer = [];
-    recordKnockWords(state, 'ong_ca', KNOCK_RULES.ongCaAudioKey, ['Giờ', 'Đêm'], '-.- ---', 3, 11, log);
-    recordKnockWords(state, 'ong_ca', KNOCK_RULES.ongCaAudioKey, ['Lính', 'Không', 'Mái'], '-.. -- --.', 3, 11, log);
+    // Bản full: ô hầm là (3,19) — trước đây dùng tọa độ M1 (3,11) nên buồng nam cách 2 tường, không nghe được phần 1.
+    const at = cellarKnockTile(state);
+    recordKnockWords(state, 'ong_ca', KNOCK_RULES.ongCaAudioKey, ['Giờ', 'Đêm'], '-.- ---', at.x, at.y, log);
+    recordKnockWords(state, 'ong_ca', KNOCK_RULES.ongCaAudioKey, ['Lính', 'Không', 'Mái'], '-.. -- --.', at.x, at.y, log);
   }
   return true;
 }
@@ -600,13 +621,28 @@ export function executePairTalk(
     'talk',
     `${CHARACTERS[actor.id].name} và ${CHARACTERS[target.id].name} trò chuyện (+${PAIR_TALK_RULES.ganBoGain} gắn bó).`
   );
-  if (eavesdropped) {
+  if (eavesdropped && state.isM1) {
     addEavesdrop(state, INFORMER_RULES.eavesdropScriptedBonus, log);
     log?.(state, 'eavesdrop', PAIR_TALK_RULES.nearbyBlockedLog);
+  } else if (eavesdropped) {
+    // Bản full: ai cũng thấy "Có người đứng gần" khi BẤT KỲ nghi phạm nào ở gần; thanh ẩn chỉ tăng khi KẺ THẬT ở gần
+    // (GDD 5.8.6), và không nói ra — nói "+20" ở đây là lộ người đứng gần có phải hắn không.
+    const e = findInformer(state);
+    const maxPx = INFORMER_RULES.eavesdropNearPairTiles * TILE + 1e-6;
+    if (e && [actor, target].some((a) => Math.hypot(e.x - a.x, e.y - a.y) <= maxPx)) {
+      addEavesdropFull(state, INFORMER_RULES.eavesdropScriptedBonus, [actor, target], log);
+    }
+    log?.(state, 'talk', `${PAIR_TALK_RULES.nearbyWarningText}.`);
   }
   return true;
 }
 
+/** Dòng log M1 khi Út nhận ra — snapshot giấu đúng dòng này khỏi máy không cầm Út. Bản full không ghi log. */
+export function utRecognizeLogText(id: SuspectId): string {
+  return `Út nhận ra dáng đi quen của ${SUSPECT_INFO[id].name}!`;
+}
+
+/** M1. Bản full: `stepInformerFull` (dòng riêng, không bong bóng, không vào danh sách manh mối chung). */
 export function checkUtRecognizeSuspect(state: GameState, log?: LogFn): void {
   if (state.utRecognizedSuspect) return;
   const ut = state.actors.ut_ren;
@@ -619,12 +655,13 @@ export function checkUtRecognizeSuspect(state: GameState, log?: LogFn): void {
     const clueKey = `ut_walk_${state.chiDiemId}`;
     if (!state.cluesRead.includes(clueKey)) state.cluesRead.push(clueKey);
     ut.bubble = { text: SUSPECT_INFO[state.chiDiemId].utWalkText, remainingMs: 3000 };
-    log?.(state, 'clue', `Út nhận ra dáng đi quen của ${SUSPECT_INFO[state.chiDiemId].name}!`);
+    log?.(state, 'clue', utRecognizeLogText(state.chiDiemId));
   }
 }
 
-/* ---------------- 4. Kẻ chỉ điểm Tư Kéo + Nghe lỏm (GDD §5.6, §5.8.6) ---------------- */
+/* ---------------- 4. Kẻ chỉ điểm + Nghe lỏm (GDD §5.6, §5.8.6) — bản full ở full/informer.ts ---------------- */
 
+/** M1. Bản full: `addEavesdropFull`. */
 export function addEavesdrop(state: GameState, delta: number, log?: LogFn): void {
   if (state.flags.chi_diem_lo || state.flags.lo_ke_hoach) return;
   const prev = state.eavesdropMeter;
@@ -680,8 +717,11 @@ export function startSuspectReport(
   reason: string,
   log?: LogFn
 ): void {
+  if (!state.isM1) {
+    startReportFull(state, targetActorId, reason, log);
+    return;
+  }
   if (state.flags.chi_diem_lo || state.suspectReport) return;
-  if (!state.isM1 && state.h1State.winningChoice === 'b' && state.day <= 28) return;
   const susp: SuspectId =
     suspectId === 'tu_keo' || suspectId === 'do_luong' || suspectId === 'nam_cuoi'
       ? suspectId
@@ -712,14 +752,17 @@ export function stepInformerAndEavesdrop(state: GameState, dtMs: number, log?: L
     if (state.activePairTalk.remainingMs <= 0) state.activePairTalk = null;
   }
 
-  checkUtRecognizeSuspect(state, log);
+  // T-045: bản full — Út nhận ra, đi báo, dòng HUD… ở full/informer.ts. Dưới đây là M1 (giữ nguyên chữ log để giữ hash).
+  if (!state.isM1) stepInformerFull(state, dtMs, log);
+  else checkUtRecognizeSuspect(state, log);
 
-  // Hủy báo cáo nếu Tư Kéo bị huýt sáo / giữ chân
-  const informer = state.enemies.find((e) => e.kind === 'suspect' && e.suspectId === state.chiDiemId);
-  if (state.suspectReport) {
+  // M1: hủy báo cáo nếu kẻ chỉ điểm bị huýt sáo / giữ chân
+  const informer = findInformer(state);
+  const informerName = SUSPECT_INFO[state.chiDiemId].name;
+  if (state.isM1 && state.suspectReport) {
     if (!informer || informer.alertState === 'investigate' || informer.alertState === 'pause' || informer.alertState === 'chatted') {
       state.suspectReport = null;
-      log?.(state, 'informer', 'Đã cắt ngang Tư Kéo — bộ đếm đi báo 20 s bị hủy!');
+      log?.(state, 'informer', `Đã cắt ngang ${informerName} — bộ đếm đi báo 20 s bị hủy!`);
     } else {
       state.suspectReport.remainingMs = Math.max(0, state.suspectReport.remainingMs - dtMs);
       if (state.suspectReport.remainingMs <= 0) {
@@ -729,7 +772,7 @@ export function stepInformerAndEavesdrop(state: GameState, dtMs: number, log?: L
         if (target && !target.inCellar) {
           target.suspicion = Math.min(SUSPICION.max, target.suspicion + SUSPICION.informerReport);
           target.flaggedForSearchToday = true;
-          increaseCanhGiac(state, 1, target.id, 'Tư Kéo đi báo cáo', log);
+          increaseCanhGiac(state, 1, target.id, `${informerName} đi báo cáo`, log);
           if (target.suspicion >= SUSPICION.cellarAt) {
             sendToCellar(state, target, log);
           }
@@ -739,7 +782,8 @@ export function stepInformerAndEavesdrop(state: GameState, dtMs: number, log?: L
   }
 
   // Nghe lỏm tự động từ cuộc trò chuyện >= 2 người trong 8 ô / 5000 ms (hook cho giọng T-010)
-  if (informer && !state.flags.chi_diem_lo && !state.flags.lo_ke_hoach) {
+  // T-039 #1: kẻ chỉ điểm đang bị Khải Ăn nói thì không nghe lỏm (alertState 'chatted' chỉ có ở bản full).
+  if (informer && !state.flags.chi_diem_lo && !state.flags.lo_ke_hoach && informer.alertState !== 'chatted') {
     const windowTicks = Math.round(INFORMER_RULES.eavesdropConvWindowMs / 50);
     const recent = state.lastVoiceSpeakers.filter((s) => state.tick - s.lastTick <= windowTicks);
     if (recent.length >= 2) {
@@ -754,23 +798,21 @@ export function stepInformerAndEavesdrop(state: GameState, dtMs: number, log?: L
         }
       }
       if (anyConvPair) {
-        const heardRates = recent
-          .filter((s) => {
-            const a = state.actors[s.actorId];
-            if (!a) return false;
-            const eff = Math.max(0, s.level - a.maskReduction) as 0 | 1 | 2 | 3;
-            const distTiles = Math.hypot(a.x - informer.x, a.y - informer.y) / TILE;
-            const hearRange = eff === 1 ? 1 : eff === 2 ? 3 : eff === 3 ? 8 : 0;
-            return eff > 0 && distTiles <= hearRange + 1e-6;
-          })
-          .map((s) => {
+        // T-045 #8: tầm nghe đọc bảng tai nghi phạm (`EARS.suspect`; M1 dùng cột lính tuần qua VOICE_EARS_M1_OVERRIDE).
+        const heard = recent.filter((s) => {
+          const a = state.actors[s.actorId];
+          return Boolean(a) && informerHears(state, informer, a, Math.max(0, s.level - a.maskReduction) as VoiceLevel);
+        });
+        const heardRates = heard.map((s) => {
             const a = state.actors[s.actorId];
             const eff = Math.max(0, s.level - a.maskReduction) as 0 | 1 | 2 | 3;
             return INFORMER_RULES.eavesdropPerSec[eff];
-          });
+        });
         if (heardRates.length > 0) {
           const maxRate = Math.max(...heardRates);
-          addEavesdrop(state, (maxRate * dtMs) / 1000, log);
+          const delta = (maxRate * dtMs) / 1000;
+          if (state.isM1) addEavesdrop(state, delta, log);
+          else addEavesdropFull(state, delta, heard.map((s) => state.actors[s.actorId]), log);
         }
       }
     }
@@ -909,8 +951,9 @@ function presentH3Actors(state: GameState): ActorId[] {
   return ACTOR_ORDER.filter((id) => !state.actors[id].inCellar && !state.actors[id].caughtNight30);
 }
 
+/** Phương án b mở khi nhóm có ≥ 1 manh mối (T-045: kể cả dòng của Út / dòng "đi về phía văn phòng" ĐÃ HIỆN), hoặc hắn đã lộ. */
 function canUnmaskInH3(state: GameState): boolean {
-  return !state.isM1 && (state.cluesRead.length > 0 || state.utRecognizedSuspect || state.flags.chi_diem_lo);
+  return !state.isM1 && (groupHasInformerClue(state) || state.flags.chi_diem_lo);
 }
 
 function resolveH3Votes(state: GameState, log?: LogFn): void {
@@ -963,7 +1006,8 @@ function resolveH3Votes(state: GameState, log?: LogFn): void {
   for (const id of present) {
     if (controllerOf(state, id) !== null) continue;
     let def: 'a' | 'b' | 'c' = H3_RULES.defaultInclination[id];
-    if (!state.isM1 && id === 'thay_khai' && canUnmaskInH3(state)) {
+    // D4: AI Khải chỉ dựa vào manh mối 1/2 (hoặc hắn đã lộ), không dựa vào dòng của Út hay dòng "đi về phía văn phòng".
+    if (!state.isM1 && id === 'thay_khai' && (groupHasReadClue(state) || state.flags.chi_diem_lo)) {
       def = 'b';
       accused[id] = state.chiDiemId;
     }
@@ -1038,8 +1082,8 @@ function resolveH3Votes(state: GameState, log?: LogFn): void {
     const pickedSusp = (Object.keys(suspCounts) as SuspectId[]).sort((x, y) => suspCounts[y] - suspCounts[x])[0];
     state.h3State.winningSuspect = pickedSusp;
     if (pickedSusp === state.chiDiemId) {
+      // T-045 #9 (D17): hắn còn đứng đó tới hết lật phiếu, rồi lính dẫn đi 3 s (`stepH3` → `beginInformerLedAway`).
       state.flags.chi_diem_lo = true;
-      state.enemies = state.enemies.filter((e) => !(e.kind === 'suspect' && e.suspectId === state.chiDiemId));
       state.meetingLogs.push(`H3 (19:00): Vạch mặt đúng ${SUSPECT_INFO[pickedSusp].name} — kẻ chỉ điểm bị chuyển đi!`);
       log?.(state, 'h3', `Kết quả H3: Vạch mặt đúng ${SUSPECT_INFO[pickedSusp].name}!`);
     } else {
@@ -1129,6 +1173,14 @@ export function stepH3(state: GameState, dtMs: number, log?: LogFn): void {
   }
 
   if (h3.phase === 'reveal' && h3.phaseTimerMs <= 0) {
+    // T-045 #9 (D17): kẻ thật đã lộ → giữ hàng thêm 3 s cho hoạt cảnh "Lính dẫn [Tên] đi.", rồi hắn rời bản đồ.
+    if (!state.isM1) {
+      if (beginInformerLedAway(state, log)) {
+        h3.phaseTimerMs = INFORMER_RULES.ledAwayMs;
+        return;
+      }
+      finishInformerLedAway(state);
+    }
     h3.phase = 'done';
     h3.active = false;
     state.h3Active = false;

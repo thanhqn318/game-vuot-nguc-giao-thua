@@ -24,15 +24,30 @@ import {
   validateGuestCommand,
 } from './index';
 import type { GuestCommandContext } from './index';
+import * as secrecy from './secrecyTests';
+import { cpuTimeMs, flagValue, wallClockMs } from '../sim/tools/cli';
+
+/**
+ * T-045 (theo quy ước `--shard` / `runLong` của T-062, docs/TECH.md §8.3.1):
+ *   (không có)  = ca nhanh (`npm test`, `npm run net:test`)
+ *   long        = chỉ ca dài (`npm run net:test:long`, và là một phần của `npm run sim:test:long` / `test:all`)
+ */
+const SHARD = flagValue('--shard');
+if (SHARD !== undefined && SHARD !== 'long') throw new Error(`net:test: không có phần "${SHARD}" (chỉ có "long").`);
+const RUN_FAST = SHARD === undefined;
+const startWallMs = wallClockMs();
+const startCpuMs = cpuTimeMs();
 
 let passed = 0;
 let failed = 0;
+const failedNames: string[] = [];
 
 function check(name: string, cond: boolean, detail = ''): void {
   if (cond) {
     passed++;
   } else {
     failed++;
+    failedNames.push(name);
     console.error(`FAIL [${name}]: ${detail}`);
   }
 }
@@ -58,7 +73,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 1. snapshot.ts: lọc bí mật + mã/giải nhị phân DataView (> 1024 B)
 // ============================================================================
-{
+if (RUN_FAST) {
   const state = createM1InitialState({
     seed: 2026,
     mainActor: 'ut_ren',
@@ -156,7 +171,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 2. prediction.ts: khớp SimSession, reconcile (<=2 / 2..16 / >16), nội suy 100ms
 // ============================================================================
-{
+if (RUN_FAST) {
   const params = makeOnlineParams();
   const hostSim = new SimSession(params);
   const clientCollisionState = cloneState(hostSim.state);
@@ -241,7 +256,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 3. peerSession.ts & protocol.ts: bảo mật debug, trễ >250ms, ?relay=1, 1-byte
 // ============================================================================
-{
+if (RUN_FAST) {
   check('NET-force-relay-query', shouldForceRelay('?relay=1') === true && shouldForceRelay('?foo=bar') === false);
   check('NET-shared-labor-2p', computeOnlineSharedLaborZone(['ut_ren', 'ti_sao']) === 'xuong');
 
@@ -299,7 +314,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 4. T-018: validateGuestCommand — ca âm (lỗi audit 2026-12-08 §4.1) + từng quy tắc
 // ============================================================================
-{
+if (RUN_FAST) {
   const params: NewGameParams = {
     seed: 2026,
     mainActor: 'ut_ren',
@@ -454,6 +469,8 @@ function makeOnlineParams(): NewGameParams {
   rejects('T018-ping-x-1e9', raw({ type: 'send_ping', kind: 'guard', x: 1e9, y: 10 }), 'bad_field');
   rejects('T018-ping-y-NaN', raw({ type: 'send_ping', kind: 'guard', x: 10, y: NaN }), 'bad_field');
   rejects('T018-mute-not-bool', raw({ type: 'toggle_mute', muted: 'true' }), 'bad_field');
+  // T-039 (D10): nhả Q — `cancel` chỉ nhận boolean.
+  rejects('T039-skill-release-cancel-not-bool', raw({ type: 'skill_release', cancel: 'yes' }), 'bad_field');
 
   // ---- Ca dương: mọi loại lệnh hợp lệ của khách đều qua (không chặn nhầm), trường giữ nguyên ----
   const stAll = cloneState(baseState);
@@ -462,6 +479,7 @@ function makeOnlineParams(): NewGameParams {
     switch_actor: { actorId: 'hai_lo' },
     ai_order: {},
     skill: {},
+    skill_release: { cancel: true },
     skip_phase: {},
     give_item: { targetActorId: 'hai_lo', bagIndex: 0 },
     handoff_bars: { targetActorId: 'hai_lo', storyItemId: 'ledger_1' },
@@ -524,7 +542,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 5. T-018: tích hợp PeerSession — lệnh độc không vào bản ghi, không treo host, log gộp
 // ============================================================================
-{
+if (RUN_FAST) {
   let fakeNow = 1_000_000;
   const rejectsSeen: string[] = [];
   const origWarn = console.warn;
@@ -664,7 +682,7 @@ function makeOnlineParams(): NewGameParams {
 // ============================================================================
 // 6. T-028: chia mảnh tin `rel` lớn (stage_save ~18 KB > MAX_DC_BYTES)
 // ============================================================================
-{
+if (RUN_FAST) {
   const maxDc = NET_CONFIG.MAX_DC_BYTES;
   const allFit = (packets: string[]): boolean => packets.every((p) => utf8ByteLength(p) <= maxDc);
   const noThrow = (fn: () => void): string => {
@@ -906,5 +924,30 @@ function makeOnlineParams(): NewGameParams {
   }
 }
 
-console.log(`net:test kết thúc — ĐẠT ${passed}/${passed + failed}, THẤT BẠI ${failed}`);
-if (failed > 0) throw new Error(`net:test có ${failed} kiểm thử thất bại.`);
+// ============================================================================
+// T-045 #2, #12: phép thử không phụ thuộc (bí mật trên mạng) — src/net/secrecyTests.ts
+// ============================================================================
+{
+  const before = passed + failed;
+  const t0 = wallClockMs();
+  try {
+    if (RUN_FAST) secrecy.run(check);
+    else secrecy.runLong(check);
+  } catch (err) {
+    check('suite-secrecyTests', false, `ném lỗi: ${String(err)}`);
+  }
+  console.log(`  [secrecyTests.ts${RUN_FAST ? '' : ' (dài)'}] ${secrecy.title} — ${passed + failed - before} ca, ${((wallClockMs() - t0) / 1000).toFixed(1)} s`);
+}
+
+if (RUN_FAST) await (await import('./audioMeshTests')).runAudioMeshTests(check); // T-029 lưới âm thanh (tech-lead)
+
+const netWallMs = wallClockMs() - startWallMs;
+const netCpuMs = cpuTimeMs() - startCpuMs;
+console.log(
+  `net:test${RUN_FAST ? '' : ' --shard long'} kết thúc — ĐẠT ${passed}/${passed + failed}, THẤT BẠI ${failed} ` +
+    `(${(netWallMs / 1000).toFixed(1)} s thật, ${(netCpuMs / 1000).toFixed(1)} s CPU)`
+);
+console.log(
+  `##SHARD ${JSON.stringify({ shard: SHARD ?? 'net', passed, failed, failedNames, wallMs: Math.round(netWallMs), cpuMs: Math.round(netCpuMs) })}`
+);
+if (failed > 0) throw new Error(`net:test có ${failed} kiểm thử thất bại: ${failedNames.slice(0, 10).join(', ')}`);
