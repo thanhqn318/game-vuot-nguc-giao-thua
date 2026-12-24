@@ -1,3 +1,5 @@
+// M1 songs (day28, night30) live here and must stay byte-identical: do not change the instruments,
+// renderSong or the DAY28 / NIGHT30 tables. M2 songs are in musicM2.mjs and reuse these exports.
 // Tiny tracker for the BGM loops. Patterns are written as text, 8 steps (eighth notes) per bar:
 //   note  = [ornament]<A-G>[#|b]<octave>[+/-cents]   e.g. "A4", "~Eb5", "^D5", "F4+20"
 //   "-"   = hold previous note        "."   = rest
@@ -9,7 +11,7 @@ import {
   noiseBurst, thump, reverb, midiToHz,
 } from './lib/dsp.mjs';
 
-const STEPS_PER_BAR = 8;
+export const STEPS_PER_BAR = 8;
 const PCS = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
 
 function parseNote(tok) {
@@ -55,7 +57,7 @@ function parseTrack(bars, nBars, stepSec, name) {
 // ---------------------------------------------------------------- instruments
 
 /** Sáo trúc: sine-ish body + breath noise, delayed vibrato, glides and Vietnamese ornaments. */
-function sao(e, r, { breath = 0.25 } = {}) {
+export function sao(e, r, { breath = 0.25 } = {}) {
   const rel = 0.16;
   const n = secToN(e.dur + rel);
   const out = new Float64Array(n);
@@ -86,7 +88,7 @@ function sao(e, r, { breath = 0.25 } = {}) {
 }
 
 /** Plucked string (đàn nguyệt-like): additive partials with frequency-dependent decay. */
-function pluck(e, r, { decay = 1.1, bright = 1, pos = 0.18, maxSec = 3 } = {}) {
+export function pluck(e, r, { decay = 1.1, bright = 1, pos = 0.18, maxSec = 3 } = {}) {
   const len = Math.min(maxSec, e.dur + 0.2);
   const n = secToN(len);
   const out = new Float64Array(n);
@@ -116,7 +118,7 @@ function pluck(e, r, { decay = 1.1, bright = 1, pos = 0.18, maxSec = 3 } = {}) {
 }
 
 /** Tremolo on one string (đàn rung): fast re-plucks that swell. */
-function trem(e, r) {
+export function trem(e, r) {
   const out = new Float64Array(secToN(e.dur + 0.3));
   const step = 1 / 11;
   let k = 0;
@@ -128,7 +130,7 @@ function trem(e, r) {
   return out;
 }
 
-function perc(e, r) {
+export function perc(e, r) {
   switch (e.tok) {
     case 'K': {
       const x = modal(0.15, [{ f: 820, tau: 0.05, amp: 1 }, { f: 1960, tau: 0.025, amp: 0.5 }]);
@@ -157,15 +159,17 @@ const INSTR = { sao, pluck, trem, perc };
 
 // ---------------------------------------------------------------- song renderer
 
-function renderSong(song) {
+export function renderSong(song) {
   const stepSec = 60 / song.bpm / 2;
   const L = song.bars * STEPS_PER_BAR * stepSec;
   const out = buf(L);
   const r = rng(song.seed);
   for (const tr of song.tracks) {
     const evs = parseTrack(tr.bars, song.bars, stepSec, `${song.name}/${tr.name}`);
+    // tr.inst: name in INSTR, or (M2) an instrument function from another module (musicM2.mjs).
+    const inst = typeof tr.inst === 'function' ? tr.inst : INSTR[tr.inst];
     for (const e of evs) {
-      const x = INSTR[tr.inst](e, r, tr.opts ?? {});
+      const x = inst(e, r, tr.opts ?? {});
       mix(out, x, Math.round(e.start * SR), tr.gain * randIn(r, 0.92, 1), true);
     }
   }
@@ -174,7 +178,7 @@ function renderSong(song) {
 }
 
 /** Continuous drone whose frequency is snapped so it completes whole cycles in the loop. */
-function drone(out, L, hz, gain, ampAt) {
+export function drone(out, L, hz, gain, ampAt) {
   const f = Math.round(hz * L) / L;
   const x = new Float64Array(out.length);
   for (let k = 1; k <= 8; k++) {

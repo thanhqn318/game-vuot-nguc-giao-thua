@@ -166,7 +166,13 @@ export interface SuspectReportState {
 
 export interface KnockTap {
   kind: '.' | '-' | '?';
+  /** Tick NHẢ phím của tiếng này. */
   atTick: number;
+  /**
+   * T-032: nhân vật đã gõ tiếng này. Bộ đệm chờ chốt từ là RIÊNG từng nhân vật (lọc `taps` theo `by`).
+   * Vắng chỉ ở bản lưu trước T-032 — coi là một người gõ "không rõ" (chốt theo đồng hồ, ghi cho người ở góc gõ).
+   */
+  by?: ActorId;
 }
 
 export interface KnockWordEntry {
@@ -186,8 +192,13 @@ export interface KnockWordEntry {
 }
 
 export interface KnockState {
+  /**
+   * Tiếng gõ tay đang chờ chốt thành từ, của MỌI nhân vật (T-032: mỗi tiếng ghi `by`). Từ của mỗi người chốt
+   * theo đồng hồ ngắt từ của chính người đó (im ≥ wordBreakMs tính từ `atTick` tiếng cuối của họ, hoặc đủ 3 tiếng),
+   * nên hai người gõ xen kẽ ở hai góc không cắt, không trộn từ của nhau (GDD §5.5).
+   */
   taps: KnockTap[];
-  /** Tick NHẢ phím của tiếng gõ tay gần nhất (mốc đo im lặng ngắt từ/hết câu). */
+  /** Tick NHẢ phím của tiếng gõ tay gần nhất của BẤT KỲ ai (mốc đo im lặng hết câu). */
   lastTapTick: number;
   /**
    * T-030/T-031: tick mỗi NHÂN VẬT bấm xuống (lệnh `knock_press`) mà chưa nhả — riêng từng nhân vật để hai
@@ -195,8 +206,6 @@ export interface KnockState {
    * hết câu. Tùy chọn (vắng mặt khi không ai giữ) để hash các ván cũ không đổi.
    */
   pressTicks?: Partial<Record<ActorId, number>>;
-  /** T-031: nhân vật đã gõ các tiếng đang chờ trong `taps` — từ chốt sau được ghi cho đúng người này. */
-  tapsBy?: ActorId;
   /** T-030: đang trong một câu gõ tay (đã chốt ≥ 1 từ, chưa im ≥ sentenceBreakMs). Vắng mặt = không. */
   sentenceOpen?: boolean;
   recentWords: KnockWordEntry[];

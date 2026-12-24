@@ -107,8 +107,14 @@ export class SimSession {
 /**
  * Phát lại bản ghi KHÔNG cần Phaser (chạy trong trình duyệt hoặc bất kỳ JS runtime nào).
  * `untilTick` mặc định = rec.ticks. Trả về trạng thái cuối + hash để so với rec.finalHash.
+ * `onTick` (T-035, tùy chọn): gọi sau mỗi tick với trạng thái hiện tại — để kiểm `expect.at` của replay vàng.
+ * Chỉ ĐỌC trạng thái trong `onTick`; sửa vào là làm hỏng phép so hash.
  */
-export function replayRecording(rec: Recording, untilTick = rec.ticks): { state: GameState; hash: string; matches: boolean } {
+export function replayRecording(
+  rec: Recording,
+  untilTick = rec.ticks,
+  onTick?: (state: GameState) => void
+): { state: GameState; hash: string; matches: boolean } {
   const state = createInitialState(rec.params);
   const byTick = new Map<number, Command[]>();
   for (const c of rec.commands) {
@@ -118,6 +124,7 @@ export function replayRecording(rec: Recording, untilTick = rec.ticks): { state:
   }
   while (state.tick < untilTick) {
     stepSimulation(state, byTick.get(state.tick + 1) ?? []);
+    onTick?.(state);
   }
   const hash = stateHash(state);
   return { state, hash, matches: untilTick === rec.ticks && hash === rec.finalHash };

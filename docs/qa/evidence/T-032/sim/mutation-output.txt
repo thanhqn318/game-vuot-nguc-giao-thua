@@ -1,0 +1,11 @@
+# Đột biến N1: knockKeys.ts dòng 128-131 trả về logic cũ (mở khóa khi held.interact=false) — chạy sim:test trên bản chép nháp
+FAIL [T032-switch-holding-E-no-auto-interact]: board=true knocked=true switched=true autoBusy=true noAuto=false repress=false cmds=2:input(-) 4:knock_press 6:knock_tap 7:knock_press 9:knock_cancel 9:switch_actor 10:input(E) 50:input(-) 52:input(E) 54:input(-)
+sim:test kết thúc — ĐẠT 142/143, THẤT BẠI 1
+
+# Đột biến N2: flushPendingWord gom MỌI tiếng chờ (bộ đệm chung như T-031)
+FAIL [T031-online-press-per-actor]: both=true p2held=true p1=["ti_sao:."] entries=["ti_sao:.","ut_ren:-."]
+FAIL [T032-flush-own-buffer-only]: afterOther=2 pending=. entries=["ti_sao:.","ut_ren:-.","ti_sao:.-"]
+FAIL [T032-online-interleave-no-cut]: mid=0 p1=. p2=. entries=["ut_ren:..-"] word=undefined
+FAIL [T032-online-interleave-per-tap]: mid=0 entries=["ti_sao:..-."] words=["?"]
+FAIL [T032-online-three-taps-own-word]: after3=["ti_sao:...."] p2Left= final=["ti_sao:...."]
+sim:test kết thúc — ĐẠT 138/143, THẤT BẠI 5

@@ -1,0 +1,247 @@
+{
+  "texture": "tiles-prison",
+  "frameWidth": 16,
+  "frameHeight": 16,
+  "frames": {
+    "floor": 0,
+    "yard": 1,
+    "wall": 2,
+    "bars": 3,
+    "door_wood": 4,
+    "door_iron": 5,
+    "vent": 6,
+    "crate": 7,
+    "wall_low": 8,
+    "wall_top": 9,
+    "floor_shadow": 10,
+    "floor_b": 11,
+    "yard_b": 12,
+    "table": 13,
+    "mat": 14,
+    "cell_dark": 15,
+    "sand": 16,
+    "sand_b": 17,
+    "sand_shore": 18,
+    "water_0": 19,
+    "water_1": 20,
+    "water_2": 21,
+    "water_3": 22,
+    "water_shore_0": 23,
+    "water_shore_1": 24,
+    "water_shore_2": 25,
+    "water_shore_3": 26,
+    "casuarina_cut_a": 27,
+    "casuarina_cut_b": 28,
+    "casuarina_cut_c": 29,
+    "casuarina_tall": 30,
+    "pandanus": 31,
+    "bang": 32,
+    "guard_hut": 33,
+    "searchlight_on": 34,
+    "searchlight_off": 35,
+    "roof_h": 36,
+    "roof_v": 37,
+    "roof_drop": 38,
+    "shrine_tl": 39,
+    "shrine_tr": 40,
+    "shrine_bl": 41,
+    "shrine_br": 42,
+    "rock_mound": 43,
+    "vent_boarded": 44,
+    "wall_hook": 45,
+    "wall_hook_rope": 46,
+    "gate_pillar": 47,
+    "casuarina_cut_a_top": 48,
+    "casuarina_cut_b_top": 49,
+    "casuarina_cut_c_top": 50,
+    "casuarina_tall_top": 51,
+    "casuarina_tall_crown": 52,
+    "pandanus_top": 53,
+    "bang_top": 54,
+    "coracle": 55,
+    "boat_light_a": 56,
+    "boat_light_b": 57,
+    "boat_light_off": 58
+  },
+  "overlayFrames": [
+    "casuarina_cut_a_top",
+    "casuarina_cut_b_top",
+    "casuarina_cut_c_top",
+    "casuarina_tall_top",
+    "casuarina_tall_crown",
+    "pandanus_top",
+    "bang_top",
+    "coracle",
+    "boat_light_a",
+    "boat_light_b",
+    "boat_light_off"
+  ],
+  "animations": {
+    "water": [
+      "water_0",
+      "water_1",
+      "water_2",
+      "water_3"
+    ],
+    "water_shore": [
+      "water_shore_0",
+      "water_shore_1",
+      "water_shore_2",
+      "water_shore_3"
+    ],
+    "boat_light": [
+      "boat_light_a",
+      "boat_light_b"
+    ]
+  },
+  "full": {
+    "placements": {
+      "16,3": "casuarina_cut_a",
+      "19,3": "casuarina_cut_b",
+      "7,3": "casuarina_cut_c",
+      "34,3": "casuarina_tall",
+      "11,4": "pandanus",
+      "3,4": "bang",
+      "13,3": "shrine_tl",
+      "14,3": "shrine_tr",
+      "13,4": "shrine_bl",
+      "14,4": "shrine_br",
+      "27,4": "rock_mound",
+      "22,7": "searchlight_on",
+      "31,7": "gate_pillar",
+      "31,8": "guard_hut",
+      "45,8": "wall_hook",
+      "19,20": "roof_drop"
+    },
+    "overlays": {
+      "16,2": "casuarina_cut_a_top",
+      "19,2": "casuarina_cut_b_top",
+      "7,2": "casuarina_cut_c_top",
+      "34,2": "casuarina_tall_top",
+      "34,1": "casuarina_tall_crown",
+      "11,3": "pandanus_top",
+      "3,3": "bang_top"
+    },
+    "regions": [
+      {
+        "note": "Biển hàng 0",
+        "rect": {
+          "x": 0,
+          "y": 0,
+          "w": 80,
+          "h": 1
+        },
+        "chars": " ",
+        "frame": "water_0",
+        "animate": "water_0..water_3"
+      },
+      {
+        "note": "Biển hàng 1 trên bãi (sóng vỗ)",
+        "rect": {
+          "x": 0,
+          "y": 1,
+          "w": 47,
+          "h": 1
+        },
+        "chars": " ",
+        "frame": "water_shore_0",
+        "animate": "water_shore_0..water_shore_3"
+      },
+      {
+        "note": "Biển hàng 1 ngoài bãi",
+        "rect": {
+          "x": 47,
+          "y": 1,
+          "w": 33,
+          "h": 1
+        },
+        "chars": " ",
+        "frame": "water_0",
+        "animate": "water_0..water_3"
+      },
+      {
+        "note": "Cát ướt mép nước",
+        "rect": {
+          "x": 1,
+          "y": 2,
+          "w": 45,
+          "h": 1
+        },
+        "chars": ",",
+        "frame": "sand_shore"
+      },
+      {
+        "note": "Cát bãi lạch (xen sand/sand_b theo (x*7+y*3)%5==0 → sand_b)",
+        "rect": {
+          "x": 1,
+          "y": 3,
+          "w": 45,
+          "h": 5
+        },
+        "chars": ",",
+        "frame": "sand"
+      },
+      {
+        "note": "Mái thấp",
+        "rect": {
+          "x": 16,
+          "y": 14,
+          "w": 3,
+          "h": 7
+        },
+        "chars": ".",
+        "frame": "roof_h"
+      },
+      {
+        "note": "Mái xưởng",
+        "rect": {
+          "x": 41,
+          "y": 9,
+          "w": 5,
+          "h": 4
+        },
+        "chars": ".",
+        "frame": "roof_v"
+      }
+    ],
+    "night30": {
+      "9,13": "vent_boarded"
+    },
+    "stateFrames": {
+      "45,8": {
+        "normal": "wall_hook",
+        "grappled": "wall_hook_rope",
+        "note": "grappled = đã móc dây (duong_ra === 'mai')"
+      },
+      "22,7": {
+        "normal": "searchlight_on",
+        "off": "searchlight_off",
+        "note": "off = đèn pha không chạy (nếu có)"
+      }
+    },
+    "props": [
+      {
+        "key": "coracle",
+        "at": {
+          "x": 8,
+          "y": 2
+        },
+        "depth": 8,
+        "when": "Đêm 30 từ 0:00 (night30.boatArriveSec) tới khi thúng rời",
+        "note": "cạnh gốc #3 (7,3), phía nước"
+      },
+      {
+        "key": "boat_light_a",
+        "alt": "boat_light_b",
+        "off": "boat_light_off",
+        "at": {
+          "x": 40,
+          "y": 0
+        },
+        "depth": 2,
+        "fps": 3,
+        "when": "Đêm 30 trước 0:00; khung off khi báo động trước 0:00 (D5)"
+      }
+    ]
+  }
+}

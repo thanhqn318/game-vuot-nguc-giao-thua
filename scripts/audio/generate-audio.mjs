@@ -7,7 +7,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SR, fadeEdges, removeDC, normalizePeak, assertFinite } from './lib/dsp.mjs';
 import { writeWav } from './lib/wav.mjs';
-import { AUDIO } from './manifest.mjs';
+import { AUDIO, loadGroupOf } from './manifest.mjs';
 import { verifyAll } from './verify-audio.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -40,5 +40,21 @@ if (!only.length) {
 }
 
 console.log(`Generated ${todo.length} file(s) in public/assets/audio/`);
+
+// T-055: small index for the code (keys, loop flag, length, load group). Always rebuilt from the manifest
+// and the WAV headers on disk, so a partial run still writes a complete index.
+const index = AUDIO.filter((a) => fs.existsSync(path.join(OUT, `${a.key}.wav`))).map((a) => {
+  const bytes = fs.statSync(path.join(OUT, `${a.key}.wav`)).size;
+  return {
+    key: a.key,
+    file: `${a.key}.wav`,
+    loop: Boolean(a.loop),
+    durationSec: Math.round(((bytes - 44) / 2 / SR) * 1000) / 1000,
+    load: loadGroupOf(a.key),
+    milestone: a.m2 ? 'M2' : 'M1',
+  };
+});
+fs.writeFileSync(path.join(OUT, 'manifest.json'), JSON.stringify({ generatedBy: 'scripts/audio/generate-audio.mjs', format: 'wav pcm16 mono 22050', sounds: index }, null, 1) + '\n');
+console.log(`Wrote public/assets/audio/manifest.json (${index.length} keys)`);
 const ok = verifyAll(OUT);
 if (!ok) process.exitCode = 1;

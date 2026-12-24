@@ -9,6 +9,7 @@ import { Canvas, spriteToCanvas, hexToRgb } from './png.mjs';
 import { CHARS, HEX, PALETTE } from './palette.mjs';
 import { buildSheet, CHARACTERS, FW, FH } from './m1-chars.mjs';
 import { drawText, measure } from './font-vn.mjs';
+import { buildM2Tiles } from './m2-tiles.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = path.join(ROOT, 'public', 'assets');
@@ -242,10 +243,14 @@ function buildTileset() {
   for (let x = 0; x < 16; x++) { dark.set(x, 7, rgb('stoneDark')); dark.set((x + 8) % 16, 15, rgb('stoneDark')); }
   for (let y = 0; y < 7; y++) { dark.set(15, y, rgb('stoneDark')); dark.set(7, y + 8, rgb('stoneDark')); }
   tiles.push(dark);
+  // M2 (T-054): appended AFTER frame 15 so M1 frame indices never move. Definitions: scripts/art/m2-tiles.mjs.
+  const m1Count = tiles.length;
+  for (const t of buildM2Tiles()) tiles.push(t.canvas);
   const sheet = new Canvas(16 * tiles.length, 16);
   tiles.forEach((t, i) => sheet.blit(t, i * 16, 0));
-  return { sheet, count: tiles.length };
+  return { sheet, count: tiles.length, m1Count };
 }
+export { buildTileset };
 
 const PAL_RGB = PALETTE.map(([, , hex]) => hexToRgb(hex));
 function quantise(c) {
@@ -572,8 +577,9 @@ function main() {
   scenePv.scaled(3).save(path.join(PREVIEW, 'm1-scene.png'));
 
   // ---- preview 3: tiles + HUD pieces (x4 native) and colour-blind check
-  const ui = new Canvas(Math.max(16 * tiles.count, RING_W * RING_FRAMES.length, 16 * lamp.frames) + 8, 132, rgb('paper'));
-  ui.blit(tiles.sheet, 4, 4);
+  // M1 preview shows only the 16 M1 frames (M2 frames: docs/preview/m2-tiles.png via generate-m2-tiles.mjs)
+  const ui = new Canvas(Math.max(16 * tiles.m1Count, RING_W * RING_FRAMES.length, 16 * lamp.frames) + 8, 132, rgb('paper'));
+  ui.blit(sub(tiles.sheet, 0, 0, 16 * tiles.m1Count, 16), 4, 4);
   ui.blit(lamp.sheet, 4, 26);
   ui.blit(ring.sheet, 4, 54);
   const pvLamp = [[0], [1], [2], [2, 'red'], [0], [3, 'gold'], [3, 'gold'], [3, 'gold'], [3]];
@@ -623,7 +629,7 @@ function main() {
   hud.save(path.join(PREVIEW, 'm1-hud-1x.png'));
 
   console.log('sprites:', keys.map((k) => `${k}(${animsJson[k].frames})`).join(' '));
-  console.log(`tiles: ${tiles.count} · oil-lamp: ${lamp.frames} · lamp-ring: ${ring.frames} · mask-badge: 2 · zone-icons: 3`);
+  console.log(`tiles: ${tiles.count} (M1 ${tiles.m1Count} + M2 ${tiles.count - tiles.m1Count}) · oil-lamp: ${lamp.frames} · lamp-ring: ${ring.frames} · mask-badge: 2 · zone-icons: 3`);
 }
 function sub(src, x0, y0, w, h) {
   const c = new Canvas(w, h);
@@ -631,4 +637,12 @@ function sub(src, x0, y0, w, h) {
   return c;
 }
 
-main();
+// Run only when executed directly (generate-m2-tiles.mjs imports buildTileset without side effects).
+const isMain = process.argv[1] && path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+if (isMain) {
+  main();
+  // `npm run assets` runs only this file → chain the later scripts so it always yields the FULL set:
+  // generate-m1-extra rewrites ui/mask-badge.png with the 3rd frame "che −3" (this file only draws 2),
+  // generate-m2-tiles writes tiles/prison-frames.json + docs/preview/m2-tiles.png. No top-level await (import cycle).
+  import('./generate-m1-extra.mjs').then(() => import('./generate-m2-tiles.mjs')).catch((e) => { console.error(e); process.exitCode = 1; });
+}

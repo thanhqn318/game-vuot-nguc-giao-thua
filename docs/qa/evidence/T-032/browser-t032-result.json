@@ -1,0 +1,37 @@
+{
+ "n1": {
+  "errors": [],
+  "actorAfterSwitch": "hai_lo",
+  "haiLoBusyWhileHeld": null,
+  "stashLogWhileHeld": [],
+  "haiLoBagAfterRepress": [
+   "file"
+  ],
+  "logsEnd": [
+   "debug:set_clock",
+   "debug:teleport",
+   "debug:teleport",
+   "knock:Gõ (Út Rèn): ?",
+   "knock:Gõ tường: hết câu.",
+   "stash:Chú Hai Lò lấy Dũa từ chỗ giấu."
+  ],
+  "cmds": [
+   "36:debug",
+   "42:debug",
+   "42:debug",
+   "62:knock_press",
+   "64:knock_tap",
+   "67:knock_press",
+   "71:knock_cancel",
+   "71:switch_actor",
+   "136:input:interact"
+  ],
+  "switchTick": 71,
+  "firstInteractTickAfterSwitch": 136,
+  "pass": true
+ },
+ "label": {
+  "errors": [],
+  "w3Stage": "not_started"
+ }
+}

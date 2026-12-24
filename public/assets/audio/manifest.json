@@ -1,0 +1,542 @@
+{
+ "generatedBy": "scripts/audio/generate-audio.mjs",
+ "format": "wav pcm16 mono 22050",
+ "sounds": [
+  {
+   "key": "sfx-gong",
+   "file": "sfx-gong.wav",
+   "loop": false,
+   "durationSec": 1.4,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-gong_rollcall",
+   "file": "sfx-gong_rollcall.wav",
+   "loop": false,
+   "durationSec": 3.4,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-gong_meal",
+   "file": "sfx-gong_meal.wav",
+   "loop": false,
+   "durationSec": 2.4,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-gong_alarm",
+   "file": "sfx-gong_alarm.wav",
+   "loop": true,
+   "durationSec": 1.6,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-gong_test",
+   "file": "sfx-gong_test.wav",
+   "loop": false,
+   "durationSec": 2,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_wood",
+   "file": "sfx-knock_wood.wav",
+   "loop": false,
+   "durationSec": 0.16,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_wood_long",
+   "file": "sfx-knock_wood_long.wav",
+   "loop": false,
+   "durationSec": 0.48,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_stone",
+   "file": "sfx-knock_stone.wav",
+   "loop": false,
+   "durationSec": 0.16,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_stone_long",
+   "file": "sfx-knock_stone_long.wav",
+   "loop": false,
+   "durationSec": 0.48,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_iron",
+   "file": "sfx-knock_iron.wav",
+   "loop": false,
+   "durationSec": 0.16,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_iron_long",
+   "file": "sfx-knock_iron_long.wav",
+   "loop": false,
+   "durationSec": 0.48,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_bowl",
+   "file": "sfx-knock_bowl.wav",
+   "loop": false,
+   "durationSec": 0.16,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_bowl_long",
+   "file": "sfx-knock_bowl_long.wav",
+   "loop": false,
+   "durationSec": 0.48,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_cellar",
+   "file": "sfx-knock_cellar.wav",
+   "loop": false,
+   "durationSec": 0.24,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-knock_cellar_long",
+   "file": "sfx-knock_cellar_long.wav",
+   "loop": false,
+   "durationSec": 0.56,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-file",
+   "file": "sfx-file.wav",
+   "loop": false,
+   "durationSec": 0.5,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-file_loop",
+   "file": "sfx-file_loop.wav",
+   "loop": true,
+   "durationSec": 2,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-match",
+   "file": "sfx-match.wav",
+   "loop": false,
+   "durationSec": 0.6,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-firecracker",
+   "file": "sfx-firecracker.wav",
+   "loop": false,
+   "durationSec": 0.435,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-firecracker_string",
+   "file": "sfx-firecracker_string.wav",
+   "loop": false,
+   "durationSec": 4,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-firecracker_continuous",
+   "file": "sfx-firecracker_continuous.wav",
+   "loop": true,
+   "durationSec": 6,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-firecracker_sparse",
+   "file": "sfx-firecracker_sparse.wav",
+   "loop": true,
+   "durationSec": 5,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-hammer",
+   "file": "sfx-hammer.wav",
+   "loop": false,
+   "durationSec": 0.6,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-forge_loop",
+   "file": "sfx-forge_loop.wav",
+   "loop": true,
+   "durationSec": 4.8,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-dishes",
+   "file": "sfx-dishes.wav",
+   "loop": false,
+   "durationSec": 0.32,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-canteen_loop",
+   "file": "sfx-canteen_loop.wav",
+   "loop": true,
+   "durationSec": 6,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-ping",
+   "file": "sfx-ping.wav",
+   "loop": false,
+   "durationSec": 0.11,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-alert",
+   "file": "sfx-alert.wav",
+   "loop": false,
+   "durationSec": 0.32,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-guard_question",
+   "file": "sfx-guard_question.wav",
+   "loop": false,
+   "durationSec": 0.28,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-rustle",
+   "file": "sfx-rustle.wav",
+   "loop": false,
+   "durationSec": 0.5,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-waves_loop",
+   "file": "sfx-waves_loop.wav",
+   "loop": true,
+   "durationSec": 10,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "bgm-day28",
+   "file": "bgm-day28.wav",
+   "loop": true,
+   "durationSec": 40,
+   "load": "boot",
+   "milestone": "M1"
+  },
+  {
+   "key": "bgm-night30",
+   "file": "bgm-night30.wav",
+   "loop": true,
+   "durationSec": 32,
+   "load": "night30",
+   "milestone": "M1"
+  },
+  {
+   "key": "sfx-guard_steps",
+   "file": "sfx-guard_steps.wav",
+   "loop": false,
+   "durationSec": 2,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-lamp_sweep",
+   "file": "sfx-lamp_sweep.wav",
+   "loop": false,
+   "durationSec": 3,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-night_cell_loop",
+   "file": "sfx-night_cell_loop.wav",
+   "loop": true,
+   "durationSec": 12,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-kitchen_fire_loop",
+   "file": "sfx-kitchen_fire_loop.wav",
+   "loop": true,
+   "durationSec": 6,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-infirmary_loop",
+   "file": "sfx-infirmary_loop.wav",
+   "loop": true,
+   "durationSec": 6,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-medicine",
+   "file": "sfx-medicine.wav",
+   "loop": false,
+   "durationSec": 0.5,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-rummage_jar",
+   "file": "sfx-rummage_jar.wav",
+   "loop": false,
+   "durationSec": 2.4,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-rummage_sack",
+   "file": "sfx-rummage_sack.wav",
+   "loop": false,
+   "durationSec": 2.4,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-rummage_beam",
+   "file": "sfx-rummage_beam.wav",
+   "loop": false,
+   "durationSec": 2.4,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-unwrap_banh",
+   "file": "sfx-unwrap_banh.wav",
+   "loop": false,
+   "durationSec": 2,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-whistle",
+   "file": "sfx-whistle.wav",
+   "loop": false,
+   "durationSec": 0.66,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-searchlight_loop",
+   "file": "sfx-searchlight_loop.wav",
+   "loop": true,
+   "durationSec": 4,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-wind_roof_loop",
+   "file": "sfx-wind_roof_loop.wav",
+   "loop": true,
+   "durationSec": 10,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-lockpick_loop",
+   "file": "sfx-lockpick_loop.wav",
+   "loop": true,
+   "durationSec": 2,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-unlock",
+   "file": "sfx-unlock.wav",
+   "loop": false,
+   "durationSec": 0.45,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-lift_bar_loop",
+   "file": "sfx-lift_bar_loop.wav",
+   "loop": true,
+   "durationSec": 1.5,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-lift_bar_done",
+   "file": "sfx-lift_bar_done.wav",
+   "loop": false,
+   "durationSec": 0.85,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-climb",
+   "file": "sfx-climb.wav",
+   "loop": false,
+   "durationSec": 1.5,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-takedown",
+   "file": "sfx-takedown.wav",
+   "loop": false,
+   "durationSec": 0.9,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-gate_open",
+   "file": "sfx-gate_open.wav",
+   "loop": false,
+   "durationSec": 1.8,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-gate_close",
+   "file": "sfx-gate_close.wav",
+   "loop": false,
+   "durationSec": 1.1,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-grapple",
+   "file": "sfx-grapple.wav",
+   "loop": false,
+   "durationSec": 2,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-rope_descend",
+   "file": "sfx-rope_descend.wav",
+   "loop": false,
+   "durationSec": 3,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-oars_loop",
+   "file": "sfx-oars_loop.wav",
+   "loop": true,
+   "durationSec": 4,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-coracle_board",
+   "file": "sfx-coracle_board.wav",
+   "loop": false,
+   "durationSec": 2,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-lapping_loop",
+   "file": "sfx-lapping_loop.wav",
+   "loop": true,
+   "durationSec": 8,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-cai_hua_steps_loop",
+   "file": "sfx-cai_hua_steps_loop.wav",
+   "loop": true,
+   "durationSec": 2.4,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-temple_bell",
+   "file": "sfx-temple_bell.wav",
+   "loop": false,
+   "durationSec": 7,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-sting_ambush",
+   "file": "sfx-sting_ambush.wav",
+   "loop": false,
+   "durationSec": 3.6,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "sfx-sting_boat_gone",
+   "file": "sfx-sting_boat_gone.wav",
+   "loop": false,
+   "durationSec": 4.6,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "bgm-day27",
+   "file": "bgm-day27.wav",
+   "loop": true,
+   "durationSec": 36.364,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "bgm-day29",
+   "file": "bgm-day29.wav",
+   "loop": true,
+   "durationSec": 36,
+   "load": "boot",
+   "milestone": "M2"
+  },
+  {
+   "key": "bgm-night30_late",
+   "file": "bgm-night30_late.wav",
+   "loop": true,
+   "durationSec": 30,
+   "load": "night30",
+   "milestone": "M2"
+  },
+  {
+   "key": "bgm-ending",
+   "file": "bgm-ending.wav",
+   "loop": true,
+   "durationSec": 30,
+   "load": "ending",
+   "milestone": "M2"
+  }
+ ]
+}

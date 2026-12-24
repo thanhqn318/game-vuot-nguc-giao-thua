@@ -45,7 +45,8 @@ Quy định mới: mọi bằng chứng QA phải nằm trong `docs/qa/evidence/
 | T-029 | Giọng giữa hai khách: hiện chỉ nối khách ↔ chủ phòng; làm lưới đầy đủ trước khi thử từ 3 người (không chặn T-012 đợt 2 vì chỉ 2 người) | tech-lead + gameplay-programmer | M | `todo` |
 | T-030 | Lỗi nhỏ sau QA (`docs/qa/T-017-T-024.md`): **Q1** gõ nhiều từ mất khoảng nghỉ giữa từ (`knockSchedule.ts:19`) — ảnh hưởng giải mã gõ bằng tai, **phải xong trước T-012** · Q2 câu báo lỗi mic đè mép HUD (`UiScene.ts:485`) · Q3 dòng "gõ gần đây" bị che (`t006Panels.ts:341`) · G1 nhịp bước trùng từ "Ai" (`puzzles.ts:61`) · G2 "Để sau" mà nhãn vẫn "Bấm bật Mic" · G3 lỗi mic lạ hiện tiếng Anh · G4 nhãn tiêu đề ghi "2 nhân vật" | gameplay-programmer (+ game-designer cho G1) | S | **done** — QA `docs/qa/T-030.md`; thêm: nhịp phát lại 300/650/1200/2400, nhịp bước mới, gõ bằng giữ E/A, ngắt từ chỉ tính lúc im, tắt dần tiếng gõ |
 | T-031 | Lỗi nhỏ sau QA T-030: **L2** giữ E rồi đi khỏi góc gõ → `pressTick` không xóa, đồng hồ ngắt từ đứng 4 s, tiếng gõ có thể ghi nhầm cho Hai Lò (`storyEvents.ts:337,400`) — **nên xong trước T-012** · L1 dòng nhắc bàn gõ nói E bắt đầu W3 nhưng E lại gõ (`t006Panels.ts:382`, `WorldScene.ts:486`, `interact.ts:719`) · L3 lời trong game còn tả nhịp bước cũ (`puzzles.ts:54`, `storyM1.ts:16`, `storyFull.ts:22,25`) · GDD dòng ~1357 còn số nhịp cũ · `pressTick` dùng chung cho mọi người chơi khi online | gameplay-programmer (L1, L2) + narrative-writer (L3) + game-designer (GDD) | S | **done** — QA `docs/qa/T-031.md` |
-| T-032 | Lỗi sau QA T-031: **N1** giữ E ở góc gõ rồi đổi sang nhân vật khác → nhân vật mới tự tương tác (vd Hai Lò tự lấy Dũa), `WorldScene.ts:573,613` — ảnh hưởng chơi đơn, **xong trước T-012 đợt 1** · **N2** online: người này đang gõ dở mà người khác gõ ở góc khác thì từ bị cắt (bộ đệm `taps` dùng chung, `storyEvents.ts:508`) — trái GDD §5.5, **xong trước T-012 đợt 2** · nền nhãn `[E]` hẹp hơn chữ | gameplay-programmer | S | `todo` |
+| T-032 | Lỗi sau QA T-031: **N1** giữ E ở góc gõ rồi đổi sang nhân vật khác → nhân vật mới tự tương tác (vd Hai Lò tự lấy Dũa), `WorldScene.ts:573,613` — ảnh hưởng chơi đơn, **xong trước T-012 đợt 1** · **N2** online: người này đang gõ dở mà người khác gõ ở góc khác thì từ bị cắt (bộ đệm `taps` dùng chung, `storyEvents.ts:508`) — trái GDD §5.5, **xong trước T-012 đợt 2** · nền nhãn `[E]` hẹp hơn chữ | gameplay-programmer | S | **done** — QA `docs/qa/T-032.md` ("Chốt từ" chỉ chốt từ người bấm) |
+| T-061 | Góp ý sau QA T-032: G1 đồng hồ "hết câu" dùng chung khi online, GDD §5.5 ghi riêng → chọn sửa GDD hay code; G2 đang giữ E mà bấm phím nhân vật đang cầm/không cầm được thì hủy cú gõ (hiếm, an toàn); G3 phông thiếu "↔" (`levelsM1.ts:97` nhãn ô phát cơm); designer thêm nửa câu về nút "Chốt từ" vào §5.5 | game-designer + gameplay-programmer + pixel-artist | XS | `todo` |
 
 Ghi chú T-022 (`done` 2026-12-11): `TECH.md` viết lại theo code thật; `npm test`, `net:test`, `ws:test`, `lan`, `lan:signal`; Node < 20 báo lỗi rõ. Buổi thử LAN: **không bật `?relay=1`/"chỉ qua chuyển tiếp"** (chưa có TURN). Hướng dẫn cho chủ dự án ở `TECH.md` §10.6.
 
@@ -88,11 +89,50 @@ Chuyển số liệu/đáp án/lời thoại viết cứng sang `src/data` (vd W
 
 ## M2 — Nội dung đủ · M3 — Hoàn thiện
 
-**Trạng thái: `nháp`, ĐÓNG BĂNG** (kiểm toán 2026-12-08). Gemini làm M2/M3 trước khi qua cổng T-012, trái GDD §13 và `CLAUDE.md`. Giữ code, không làm thêm, không tính là xong cho tới khi M1a/M1b qua cổng vui. Nếu T-012 trượt (a) hoặc V1 → quay lại thiết kế.
+**Trạng thái M2: MỞ BĂNG theo quyết định chủ dự án (2026-12-23)**, trước khi có kết quả T-012 — chủ dự án chấp nhận rủi ro phải làm lại nếu thử người thật cho thấy vòng chơi chính chưa vui. T-012 vẫn khuyến nghị chạy càng sớm càng tốt; nếu trượt (a) hoặc V1 thì dừng M2, quay lại thiết kế. M3 vẫn `nháp`, đóng băng.
+Quy trình M2: game-designer rà spec `M2-noi-dung-day-du.md` + chia `T-0xx` có tiêu chí → design-critic duyệt → sản xuất từng việc (spec → asset/dữ liệu → code → QA). Code M2 nháp của Gemini chỉ là điểm xuất phát, không tính là xong.
+3 đề xuất cắt — **chủ dự án quyết 2026-12-24: GIỮ đường đêm B và lỗ rào phía chợ (làm trong M2); CẮT "điện thoại chơi online" khỏi M2** (điện thoại chơi đơn T-053 vẫn theo kế hoạch, trượt sang M3 đầu tiên nếu chậm).
+
+(Ghi chú cũ, kiểm toán 2026-12-08:) Gemini làm M2/M3 trước khi qua cổng T-012, trái GDD §13 và `CLAUDE.md`.
 
 Lỗi M2 đã biết (sửa khi mở băng): **L1 Chặn** — cửa sổ buồng nam dẫn ra dải 1 ô bị rào kín, nghi KT1 không đạt được (`levelsFull.ts:28-34`) · **L2 Chặn** — ô tường biển (45,8) là cửa gỗ mở sẵn, đi thẳng xuống bãi lạch, KT5 không bao giờ xảy ra (`levelsFull.ts:22`) · **L4** — 6 lộ trình lính bản `full` cắt qua tường (`g_dem30_k2` kẹt 107 lần) · spec M2/M3 gộp, không chia `T-xxx`, chưa qua critic; ca kiểm M2 tự đặt mã khác spec §10 và gán thẳng kết quả · 3 đề xuất cắt bị tắt trên thực tế khi chủ dự án chưa quyết · chưa có điều khiển cảm ứng cho điện thoại chơi đơn.
 
 Việc khi mở băng M2 (từ GDD v1.6, T-023): rà spec `M2-noi-dung-day-du.md` theo R1/E2/E4 rồi chia mã `T-xxx` và qua critic · `interact.ts:987` kiểm bắt quả tang khi đưa thư, không xóa `letter_written` · Hai Lò hợp lệ ở hành lang VP chỉ ngày 28–29 · đầu mỗi đêm mọi AI về `Chờ` · `aiConfessBelow` thành hằng số dữ liệu (mặc định 50) · level-designer: đường ngắn nhất từ vị trí đầu đêm 30 tới thúng > 60 s (GDD §6.3) · báo động dùng chung một luật, không nhánh riêng "trước 0:00 → KT4" · GDD §5.5: nhịp bước Năm Cười `··—` có tiếng dài, mâu thuẫn luật "nhịp bước chỉ dùng mẫu ngắn" (sound-designer) — game-designer chọn một cách · `storyFull.ts` `tapDurationsMs` của Đồ Lương (`[380, 90]`) và Năm Cười (`[100, 100, 380]`) còn nhịp cũ, sửa theo GDD §5.5 · câu Ông Cả về dáng đi đang luôn nói về Tư Kéo, M2 có 3 nghi phạm thì phải theo kẻ chỉ điểm thật.
+
+### Việc M2 (spec `docs/design/M2-noi-dung-day-du.md`, GDD v1.7)
+
+| Mã | Việc | Phụ trách | Cỡ | Trạng thái |
+|---|---|---|---|---|
+| T-033 | Sửa bản đồ full: L1 (KT1 không tới được), L2 (cửa tường biển mở sẵn), L4 (lính tuần xuyên tường) | level-designer | M | `qa` — L1/L2/L4 đạt (`pathcheck.ts`), build + test qua; luật > 60 s KHÔNG đạt bằng bản đồ (nhỏ nhất 12,9 s) → designer chốt ở spec. Cần thêm: art ô `Y`/`C` (pixel-artist), `TECH.md` §7 (tech-lead), các sửa code ghi trong spec |
+| T-034 | Duyệt spec M2 (cổng trước mọi việc code M2) | design-critic | S | **done** — critic review §14–15; GDD v1.9 (đợt 10) chờ critic đọc lại XS |
+| T-035 | Hạ tầng kiểm thử M2 (replay có expect, chặn debug, walkTo, sim:paths, sim:stuck) + tách m2Features.ts | tech-lead | M | `qa` — sim:paths, replay có expect, walkTo, sim:stuck (0 lần kẹt), tách m2Features → src/sim/full/; sim 152/152 |
+| T-036 | Bản đồ theo GDD 7.1 + ràng buộc đêm 30 > 60 s, 6 điểm W4, chỗ giấu giả, bếp, lính đêm 30 | level-designer (+ pixel-artist) | L | `todo` |
+| T-037 | Móc cho 3 tính năng chờ chủ dự án (tắt mặc định) | gameplay-programmer | S | `todo` |
+| T-038 | Lịch 3 ngày + luật theo ngày (E4, R1, đêm 28–29, Đợi) | gameplay-programmer | M | `todo` |
+| T-039 | Kỹ năng Khải, Vật ngã, cờ bị thương | gameplay-programmer | M | `todo` |
+| T-040 | Ngày 27: mở đầu, P1, P2, W1, W2, Dạy gõ, Ông Cả | gameplay-programmer | M | `todo` |
+| T-041 | Ngày 28 đầy đủ: P3, P4, P5, thư (E2), Út dạy gõ, bẫy tin giả, khám 19:00 | gameplay-programmer | M | `todo` |
+| T-042 | Trạm xá, đêm 28–29 (đường A), Bảy Thận, P7, P9, dự phòng P5 | gameplay-programmer | M | `todo` |
+| T-043 | Ngày 29: W4, P6, P8, P10, dấu hiệu, đối chất, bảng kế hoạch 21:00 | gameplay-programmer | L | `todo` |
+| T-044 | Dữ liệu 3 nghi phạm, nhịp bước, câu Ông Cả theo kẻ chỉ điểm thật; AUDIO.md theo D1 | narrative-writer + game-designer + sound-designer | S | **done** — dữ liệu + lời; nối code ở T-045 |
+| T-045 | Kẻ chỉ điểm xoay vòng + giữ bí mật trên mạng (sửa lộ danh tính Đồ Lương/Năm Cười) | gameplay-programmer (+ tech-lead) | M | `todo` |
+| T-046 | Hội ý H1, H3, H5 đầy đủ | gameplay-programmer | M | `todo` |
+| T-047 | Đêm 30 đầy đủ (D9 đuổi/chạm mới bắt, đèn pha…) | gameplay-programmer | L | `todo` |
+| T-048 | Kết thúc + Sự thật | gameplay-programmer + narrative-writer | M | `todo` |
+| T-049 | Điểm lưu giai đoạn qua các ngày (lưu/tải không lệch) | gameplay-programmer + tech-lead | M | `todo` |
+| T-050 | Online 3–4 người (cần T-029, T-032) | tech-lead + gameplay-programmer | L | `todo` |
+| T-051 | Giọng M2: luật mô phỏng | gameplay-programmer | M | `todo` |
+| T-052 | Kênh chữ + tiếp cận M2 | gameplay-programmer (+ narrative, level) | M | `todo` |
+| T-053 | Điện thoại chơi đơn (cảm ứng) | gameplay-programmer + tech-lead (+ pixel-artist) | L | `todo` |
+| T-054 | Art M2 | pixel-artist | L | `doing` — phần 1 xong: 43 khung tile M2 (16–58), phông có "↔"; còn nhân vật/hoạt ảnh M2 |
+| T-055 | Âm thanh M2 | sound-designer | M | `qa` — 34 khóa mới, M1 33/33 trùng byte; #5 [NG] nghe bằng loa chưa làm; 15,15 MB WAV → nạp theo nhóm ngay, OGG hoãn |
+| T-056 | Lời thoại + chữ M2 | narrative-writer | M | `qa` — lời M2 xong; khóa mới cần nối theo từng việc (danh sách trong story.md §14.2) |
+| T-057 | Cân bằng E1 (aiConfessBelow + mô hình tỷ lệ KT5) | game-designer + tech-lead | M | `todo` |
+| T-058 | Replay vàng cho 5 kết thúc + chống kẹt, chỉ input thật | qa-tester (+ tech-lead) | L | `todo` |
+| T-059 | QA tổng M2 | qa-tester | L | `todo` |
+| T-060 | Critic chấm M2 (studio/reviews/vuot-nguc-giao-thua-M2.md) | design-critic | M | `todo` |
+
+Rủi ro lớn nhất (designer): ràng buộc đêm 30 > 60 s — ước lượng thô hiện ~35 s cho Út; điểm dừng ở spec §4.3 (nếu không đạt → sửa GDD qua critic).
 
 ## Chờ chủ dự án quyết
 
@@ -102,6 +142,8 @@ Việc khi mở băng M2 (từ GDD v1.6, T-023): rà spec `M2-noi-dung-day-du.md
 4. Người hiểu sử đọc `story.md` §14 (23 mục cần kiểm chứng) — trước M2.
 
 ## Quyết định kỹ thuật đã duyệt (Producer)
+
+- 2026-12-24: âm thanh M2 nạp theo nhóm (boot / night30 / ending) ngay; mã hóa OGG hoãn tới trước T-053 (không cài ffmpeg/thư viện mới lúc này). Dùng chung `bgm-ending` cho KT1 và KT2 bốn người. Vẽ tile M2 theo bảng ô `prison-frames.json` (`artFrame()` chỉ ở lớp hình). Lỗi `lore` ở `interact.ts:811` (P6/P10 không nhặt được) sửa trong T-043 bằng code, không đổi dữ liệu tạm. Giữ `night` trong dòng tăng cường; T-038 #11 sửa lộ trình theo giai đoạn.
 
 - Màn hình nhỏ hơn 960×540 (điện thoại) phóng kiểu FIT; từ 960×540 trở lên phóng bội nguyên.
 - Lưu game M3 dùng `localStorage`.

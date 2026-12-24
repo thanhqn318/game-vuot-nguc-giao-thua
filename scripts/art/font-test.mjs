@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { Canvas, hexToRgb } from './png.mjs';
 import { HEX } from './palette.mjs';
-import { LINE_H, SPACE_W, TRACK, getGlyph, measure, drawText, vietnameseAccented, BASE } from './font-vn.mjs';
+import { LINE_H, SPACE_W, TRACK, getGlyph, measure, drawText, vietnameseAccented, BASE, LATE_GLYPHS } from './font-vn.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const rgb = (k) => hexToRgb(HEX[k]);
@@ -43,7 +43,7 @@ const rx = 320;
 const lines = [
   'abcdefghijklmnopqrstuvwxyz',
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
-  '0123456789 .,:;!?-−—·+/()"\'%&…',
+  '0123456789 .,:;!?-−—·+/()"\'%&… ↔',
   'ễ ặ ộ ữ ẫ ằ ấ ẩ ỗ ồ ớ ợ ử ự ỹ ỵ',
   'Ễ Ặ Ộ Ữ Ẫ Ằ Ấ Ẩ Ỗ Ồ Ớ Ợ Ử Ự Ỹ Ỵ',
   'Nguyễn · Trường · Người · Đường',
@@ -60,6 +60,7 @@ const samples = [
   'Bạn vừa làm Cảnh giác +1: bị thấy ở nơi cấm.',
   'Tết đến rồi, ở yên đấy! Đừng nói to — lính đang nghe.',
   'Ông Cả gõ: Có · Không · Đi · Đợi. Mỗi tiếng gõ là một chữ.',
+  '[E] Ô phát cơm (song bếp ↔ nhà ăn)',
 ];
 samples.forEach((t, i) => drawText(c, t, 14, sy + i * LINE_H, ink, missing));
 sy += samples.length * LINE_H + 6;
@@ -92,8 +93,9 @@ z.scaled(8).save(path.join(ROOT, 'docs/preview/font-test-zoom.png'));
 // ------------------------------------------------------------------ atlas export
 const charset = [
   ...' abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
-  ...Object.keys(BASE).filter((k) => !/^[a-zA-Z0-9ı]$/.test(k)),
+  ...Object.keys(BASE).filter((k) => !/^[a-zA-Z0-9ı]$/.test(k) && !LATE_GLYPHS.includes(k)),
   ...vietnameseAccented(),
+  ...LATE_GLYPHS, // appended last: older glyph positions in the atlas never move
 ].filter((ch, i, a) => a.indexOf(ch) === i && ch !== 'ı');
 const cols = 32, cellW = 10;
 const rows = Math.ceil(charset.length / cols);

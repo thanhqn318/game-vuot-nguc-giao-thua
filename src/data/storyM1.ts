@@ -9,7 +9,9 @@ export interface StoryDialogueLine {
 export const STORY_CLUES: Record<string, { title: string; text: string }> = {
   clue_1: {
     title: 'Manh mối 1 (Bát cơm nhà ăn)',
-    text: 'Biên nhận nhà xe Phước Thạnh — miễn tiền thuê tháng Chạp cho vợ Tư. Theo lời thầy Cai.',
+    // T-056 #7: 86 → 74 ký tự, trùng từng chữ SUSPECT_INFO.tu_keo.clue1Text (tên nhà xe chỉ còn trên hình vẽ).
+    // Chỉ UI đọc chuỗi này (t006Panels, m3Modals); sim chỉ lưu mã 'clue_1', nên không đổi hash replay M1.
+    text: 'Biên nhận nhà xe: miễn tiền thuê tháng Chạp cho vợ Tư. Theo lời thầy Cai.',
   },
   clue_2: {
     title: 'Manh mối 2 (Nhịp bước W3)',

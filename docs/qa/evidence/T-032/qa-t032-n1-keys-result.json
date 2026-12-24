@@ -1,0 +1,178 @@
+{
+ "K1": {
+  "what": "ô thoáng buồng nam (Tí: Chui, mặt quay lên)",
+  "errors": [],
+  "actorAfterSwitch": "ti_sao",
+  "targetDistPxAtSwitch": 16,
+  "targetDirAtSwitch": "up",
+  "switchTick": 74,
+  "releaseTick": 128,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "crawl"
+  ],
+  "cmds": [
+   "59:knock_press",
+   "62:knock_tap",
+   "71:knock_press",
+   "74:knock_cancel",
+   "74:switch_actor(ti_sao)",
+   "140:input"
+  ],
+  "pass": true
+ },
+ "K2": {
+  "what": "chỗ giấu gạch lỏng",
+  "errors": [],
+  "actorAfterSwitch": "hai_lo",
+  "targetDistPxAtSwitch": 16,
+  "targetDirAtSwitch": "down",
+  "switchTick": 73,
+  "releaseTick": 128,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "busy:stash_op",
+   "stash_log"
+  ],
+  "cmds": [
+   "58:knock_press",
+   "60:knock_tap",
+   "69:knock_press",
+   "73:knock_cancel",
+   "73:switch_actor(hai_lo)",
+   "138:input"
+  ],
+  "pass": true
+ },
+ "K3": {
+  "what": "phím 3 khi Khải không cầm được (M1a)",
+  "errors": [],
+  "actorAfterSwitch": "ut_ren",
+  "targetDistPxAtSwitch": 0,
+  "targetDirAtSwitch": "down",
+  "switchTick": 72,
+  "releaseTick": 126,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [],
+  "cmds": [
+   "58:knock_press",
+   "60:knock_tap",
+   "69:knock_press",
+   "72:knock_cancel",
+   "72:switch_actor(thay_khai)",
+   "136:knock_press",
+   "138:knock_tap"
+  ],
+  "pass": true
+ },
+ "K3b": {
+  "what": "hình cá khắc (lore), Khải mở bằng debug",
+  "errors": [],
+  "actorAfterSwitch": "thay_khai",
+  "targetDistPxAtSwitch": 0,
+  "targetDirAtSwitch": "down",
+  "switchTick": 72,
+  "releaseTick": 125,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "bubble:lore"
+  ],
+  "cmds": [
+   "58:knock_press",
+   "60:knock_tap",
+   "69:knock_press",
+   "72:knock_cancel",
+   "72:switch_actor(thay_khai)",
+   "135:input"
+  ],
+  "pass": true
+ },
+ "K4": {
+  "what": "cửa sắt khóa hầm (Út: Mở khóa)",
+  "errors": [],
+  "actorAfterSwitch": "ut_ren",
+  "targetDistPxAtSwitch": 16,
+  "targetDirAtSwitch": "down",
+  "switchTick": 88,
+  "releaseTick": 142,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "busy:unlock"
+  ],
+  "cmds": [
+   "40:switch_actor(hai_lo)",
+   "73:knock_press",
+   "75:knock_tap",
+   "84:knock_press",
+   "88:knock_cancel",
+   "88:switch_actor(ut_ren)",
+   "151:input"
+  ],
+  "pass": true
+ },
+ "KK": {
+  "what": "góc gõ phía hầm (bàn vẫn mở)",
+  "errors": [],
+  "actorAfterSwitch": "hai_lo",
+  "targetDistPxAtSwitch": 0,
+  "targetDirAtSwitch": "down",
+  "switchTick": 73,
+  "releaseTick": 126,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "knock_press",
+   "knock_tap_pending",
+   "knock_word"
+  ],
+  "cmds": [
+   "58:knock_press",
+   "60:knock_tap",
+   "69:knock_press",
+   "73:knock_cancel",
+   "73:switch_actor(hai_lo)",
+   "136:knock_press",
+   "138:knock_tap"
+  ],
+  "pass": true
+ },
+ "GP": {
+  "what": "chỗ giấu (tay cầm A giả lập)",
+  "errors": [],
+  "actorAfterSwitch": "hai_lo",
+  "targetDistPxAtSwitch": 16,
+  "targetDirAtSwitch": "down",
+  "switchTick": 72,
+  "releaseTick": 128,
+  "badCmdsWhileHeld": [],
+  "effectsWhileHeld": [],
+  "effectsAfterRepress": [
+   "busy:stash_op",
+   "stash_log"
+  ],
+  "cmds": [
+   "58:knock_press",
+   "60:knock_tap",
+   "69:knock_press",
+   "72:knock_cancel",
+   "72:switch_actor(hai_lo)",
+   "139:input"
+  ],
+  "pass": true
+ },
+ "SAME": {
+  "errors": [],
+  "me": "ut_ren",
+  "words": [],
+  "cmds": [
+   "59:knock_press",
+   "62:knock_cancel",
+   "62:switch_actor"
+  ]
+ }
+}

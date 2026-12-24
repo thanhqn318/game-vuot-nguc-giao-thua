@@ -1,7 +1,8 @@
 # Kiến trúc kỹ thuật — Vượt Ngục Giao Thừa (`vuot-nguc-giao-thua`)
 
-> Người viết: `tech-lead` · Cập nhật: **2026-12-08** (T-022: viết lại phần mạng, giọng, lưu game, `server/`, lệnh test/LAN
-> theo code thật sau kiểm toán `studio/reviews/code-audit-2026-12-08.md`) ·
+> Người viết: `tech-lead` · Cập nhật: **2026-12-23** (T-035: hạ tầng kiểm thử M2 — replay vàng có `expect`, `walkTo`,
+> `sim:paths`, `sim:stuck`, khung `src/sim/tests/`, tách `m2Features.ts` → `src/sim/full/`; thêm `knockKeys.ts` (T-032), ô `Y`/`C` (T-033)).
+> Lần trước 2026-12-08 (T-022: viết lại phần mạng, giọng, lưu game, `server/`, lệnh test/LAN theo kiểm toán `studio/reviews/code-audit-2026-12-08.md`) ·
 > Nguồn cơ chế: `docs/GDD.md` (v1.4b đã duyệt; v1.5 chờ T-023) · Mỹ thuật: `docs/art-style.md` · Mạng/giọng: `studio/tech/voice-netcode-feasibility.md`.
 > Ai cần sửa ngoài phạm vi của mình (bảng §4) → báo Producer, không tự sửa.
 
@@ -67,7 +68,7 @@
 **Luật bắt buộc (QA và review kiểm):**
 1. `GameState` (`src/sim/types.ts`) chỉ chứa number/string/boolean/mảng/object thường. Không `Map`, `Set`, class, hàm, tham chiếu Phaser. `JSON.parse(JSON.stringify(state))` phải ra trạng thái tương đương. Có `schemaVersion` — đổi cấu trúc thì tăng `SCHEMA_VERSION` trong `sim/state.ts` (hiện **9**).
 2. **Mọi thay đổi trạng thái đi qua `Command`**. Scene không gán trực tiếp vào `state`.
-3. `stepSimulation` tất định: chỉ phụ thuộc `(state, commands)`. Số ngẫu nhiên lấy từ `sim/rng.ts` (`nextRandom(state)`, mulberry32, trạng thái trong `state.rngState`). Cấm `Math.random`, `Date.now`, `performance.now` trong `src/sim/`.
+3. `stepSimulation` tất định: chỉ phụ thuộc `(state, commands)`. Số ngẫu nhiên lấy từ `sim/rng.ts` (`nextRandom(state)`, mulberry32, trạng thái trong `state.rngState`). Cấm `Math.random`, `Date.now`, `performance.now` trong `src/sim/` (ngoại lệ duy nhất: `src/sim/tools/cli.ts` `wallClockMs()` để đo thời gian chạy công cụ/bộ test — không bao giờ đi vào `GameState`).
 4. `input` là **phím đang giữ**: host lưu bản mới nhất ở `state.players[id].input` và áp mỗi tick → máy khách chỉ gửi khi đổi. Hành động rời rạc là lệnh riêng.
 5. Người chơi (`PlayerSlot`) tách khỏi nhân vật (`ActorState`): `players[pid].actorId` = đang cầm; `originalOwner[actor]` = người cầm ban đầu (thẻ bí mật, cảnh riêng — GDD 4.3, 5.9.3). Chơi đơn: một người chơi `'local'`.
 6. Số liệu cân bằng/nội dung nằm ở `src/data/`; `src/sim/` chỉ có logic. Thấy hằng số gameplay trong `src/sim/` = lỗi (danh sách nợ: BACKLOG "Nợ kỹ thuật").
@@ -85,10 +86,25 @@
 | `sim/session.ts` | `SimSession` (hàng đợi lệnh, bước cố định, ghi bản ghi), `replayRecording()` |
 | `sim/level.ts` | Định dạng bản đồ, tra ô/zone, `rectHitsSolid()`, `countObstaclesOnRay()` |
 | `sim/stealth.ts`, `vision.ts`, `zones.ts`, `zoneHelpers.ts` | Zone hợp lệ/khả nghi/cấm, nón nhìn, trần an toàn, lính tuần |
-| `sim/interact.ts`, `storyEvents.ts`, `night30*.ts`, `m2Features.ts` | Tương tác, sự kiện cốt truyện, đêm 30, tính năng M2 (nháp, đóng băng) |
+| `sim/interact.ts`, `storyEvents.ts`, `night30*.ts` | Tương tác, sự kiện cốt truyện, đêm 30 |
+| `sim/full/*.ts` (T-035, tách từ `m2Features.ts`) | Tính năng riêng bản `full` (M2), mỗi file một nhóm nội dung — bảng dưới |
 | `sim/metrics.ts` | Log chủ phòng cho số đo T1–T5 (GDD 5.8.17) — ngoài `GameState` |
 | `sim/rng.ts` | RNG tất định |
-| `sim/runSimTests.ts` | Bộ test sim (`npm run sim:test`) |
+| `sim/runSimTests.ts` | Bộ test sim (`npm run sim:test`): ca cũ + phát lại replay vàng + tự nạp `sim/tests/*.test.ts` (§8.3) |
+| `sim/tests/` | `harness.ts` (check, helper), `replays.ts` (định dạng replay vàng + `expect`), `*.test.ts` (ca theo từng việc) |
+| `sim/tools/` | Công cụ chạy trong Node, **không** nằm trong game: `sim:paths`, `sim:stuck`, `walkTo` (§8.3) |
+| `systems/knockKeys.ts` (T-032) | Phím E / nút A phía người chơi: mở bàn gõ, `knock_press`/`knock_tap`, "nhả rồi bấm lại". Không Phaser — `WorldScene` truyền trạng thái từng khung, `sim:test` kiểm cùng `SimSession` thật |
+
+**`src/sim/full/` — bản đầy đủ M2** (tách `m2Features.ts` ở T-035 #7, **không đổi hành vi**: thân hàm giữ nguyên chữ; đã so
+hash 3 ván `full` chạy yên × 21 mốc + 6 mốc ván có lệnh M2 giữa mã cũ và mới — giống hệt). Tài liệu cũ ghi `m2Features.ts:<dòng>` → tra cột phải.
+
+| File | Nội dung | Hàm (dòng cũ trong `m2Features.ts`) | Việc M2 hay sửa |
+|---|---|---|---|
+| `full/day.ts` | Sang ngày mới 5:30, bước M2 mỗi tick (điều phối), rọi đèn đêm | `onNewDayStartFull` (16–48), `stepM2Features` (51–130, giờ gọi 5 bước con theo đúng thứ tự cũ), rọi đèn (112–129) | T-038 |
+| `full/council.ts` | Hội ý H1, H5 (bỏ phiếu, đếm ngược, AI theo người dẫn), 2 dấu hiệu ngày 29, đối chất | bước 1–2 & 4 (54–75, 94–104), `applyH1Vote`…`resolveH5Votes` (132–271), `applyConfrontStart/Choice` (428–465) | T-041, T-043, T-046 |
+| `full/khai.ts` | Phím Q: Khải (Ăn nói, Giải thích giúp, Đọc & viết), Vật ngã của Hai Lò | `handleM2Skill`, `applyKhaiExplain`, `applyKhaiWrite` (273–388) | T-039 |
+| `full/informer.ts` | Kẻ chỉ điểm: bẫy tin giả | bước 3 (77–92), `applyPlantFakeRumor` (390–396) | T-044, T-045 |
+| `full/puzzles.ts` | W1, W2 (đố hầm), W4, Bảy Thận (P9, P5 dự phòng, trình giấy), trạm xá (P7) | bước 5 (106–110), `applyW1GuessBrick`, `applyW4GuessSpot` (398–426), `applyBayThanAction`, `applyRequestClinicVisit`, `solveNextCellarRiddle` (467–539) | T-040–T-043, T-045 |
 
 **Thêm một loại lệnh mới:** thêm nhánh vào union `Command` (types.ts) → xử lý trong `applyCommand()` (engine.ts) → **thêm nhánh kiểm trong `net/validateGuestCommand.ts`** → scene/hệ thống gọi `session.enqueue({...})`. Lệnh từ máy khách online đi cùng đường nên không phải viết lại.
 
@@ -100,11 +116,14 @@
 |---|---|---|
 | `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `.gitignore` | tech-lead | báo Producer |
 | `scripts/check-node.cjs`, `scripts/ssr-test.mjs`, `scripts/sim-test.mjs`, `scripts/test-all.mjs`, `scripts/lan.mjs` | tech-lead | qa-tester báo lỗi, không tự sửa |
+| `src/sim/tools/*` (sim:paths, sim:stuck, walkTo, pathfind), `src/sim/tests/harness.ts`, `src/sim/tests/replays.ts`, khung `src/sim/runSimTests.ts` | tech-lead | qa-tester / gameplay **dùng**; cần thêm toán tử `expect` hay tùy chọn `walkTo` → báo tech-lead |
+| `src/sim/tests/<việc>.test.ts` (vd. `t038.test.ts`) | người làm việc đó (gameplay-programmer; qa-tester cho ca kiểm của QA) | mỗi việc một file — không sửa chung `runSimTests.ts` |
+| `src/sim/full/*.ts` | gameplay-programmer | xem bảng `src/sim/full/` ở §3 |
 | `server/signaling/*` (`local-ws.mjs`, `local-ws.test.mjs`, `cf-worker.ts`) | tech-lead | |
 | `src/main.ts`, `src/config.ts`, `src/vite-env.d.ts`, `src/sim/{types,state,engine,session,level,rng,metrics,movement}.ts` | tech-lead | gameplay-programmer được **thêm** lệnh/trường/cờ theo §3 và ghi chú; đổi kiến trúc → hỏi tech-lead |
-| `src/sim/<hệ thống>.ts` (stealth, vision, interact, storyEvents, night30…), `src/sim/runSimTests.ts` | gameplay-programmer | |
+| `src/sim/<hệ thống>.ts` (stealth, vision, interact, storyEvents, night30…), các ca cũ §1–§12 trong `src/sim/runSimTests.ts` (ca mới: file `.test.ts` riêng) | gameplay-programmer | |
 | `src/net/*` (`peerSession`, `protocol`, `snapshot`, `prediction`, `validateGuestCommand`, `runNetTests`) | tech-lead (kiến trúc, giao thức) + gameplay-programmer (tính năng) | đổi định dạng gói tin → tech-lead duyệt |
-| `src/systems/` (input, debug, storage, audioDirector), `src/voice/` | tech-lead (khung) → gameplay-programmer (tính năng) | |
+| `src/systems/` (keyboardInput, knockKeys, debug, storage, audioDirector), `src/voice/` | tech-lead (khung) → gameplay-programmer (tính năng) | |
 | `src/scenes/*`, `src/ui/*` | gameplay-programmer (tech-lead giữ cấu trúc scene) | |
 | `src/data/characters.ts`, `enemies.ts`, `items.ts`, `schedule.ts`, `m1Start.ts`, `night30.ts`, `voice.ts`, `suspicion.ts`, `settings.ts`… | game-designer (số liệu) | đổi **tên khóa/kiểu** → tech-lead/gameplay |
 | `src/data/levels*.ts`, `src/data/tiles.ts` (thêm ký tự ô), `docs/levels/` | level-designer | `tiles.ts → frame`: pixel-artist |
@@ -126,7 +145,7 @@ games/vuot-nguc-giao-thua/
 ├── public/assets/   sprites/ tiles/ ui/ vfx/ audio/      (chỉ file sinh bằng script)
 ├── scripts/
 │   ├── check-node.cjs   chặn Node < 20 (chạy trước mọi lệnh npm)
-│   ├── ssr-test.mjs     đóng gói 1 file test .ts bằng vite --ssr rồi chạy trong Node
+│   ├── ssr-test.mjs     đóng gói 1 file .ts bằng vite --ssr rồi chạy trong Node (tham số sau tên file chuyển cho bundle)
 │   ├── sim-test.mjs     (giữ cho tài liệu cũ) = ssr-test src/sim/runSimTests.ts
 │   ├── test-all.mjs     `npm test`: sim + net + ws, in bảng tổng
 │   ├── lan.mjs          `npm run lan`: build bản LAN + máy chủ báo hiệu + máy chủ web (§10.6)
@@ -141,9 +160,13 @@ games/vuot-nguc-giao-thua/
     ├── config.ts        cờ build (§13.2)
     ├── data/            MỌI số liệu & nội dung (designer/level/writer sửa)
     ├── sim/             lõi mô phỏng thuần (không Phaser)
+    │   ├── full/        tính năng riêng bản `full`: day, council, khai, informer, puzzles (§3)
+    │   ├── tests/       harness.ts, replays.ts (replay vàng + expect), <việc>.test.ts (tự nạp bởi runSimTests)
+    │   └── tools/       chỉ chạy trong Node: runSimPaths (sim:paths), runSimStuck (sim:stuck), scenario (walkTo),
+    │                    pathfind, travelTime, stuckDetector, cli
     ├── net/             peerSession, protocol, snapshot, prediction, validateGuestCommand, runNetTests
     ├── voice/           index (createVoiceModule), micMeter, proximity (toán), proximityVoice (WebAudio)
-    ├── systems/         keyboardInput, debug, storage (ô lưu), audioDirector
+    ├── systems/         keyboardInput, knockKeys (phím E/A ở góc gõ, T-032), debug, storage (ô lưu), audioDirector
     ├── ui/              bitmapFont + các panel/modal
     └── scenes/          Boot, Title, Lobby, World, Ui, Ending
 ```
@@ -199,6 +222,8 @@ File: `src/data/levelsM1.ts` (lát cắt M1), `src/data/levelsFull.ts` (M2 nháp
 | `I` / `i` | Cửa sắt mở / khóa | không / có | không | — / `iron` (tính như song) |
 | `V` | Ô thoáng 12 px | có (trừ Tí đang Chui) | có | `stone` |
 | `_` | Rào thấp / mép mái | có | không | — |
+| `Y` | Gốc cây bãi lạch (6 điểm W4; chỉ bản `full`, K4, T-033) | có | có (che cả đèn pha) | — (không tính là tường khi dò tiếng) |
+| `C` | Chòi gác cổng phụ (chỗ Bảy Thận đứng đêm 30; chỉ bản `full`, T-033) | không | có (người trong chòi không nhìn ra) | — |
 | `.` `,` | Sàn đá / sân đất | không | không | — |
 | ` ` | Ngoài bản đồ | có | có | `stone` |
 
@@ -206,7 +231,7 @@ File: `src/data/levelsM1.ts` (lát cắt M1), `src/data/levelsFull.ts` (M2 nháp
 - Mọi tường ngăn giữa hai phòng dày **đúng 1 ô** trong `grid` (phần tường cao 2 ô ở góc 3/4 chỉ là hình vẽ, không phải ô đặc). Đặc biệt **góc gõ buồng nam ↔ hầm**.
 - Game đếm vật cản theo **đoạn liên tiếp trên tia Bresenham** từ ô người nói → ô người nghe (`countObstaclesOnRay`): một đoạn ô `#` liền nhau = **1 bức**, dày 1 hay 3 ô như nhau; hai đoạn cách nhau ≥ 1 ô không-tường = 2 bức. Song/cửa đếm cùng cách. Ô đứng của hai bên không tính.
 - Ô/cửa thay đổi lúc chơi (mở khóa, song đã dũa…) ghi vào `GameState.tileOverrides["x,y"] = 'ký tự'`, không sửa `grid`.
-- **Va chạm** (T-004, xong): nhân vật và lính đi bằng `moveWithCollision` (hitbox chân `FOOT_HITBOX` 10×6 ở `data/characters.ts`, dịch X rồi Y, trượt tường); nón nhìn bị tường chặn. Lộ trình lính cắt qua tường sẽ làm lính kẹt (log `patrol_stuck`) — kiểm khi vẽ màn.
+- **Va chạm** (T-004, xong): nhân vật và lính đi bằng `moveWithCollision` (hitbox chân `FOOT_HITBOX` 10×6 ở `data/characters.ts`, dịch X rồi Y, trượt tường); nón nhìn bị tường chặn. Lộ trình lính cắt qua tường sẽ làm lính kẹt (log `patrol_stuck`) — kiểm khi vẽ màn bằng `npm run sim:stuck` (§8.3.4); thời gian thoát đêm 30 (E3) bằng `npm run sim:paths` (§8.3.3).
 
 ---
 
@@ -241,22 +266,108 @@ Bật khi `npm run dev`, hoặc bản build với `VITE_DEBUG=1`. Mọi hàm **s
 
 ### 8.3. Test & replay tất định
 
-- `Recording = { params (seed, nhân vật, người chơi), commands[] (có tick), ticks, finalHash }`.
+- `Recording = { version, params (seed, nhân vật, người chơi, levelId), commands[] (có tick), ticks, finalHash }`.
 - `replay(rec)` chạy lại **không vẽ** và trả `{ hash, matches }`. `matches: false` = sim không tất định → lỗi chặn (báo tech-lead).
 - `watch(rec)` khởi động lại WorldScene và phát lại có hình (bỏ qua bàn phím).
-- Bản ghi vàng của QA nằm ở `docs/qa/replays/*.json`. **Hiện chưa được `sim:test` tự phát lại và đã lệch hash 3/3** (kiểm toán 2026-12-08) — phần QA của T-021 làm lại bằng input thật rồi nối vào `sim:test`.
 
 **Bộ test (không thư viện test; mỗi bộ là 1 file tự `check()` và ném lỗi khi có ca hỏng → exit ≠ 0):**
 
 | Lệnh | Chạy gì | Cách chạy |
 |---|---|---|
-| `npm run sim:test` | `src/sim/runSimTests.ts` (luật sim, va chạm, replay trong tiến trình, lưu game) | `scripts/ssr-test.mjs`: `vite build --ssr` → `dist-ssr/runSimTests/runSimTests.js` → `node` |
+| `npm run sim:test` | `src/sim/runSimTests.ts`: ca cũ §1–§12 (luật sim, va chạm, lưu game…), §13 phát lại **mọi** replay vàng, §14 tự nạp **mọi** `src/sim/tests/*.test.ts` | `scripts/ssr-test.mjs`: `vite build --ssr` → `dist-ssr/runSimTests/runSimTests.js` → `node` |
 | `npm run net:test` | `src/net/runNetTests.ts` (snapshot JSON/nhị phân, lọc bí mật, dự đoán/reconcile, nội suy, chủ phòng từ chối lệnh, rớt mạng, chuyển chủ phòng) | như trên → `dist-ssr/runNetTests/runNetTests.js` |
 | `npm run ws:test` | `server/signaling/local-ws.test.mjs` (tạo/vào phòng, duyệt, vào lại, giới hạn nhập mã, hết hạn) | `node` trực tiếp, không cần build |
 | `npm test` | cả ba bộ trên, **không dừng** ở bộ hỏng đầu tiên, in bảng tổng | `scripts/test-all.mjs` |
+| `npm run sim:paths` | Bảng thời gian E3 (spec M2 D5) + mốc đường + cảnh huống báo động (dưới) — **công cụ, không nằm trong `npm test`** | `src/sim/tools/runSimPaths.ts` |
+| `npm run sim:stuck` | Chạy yên trọn ván `full` seed 1–3, đếm lần kẹt từng lính — **công cụ, không nằm trong `npm test`** (~45 s) | `src/sim/tools/runSimStuck.ts` |
 
-Thêm một bộ test TypeScript mới: viết `src/<thư mục>/runXxxTests.ts` theo mẫu `check()` → thêm script `"xxx:test": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/.../runXxxTests.ts"` và một dòng trong `scripts/test-all.mjs` (báo tech-lead).
-Lưu ý: `vite build --ssr` **không kiểm kiểu** — `npm run build` (có `tsc`) vẫn là cổng bắt buộc.
+Lưu ý: `vite build --ssr` **không kiểm kiểu** — `npm run build` (có `tsc`) vẫn là cổng bắt buộc. Tham số sau `--` được chuyển cho bundle:
+`npm run sim:paths -- --json`.
+
+#### 8.3.1. Ca kiểm theo việc (`src/sim/tests/`, T-035)
+
+- Mỗi việc một file **`src/sim/tests/<mã việc>.test.ts`** (vd. `t038.test.ts`), xuất `export function run(): void` và (tùy chọn)
+  `export const title = '…'`. `runSimTests.ts` tự nạp theo tên file, in `[t038.test.ts] … — n ca, hỏng k, x s`. **Không** thêm ca mới vào `runSimTests.ts`.
+- Helper dùng chung ở `tests/harness.ts`: `check(name, cond, detail)`, `approx`, `step`, `sendInput`, `switchActor`, `aiOrder`, `makeFixture`,
+  `assertNoOverlap`, và các lệnh `debug` (`teleport`, `teleportPx`, `setClock`, `jumpPhase`, `setPath`) **chỉ để dựng tiền điều kiện** (spec M2 §0):
+  hành vi được kiểm phải xảy ra qua lệnh người chơi + bước mô phỏng.
+- Mã ca: `T0xx-<tiêu chí>-<mô tả>` theo **đúng mã tiêu chí của spec**. Ca `G-M2-01…08` (`g-m2-gemini.test.ts`) là ca đơn vị Gemini gán trạng thái,
+  **không phải tiêu chí M2**.
+- Ngân sách: cả `sim:test` ≤ 60 s (ca `T035-budget-60s` hỏng nếu vượt; hiện ~23 s). Ca chạy lâu (vd. 5 replay × mọi điểm lưu, T-049) → script riêng, không nhét vào `sim:test`.
+
+#### 8.3.2. Replay vàng có `expect` (`docs/qa/replays/*.json`, T-035)
+
+`sim:test` phát lại **mọi** file trong thư mục, mỗi file một ca (`T035-replay-<file>`; 4 file M1 cũ giữ tên `T021-golden-<file>`). Ca hỏng khi:
+1. có lệnh `debug` → báo **tên file + tick + loại** (`teleport`, `set`…). Replay vàng chỉ được chứa lệnh người chơi;
+2. hash phát lại ≠ `finalHash` trong file;
+3. thiếu trường `expect` (4 replay M1 cũ được miễn: điều kiện tương đương chốt ở bảng `LEGACY_M1` trong `runSimTests.ts` §13, kèm hash + số tick);
+4. một điều kiện trong `expect` sai.
+
+```json
+{
+  "version": 1, "params": { "seed": 7, "mainActor": "ti_sao", "levelId": "full", "mode": "solo", "earsOn": true, "players": [...] },
+  "commands": [ ... ], "ticks": 41737, "finalHash": "ab12cd34",
+  "note": "KT1 bằng input thật, Tí chính, seed 7",
+  "expect": {
+    "params": { "levelId": "full" },
+    "final": {
+      "endingId": "KT1",
+      "flags": { "chi_diem_lo": true },
+      "night30EscapedActors": { "$sameSet": ["ti_sao", "hai_lo", "thay_khai", "ut_ren"] },
+      "actors.ut_ren.bag": { "$includes": ["grapple"] }
+    },
+    "at": [ { "tick": 9200, "match": { "day": 28, "phase": "work_morning" }, "note": "sang ngày 28" } ]
+  }
+}
+```
+
+Luật so (`tests/replays.ts` `matchPartial`): object = khớp **một phần** (chỉ khóa có ghi); khóa có dấu chấm (`"flags.bep_khai"`) đọc theo đường dẫn;
+mảng = đủ độ dài và từng phần tử; giá trị đơn so `===`. Toán tử (object đúng 1 khóa `$…`): `$sameSet`, `$includes`, `$excludes`, `$gte`, `$lte`,
+`$in` (một trong các giá trị), `$truthy` (`true`/`false` — dùng cho cờ có thể chưa tồn tại). `at[].tick` từ 1 tới `ticks`; kiểm ngay sau tick đó.
+Thêm toán tử mới → báo tech-lead.
+
+**Ghi replay vàng — 2 cách:**
+- **Tay, trong trình duyệt:** `npm run dev`, chơi bằng bàn phím từ màn tiêu đề, cuối ván `copy(JSON.stringify(__VNGT_DEBUG__.getRecording()))`,
+  dán vào file và **tự thêm `expect`**. Không gọi hàm sửa trạng thái nào của `__VNGT_DEBUG__` trong lúc ghi (chúng sinh lệnh `debug`).
+- **Kịch bản (khuyên dùng cho T-058):** viết `docs/qa/evidence/T-0xx/make-<tên>.ts`, chạy `node scripts/ssr-test.mjs docs/qa/evidence/T-0xx/make-<tên>.ts`.
+  Dùng `src/sim/tools/scenario.ts` — mọi hàm chỉ gửi lệnh bàn phím sinh ra được và **kiểm từng lệnh bằng `validateGuestCommand`** (cùng bộ kiểm máy khách online):
+
+```ts
+import { SimSession } from '../../../../src/sim/session';
+import { fullParams, LOCAL_PLAYER } from '../../../../src/sim/state';
+import { holdInteract, saveReplay, sendPlayerCommand, walkTo } from '../../../../src/sim/tools/scenario';
+
+const s = new SimSession(fullParams('ti_sao', 7));
+walkTo(s, 'ti_sao', { x: 45, y: 18 }, { run: true });          // chỉ lệnh di chuyển 8 hướng, không dịch chuyển
+holdInteract(s, 1200);                                          // giữ E 1,2 s rồi thả
+sendPlayerCommand(s, { type: 'skip_phase', playerId: LOCAL_PLAYER }); // T = Đợi; mọi lệnh khác ngoài debug đều được
+saveReplay('docs/qa/replays/m2-kt1-ti.json', s, { final: { endingId: 'KT1' } }, 'KT1, Tí chính');
+```
+
+`walkTo(session, actor, tile, { run?, sneak?, arrivePx?, maxTicks?, playerId? })`: tìm đường trên lưới va chạm hiện tại (8 hướng, hitbox 10×6, nới 2 px),
+lái vòng kín theo vị trí thật mỗi tick, tự lập lại đường nếu 2 s không tiến; chưa cầm nhân vật thì gửi `switch_actor`. Trả `{ ok, ticks, commands, x, y, reason? }`
+— **luôn kiểm `ok`**. Không mở cửa, không Chui, không đẩy thùng (đó là thao tác: dùng `holdInteract`/`setHeld`). Lính vẫn chạy: đi ngang tầm nhìn là bị thấy như người thật.
+
+#### 8.3.3. `npm run sim:paths` — đo ràng buộc E3 (spec M2 D5)
+
+Chạy trên trạng thái đêm 30 thật (`enterNight30Full`, `enterNight30M1`). In 3 bảng cho `full` và 1 bảng cho `m1`:
+1. **E3:** 4 nhân vật × 2 đường (mái, cổng phụ), từ vị trí đầu đêm 30 tới lúc **lên xong thúng**: số ô đi, giây đi, giây thao tác, giây chờ, tổng, ĐẠT/KHÔNG (> 60 s),
+   và danh sách thao tác đã cộng. Dòng "Nhỏ nhất" là con số E3.
+2. **Mốc:** giờ sớm nhất mỗi nhân vật tới cửa sổ (ngoài), sân trong, chân thang, điểm móc, sân sau, cổng phụ, bãi lạch, cạnh thúng.
+3. **Báo động:** từ 6 chỗ thường đứng lúc báo động (ngoài cửa sổ chỗ Út dũa, chân thang, mái xưởng, sân sau…) tới lúc lên thúng (critic 14.3).
+
+Mô hình: đường ngắn nhất 8 hướng trên lưới 2 px (hitbox 10×6, đúng phép va chạm của engine); tốc = giữ Chạy theo **đúng luật thể lực engine theo tick**
+(`tools/travelTime.ts`; ca `T035-4` kiểm khớp engine); thao tác theo D5 lấy từ `data/night30.ts`, `data/items.ts`, `data/characters.ts`; Tí Chui ô thoáng (1000 ms);
+cửa sắt chỉ Út mở được (`interact.ts`, 8000 ms): Út tự mở thì cộng 8 s, người khác qua thì **chờ** tới lúc Út sớm nhất mở xong. Không tính dũa, không tính lính.
+Kèm kiểm hở: có ai tới bãi lạch mà không qua dây móc / cổng phụ thì in `HỞ BẢN ĐỒ`. Tọa độ mốc chưa có trong dữ liệu (cửa buồng nữ, cửa thang, chỗ đáp dây)
+sao từ `sim/night30Full.ts` — bản đồ đổi mà mốc lệch thì công cụ in `CẢNH BÁO`.
+Tùy chọn: `--map full|m1`, `--json` (bằng chứng QA), `--strict` (thoát mã 1 khi E3 không đạt — cổng của T-036 #1).
+
+#### 8.3.4. `npm run sim:stuck` — lính kẹt
+
+Chạy yên (không lệnh) trọn ván `full` 27 Tết → hết đêm 30 với seed 1, 2, 3; in bảng mỗi lính: `tuan` (log `patrol_stuck` — lộ trình cắt tường/thùng),
+`dixem` (Đi xem kẹt 1 s rồi bỏ), `quave` (quay về kẹt 1 s, bỏ điểm vết), kèm lúc kẹt đầu tiên (ngày, giai đoạn, giờ, tick). Ca `T035-5` là đối chứng âm
+(bộ đếm phải bắt được cả 3 loại). Tùy chọn: `--seeds 1,2,3,4`, `--actor ut_ren`, `--json`, `--strict` (thoát mã 1 nếu có lần kẹt hoặc ván không chạy hết — T-036 #9).
 
 ---
 
@@ -467,7 +578,7 @@ SaveSlotRecord = {
 
 **Giai đoạn / lịch:** `src/data/schedule.ts` (`DAY_SCHEDULE`, `secPerHour`, `durationRealSec`). Thêm `PhaseId` mới ở `types.ts`.
 
-**Còn nợ:** xem BACKLOG mục "Nợ kỹ thuật" và `studio/reviews/code-audit-2026-12-08.md` (số liệu/lời thoại viết cứng trong `m2Features.ts`, `interact.ts`, HUD; bảng dữ liệu chết; file quá lớn).
+**Còn nợ:** xem BACKLOG mục "Nợ kỹ thuật" và `studio/reviews/code-audit-2026-12-08.md` (số liệu/lời thoại viết cứng trong `sim/full/*.ts` — trước là `m2Features.ts` —, `interact.ts`, HUD; bảng dữ liệu chết; file quá lớn). Mốc tọa độ đêm 30 viết cứng trong `night30Full.ts` (cửa sổ, cửa buồng nữ, thang, điểm móc, chỗ đáp, cổng phụ) — T-036 #12 đưa vào dữ liệu; `sim:paths` sao lại các mốc này và in CẢNH BÁO khi lệch.
 
 ---
 
@@ -483,6 +594,9 @@ SaveSlotRecord = {
 | `npm run preview` | Xem bản build `dist/` |
 | `npm test` | `sim:test` + `net:test` + `ws:test`, bảng tổng, exit 1 nếu có bộ hỏng |
 | `npm run sim:test` · `net:test` · `ws:test` | Từng bộ test (§8.3) |
+| `npm run sim:paths` | Bảng E3 (D5) + mốc + cảnh huống báo động, bản đồ `full` và `m1` (§8.3.3). `-- --map full\|m1`, `--json`, `--strict` |
+| `npm run sim:stuck` | Chạy yên ván `full` seed 1–3, đếm lính kẹt (§8.3.4). `-- --seeds 1,2,3`, `--actor`, `--json`, `--strict` |
+| `node scripts/ssr-test.mjs <file.ts> [tham số]` | Đóng gói + chạy một file `.ts` bất kỳ trong Node (kịch bản sinh replay vàng của QA, script kiểm của level-designer) |
 | `npm run lan` | Build bản LAN (`dist-lan/`, bậc A, báo hiệu `ws://<IP>:8787`) + máy chủ báo hiệu + máy chủ web cổng 4173 (§10.6). Tùy chọn `-- --ip X`, `--tier A/B/C`, `--no-build`, `--port`, `--ws-port` |
 | `npm run lan:signal` | Chỉ chạy máy chủ báo hiệu `local-ws.mjs` (cổng 8787, mọi card mạng) |
 | `npm run preflight` | Chỉ kiểm phiên bản Node |

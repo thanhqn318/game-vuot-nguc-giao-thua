@@ -38,7 +38,12 @@ export const KNOCK_RULES = {
 } as const;
 
 // Đã rà 12+
-/** Kịch bản W3 lúc 20:00 tối 28 tại góc gõ buồng nam (story §10.4, GDD §5.5). */
+/**
+ * Kịch bản W3 lúc 20:00 tối 28 tại góc gõ buồng nam (story §10.4, GDD §5.5).
+ * T-044: các trường footstep* và part2Frames[2..3] là bản của Tư Kéo (M1) — GIỮ NGUYÊN từng byte (replay vàng M1).
+ * Bản full đọc theo kẻ thật: `SUSPECT_INFO[chiDiemId]` (storyFull.ts) — footstepPattern, tapDurationsMs,
+ * footstepLabel, ongCaGaitFrames, ongCaNotAWordFrame. Mục `tu_keo` ở đó trỏ ngược về đây.
+ */
 export const W3_STORY = {
   unlockMinutes: 20 * 60, // 1200
   unlockedWords: ['Giờ', 'Đêm', 'Lính', 'Mái'] as const,
@@ -46,7 +51,7 @@ export const W3_STORY = {
     'Ông Cả: (gõ) Giờ · [12 tiếng đều] · Đêm. "Mười hai giờ đêm."',
     'Ông Cả: (gõ) Lính · Đi · Mái. "Lính trên mái đi xuống uống rượu mừng."',
     'Ông Cả: (gõ) Lính · Không · Mái. "Đổi gác chậm. Mái trống chừng mười phút."',
-    'Ông Cả: "Tui không có chữ cho đèn. Coi chừng cái đèn pha. Gõ lại câu xác nhận đi."',
+    'Ông Cả: "Tui không có chữ cho đèn. Coi chừng đèn pha. Gõ lại câu xác nhận đi."',
   ],
   part2Frames: [
     'Ông Cả: (gõ) Có. "Đi được thì đi. Đừng gõ chào tui. Tui nghe bước là biết."',
@@ -133,7 +138,7 @@ export const W1_STORY = {
     'Trong đó cuốn sổ chưa nhòa,',
     'Ghi tên những người chết xa quê nhà.',
   ],
-  answerHint: 'Tìm hình con cá khắc trên tường buồng nam; theo hướng miệng cá đếm 3 viên gạch sát nền.',
+  answerHint: 'Tìm con cá khắc trên tường buồng nam. Theo miệng cá, đếm 3 viên gạch sát nền.',
   hints: [
     'Con chi có vảy mà không cần nước?',
     'Tìm hình con cá khắc trên tường buồng nam.',
@@ -155,7 +160,7 @@ export const W2_STORY = {
     'Ông Cả: Ngắn rồi dài là "Đi". Gõ lại.',
     'Ông Cả: Dài rồi ngắn là "Đợi". Ngược với Đi. Gõ lại.',
     'Ông Cả: Giờ tui hỏi. Lính còn đứng ngoài hành lang. (gõ · —) "Đi?"',
-    'Ông Cả: (gõ · ·) "Có." Giỏi. Tường đá không nghe được người. Nhưng nghe được tay.',
+    'Ông Cả: (gõ · ·) "Có." Tường đá không nghe được người. Nhưng nghe được tay.',
   ],
 } as const;
 
@@ -174,7 +179,7 @@ export const W4_STORY = {
     'Từ miếu đếm đủ ba phen,',
     'Ai mà đoán trúng thì quen đường về.',
   ],
-  answerSummary: 'Cái thúng chai nằm úp dưới gốc phi lao cụt ngọn thứ ba tính từ miếu, phía khuất đèn pha.',
+  answerSummary: 'Thúng chai úp dưới gốc phi lao cụt ngọn thứ ba từ miếu, phía khuất đèn pha.',
   correctSpotId: 'phi_lao_cut_3_khuat_den',
   spotLabels: [
     'Gốc phi lao cụt ngọn thứ 1 gần miếu',
@@ -229,12 +234,8 @@ export const CELLAR_RIDDLES = {
   rewards: {
     chiDiemLo: 'Ông Cả: "Hắn đi rồi. Ngủ đi, mai còn sức."',
     bothCluesFound: 'Ông Cả: "Mi biết đủ rồi. Giờ chỉ còn dám nói hay không."',
+    /** Sau dòng này: `SUSPECT_INFO[chiDiemId].ongCaClue1Line` (storyFull.ts, T-044 — bỏ bản trùng `clue1BySuspect`). */
     clue1Lead: 'Ông Cả: Hồi chiều lính lục đồ một người ngoài hành lang. Tui nghe nó đọc.',
-    clue1BySuspect: {
-      tu_keo: 'Ông Cả: "Giấy nhà xe. Miễn tiền thuê xe cho vợ hắn. Theo lời thầy Cai."',
-      do_luong: 'Ông Cả: "Tờ giấy hồng điều chép tên buồng nam. Chữ thảo. Ai trong lao viết thảo?"',
-      nam_cuoi: 'Ông Cả: "Tờ giấy Cai ký: mùng hai Tết cho vợ con hắn vô thăm. Hắn mới có con."',
-    },
   },
 } as const;
 
@@ -257,7 +258,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Dây thép kho xưởng',
     earliestDay: 27,
     roles: 'Tí Sáo và Chú Hai Lò',
-    summary: 'Hai Lò đẩy thùng che ô thoáng kho xưởng, Tí Sáo chui vào lấy dây thép rồi chui ra.',
+    summary: 'Hai Lò đẩy thùng che ô thoáng, Tí chui vào kho lấy dây thép.',
     lines: [
       'Hai Lò: "Thùng ni nặng, để chú đẩy che ô thoáng."',
       'Tí: "Có dây thép rồi. Giấu mau."',
@@ -269,7 +270,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Đá mài và cái dũa',
     earliestDay: 27,
     roles: 'Út Rèn và Thầy Khải',
-    summary: 'Khải giữ chân gác bàn rèn 12 giây, Út Rèn lấy đá mài và rèn thành dũa với dây thép.',
+    summary: 'Khải giữ chân gác bàn rèn 12 giây để Út lấy đá mài, rèn dũa.',
     lines: [
       'Khải: "Để tôi nói chuyện với anh lính cho."',
       'Út: "Đủ răng rồi. Cất kỹ cái dũa."',
@@ -281,7 +282,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Khuôn sáp văn phòng',
     earliestDay: 28,
     roles: 'Chú Hai Lò và Tí Sáo',
-    summary: '10:00-11:00 văn phòng trống: Hai Lò đặt nồi nước lá che gác hành lang, Tí chui ô thoáng ấn khuôn sáp.',
+    summary: '10:00–11:00 văn phòng trống: Hai Lò che gác, Tí chui ấn khuôn sáp.',
     lines: [
       'Hai Lò: "Nước lá bốc hơi rồi. Chui vô văn phòng đi mi."',
       'Tí: "In dấu chìa vô sáp rồi!"',
@@ -293,7 +294,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Chìa xưởng giờ búa',
     earliestDay: 28,
     roles: 'Út Rèn',
-    summary: 'Trong giờ búa 12:00-14:00, Út Rèn dùng khuôn sáp và sắt vụn đúc chìa xưởng.',
+    summary: 'Trong giờ búa 12:00–14:00, Út đúc chìa xưởng từ khuôn sáp và sắt vụn.',
     lines: [
       'Út: "Búa nện át tiếng rồi. Giữ lửa cho tui."',
       'Út: "Chìa xưởng đây. Thử khớp ngàm rồi."',
@@ -305,7 +306,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Bánh tét gửi Chín Lưới',
     earliestDay: 28,
     roles: 'Thầy Khải và Chú Hai Lò',
-    summary: 'Khải soạn thư mật, Hai Lò gói vào bánh tét, gửi ra cho chú Chín Lưới ở buổi thăm 9:00-10:00.',
+    summary: 'Khải viết thư mật, Hai Lò gói bánh tét, gửi ra buổi thăm 9:00–10:00.',
     lines: [
       'Hai Lò: (nhỏ) "Cái bánh tét có buộc dây đỏ… đưa cho thằng Chín Lưới. Đừng hỏi."',
       'O Lài: "Ừ. Tui không hỏi."',
@@ -325,7 +326,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Dây móc tường biển',
     earliestDay: 29,
     roles: 'Út Rèn và đồng đội',
-    summary: 'Lấy dây phơi ở sân trong lúc giờ cơm hoặc tắm giặt, ghép với sắt vụn ở lò rèn thành dây móc.',
+    summary: 'Lấy dây phơi ở sân trong, ghép sắt vụn ở lò rèn thành dây móc.',
     lines: [
       'Út: "Dây phơi với sắt vụn. Buộc chắc mới xuống tường biển được."',
       'Út: "Dây móc xong rồi. Hơi nặng tay đó."',
@@ -337,7 +338,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Sổ Chạp phần 2 ở trạm xá',
     earliestDay: 28,
     roles: 'Tí Sáo (đêm) hoặc người đi khám (nếu tin bác sĩ Marchand)',
-    summary: 'Lấy hộp thuốc cũ của bác sĩ Marchand dưới gầm giường trạm xá để thu hồi Sổ Chạp phần 2.',
+    summary: 'Lấy hộp thuốc dưới gầm giường trạm xá (đi đêm hoặc nhờ Marchand).',
     lines: [
       'Tí: "Hộp thuốc dưới gầm giường… Đây rồi, sổ ông Tám."',
       'Marchand: "Tôi giữ cái sổ đó. Một năm rồi. Tôi không biết… làm gì. Cầm đi."',
@@ -349,7 +350,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Sổ Chạp phần 3 trong tủ văn phòng',
     earliestDay: 29,
     roles: 'Út Rèn và Thầy Khải',
-    summary: 'Vào văn phòng lúc trống thư ký hoặc Khải giữ chân thư ký, che gác hành lang, Út mở khóa ngăn dưới tủ.',
+    summary: 'Vào văn phòng lúc vắng thư ký, che gác, Út mở khóa tủ ba ngăn.',
     lines: [
       'Khải: "Ngăn dưới cùng. Đừng đụng hai ngăn trên mất giờ."',
     ],
@@ -365,7 +366,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Gói thuốc cho mạ Bảy Thận',
     earliestDay: 28,
     roles: 'Tí Sáo hoặc đồng đội',
-    summary: 'Lấy thuốc ho ở trạm xá (hoặc từ bác sĩ Marchand) trao cho Bảy Thận khi không có lính khác thấy, trước 21:00 ngày 29.',
+    summary: 'Đưa thuốc ho cho Bảy Thận lúc không lính nào ngó, trước 21:00 ngày 29.',
     lines: [
       'Tí / Khải: "Anh Thận. Thuốc ho. Của ông bác sĩ. Cho mạ anh."',
       'Bảy Thận: "Thuốc nớ… mạ tui uống được thiệt hả?"',
@@ -382,7 +383,7 @@ export const MAIN_PUZZLES: Record<MainPuzzleText['id'], MainPuzzleText> = {
     title: 'Con dấu khoai và giấy thông hành giả',
     earliestDay: 29,
     roles: 'Út Rèn và Thầy Khải',
-    summary: 'Út xem tờ yết thị có dấu, khắc con dấu khoai ở nhà ăn rồi Khải đóng lên giấy bản thành giấy thông hành giả.',
+    summary: 'Út xem yết thị, khắc dấu khoai ở nhà ăn; Khải viết giấy thông hành giả.',
     lines: [
       'Út: "Dấu tròn của Tòa Sứ. Nhớ nét rồi."',
       'Út: "Khoai luộc khắc cũng sắc ra trò."',

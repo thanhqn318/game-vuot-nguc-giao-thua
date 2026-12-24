@@ -257,6 +257,7 @@ Ba lớp nhận diện chồng nhau: **(1) đồ đội đầu, (2) khổ ngư�
 - **Chữ gắn thế giới** (bong bóng, tên ping): quy tọa độ thế giới × 2 rồi làm tròn nguyên, vẽ trên lớp UI.
 - **Phóng:** chỉ ×1 trên lớp UI (lớp UI tự phóng ×2 lên 1920×1080). Không dùng ×3 / tỉ lệ lẻ.
 - Atlas màu trắng `#ffffff` (ngoại lệ duy nhất của bảng màu) để tô màu lúc chạy: ink trên giấy, paper trên đêm, `tiYellow`/màu khóa cho tên.
+- **Ký hiệu thêm (T-054):** `↔` (U+2194, rộng 9 px, cao 5 hàng quanh hàng 11, nét 1 px như `-` và `+`), cho nhãn kiểu *"song bếp ↔ nhà ăn"* (QA T-032 G3). Glyph thêm sau được xếp **cuối** atlas (`LATE_GLYPHS` trong `font-vn.mjs`) để vị trí glyph cũ không đổi. Các mũi tên khác (`→ ← ↑ ↓`) và `#` **chưa có**: lời thoại vẫn không dùng.
 
 ---
 
@@ -352,3 +353,43 @@ Xem `docs/preview/style-sample.png` (×4) và `docs/preview/style-chars-x8.png` 
 | **Sheet M1** (`scripts/art/m1-chars.mjs`) | Đã có 3 hướng × idle 2 / đi 4 cho 6 bộ; rón rén 2×3 + kỹ năng 3 cho Tí, Hai Lò, Út; lính "?" 2 + "!" 2; Tư Kéo nghiêng tai 2. Khung đi/rón rén sinh bằng phép biến đổi (nhấc chân, nhún thân) nên chuyển động còn cứng: tay chưa đánh | Vẽ tay khung đi cho 4 nhân vật chính ở M2; thêm tay đánh 1 px |
 | **Kỹ năng M1** | Tí "chui" và Hai Lò "đẩy" vẽ ở hướng ngang (hành động luôn diễn ra sang bên); Út "dũa" ở hướng xuống (đứng trước song). Tay đẩy của Hai Lò ở 1× hơi giống khối | Thêm khung "nhấc", "huýt sáo", "mở khóa", "leo" ở M2 |
 | **Chưa vẽ** | Cai Hứa, Bảy Thận, 2 nghi phạm còn lại, tù nền, chân dung 48×48, icon vật phẩm, đạo cụ động (lò rèn, bếp), hiệu ứng | — |
+
+---
+
+## 12. M2 — K4 bãi lạch, tường biển, mái (T-054)
+
+Script: `scripts/art/m2-tiles.mjs` (dữ liệu) + `scripts/art/generate-m2-tiles.mjs` (ghi + ảnh duyệt `docs/preview/m2-tiles.png`). Khung và cách nối dây: `docs/ASSETS.md`, mục "Khung M2 của `tiles-prison`".
+
+### 12.1. Màu theo vùng
+
+| Vùng | Màu | Vì sao |
+|---|---|---|
+| Cát bãi lạch | `plaster` nền, hạt `stoneLight`, vài hạt `stone`; gợn gió `stoneLight` | Vùng sáng nhất game: lính kaki (tối hơn, có viền ink) và bóng cây tối nổi rõ. **Không** dùng `khaki` cho cát (sẽ nuốt lính) |
+| Cát ướt mép nước | dải `stone` + mép `stoneLight` ở cạnh trên | Nối với bọt sóng, báo "đây là mép nước" |
+| Nước lạch | `night` nền, ngọn sóng `iron`, chân sóng `ironDark`, 1 điểm lấp lánh `stoneLight`; bọt `plaster`/`stoneLight` | Ăn với lớp tối đêm 30. **Không** dùng `ping` (cyan chỉ cho đồng đội) |
+| Mái ngói (mái thấp, mái xưởng) | ngói vảy `stone` / `stoneDark` / `shadow`, gờ sáng `stoneLight`, vài chấm rêu `leafDark` | "Ngói rêu phong". Giữ **xám**, không đỏ: Út (khăn `brick`) là người leo mái, mái đỏ làm mất màu khóa của chị. Tối và có vân rõ hơn sàn đá → biết ngay "đang ở trên mái" |
+| Miếu nhỏ | mái ngói `brickDark`/`brick`, bờ nóc + đầu đao `plaster`, ngọc `tiDark`; tường `stoneLight` (tối hơn cát một bậc), cột gỗ, bàn thờ, 1 nén nhang cháy `maiGold` (1 px) | Mốc để đếm cây (W4) → phải là khối nổi nhất bãi. Mái đỏ ở đây không vướng Út (miếu là ô đặc) |
+| Bàng già | tán `brickDark` + `tiDark` + `woodLight`, còn ít `leafDark` | Lá bàng đỏ mùa đông (đúng tháng Chạp). Không dùng `tetRed` |
+
+### 12.2. Viền
+
+- Cây, miếu, mô đá, trụ cổng, chòi gác, mái, cát, nước: **không viền ink** (nền). Tách khối bằng `woodDark` (thân cây), `leafDark` (lá), `stone`/`stoneDark` (đá).
+- **Có viền ink:** bệ đèn pha (phần đèn — nguồn nguy), vòng sắt móc dây ở (45,8) (tương tác), thúng chai (tương tác). Ô thoáng **đóng ván** không còn tương tác → ván gỗ che khung ink cũ, không dấu góc.
+
+### 12.3. Sáu điểm W4 đọc được ở 16 px
+
+- Mỗi cây vẽ cao: **cụt ngọn**, dứa dại, bàng = 2 ô; **phi lao cao** = 3 ô (khung tile + khung overlay cho ô phía trên). Như vậy cây cao hơn người (24 px) và "cao" khác "cụt" ngay bằng hình bóng.
+- **Phi lao cụt ngọn:** thân trần `woodDark`/`woodLight`/`wood` 4 px kéo lên tới ngọn, đầu gãy là 2 gai tối + khe gỗ tươi `tiDark`, 2–3 chùm lá rủ treo trên cành ngắn. Ba biến thể A/B/C chỉ khác chỗ gãy và chùm lá; **không cây nào được nổi hơn** (đáp án là #3).
+- **Phi lao cao:** khối lá nhọn liền từ ngọn xuống gốc, tầng lá rủ, sáng bên trái.
+- **Dứa dại:** bụi thấp, lá dải nhọn tỏa hình quạt, rễ chống, quả `tiDark`/`woodLight` ở giữa.
+- **Bàng:** ba tầng tán bằng trên cành ngang, lá đỏ nâu, gốc to có rễ.
+- Đã thử ở ảnh xám và dưới lớp tối đêm 30 (`m2-tiles.png`, cột phải): 4 dáng vẫn khác nhau.
+
+### 12.4. Còn yếu (thành thật)
+
+| Điểm | Đánh giá | Hướng sửa |
+|---|---|---|
+| Chòi gác `C` | Bảy Thận đứng **trước** chòi (sprite che gần hết chòi); đọc là "lính đứng ở cổng", chưa thật "ở trong chòi" | Nếu cần: thêm khung mái chòi vẽ đè lên đầu người (depth trên nhân vật) ở ô (31,7), thay trụ cổng |
+| Bãi cát rộng | 45 × 6 ô cát khá trống, nhìn đơn điệu khi chạy dài | Phần 2 của T-054: rác biển, lưới phơi, vỏ sò, dấu chân (trang trí, không viền) — giữ thưa để không nhiễu với lính |
+| Đèn pha | Kính tĩnh (luôn vẽ hướng về người xem); hướng quét do vệt sáng lúc chạy thể hiện | Chấp nhận. Có thể thêm khung đầu đèn xoay 4 hướng nếu critic thấy khó đọc |
+| Nước | Mới có 2 kiểu (biển, sóng vỗ); chưa có cát–nước theo góc | Bản đồ hiện chỉ có mép nước thẳng nên chưa cần |

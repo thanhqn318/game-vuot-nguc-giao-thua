@@ -1,0 +1,48 @@
+{
+ "errors": [],
+ "steps": [
+  "H3 lúc 1140 phút: bấm c) Im lặng",
+  "Tới đêm 30 (tick 844); H3 = c; Út túi [\"file\"]",
+  "Bắt đầu giữ E ở giây 33.5 của đêm 30 (tick 1479)",
+  "Út giữ E 31.5 s → night30BarsCut=1",
+  "Hai Lò giữ E 3 s → night30BarsLifted=1",
+  "Hai Lò qua cửa sổ: [\"hai_lo\"]",
+  "Trước khi đổi sang Tí: ti_sao@(232,168) inCellar=false caught=false escort=false busy=- · hai_lo@(264,152) inCellar=false caught=false escort=false busy=- · night30Phase=firecrackers_odd",
+  "Sau phím 1: cầm ti_sao · ti_sao@(232,168) inCellar=false caught=false escort=false busy=-",
+  "Tí qua cửa sổ: [\"hai_lo\"] outcome=none",
+  "Kết: {\"lastSeenTick\":2263,\"outcome\":\"none\",\"escaped\":[\"hai_lo\"],\"canhGiac\":1,\"phase\":\"night30_m1\",\"ti\":\"ti_sao@(232,164) inCellar=false caught=false escort=false busy=climb_window\"}"
+ ],
+ "final": {
+  "lastSeenTick": 2263,
+  "outcome": "none",
+  "escaped": [
+   "hai_lo"
+  ],
+  "canhGiac": 1,
+  "phase": "night30_m1",
+  "ti": "ti_sao@(232,164) inCellar=false caught=false escort=false busy=climb_window"
+ },
+ "debugCmds": 0,
+ "cmdTypes": [
+  "input",
+  "skip_phase",
+  "h3_vote",
+  "switch_actor"
+ ],
+ "lastCmds": [
+  "634:skip_phase",
+  "669:skip_phase",
+  "705:skip_phase",
+  "740:skip_phase",
+  "775:skip_phase",
+  "810:skip_phase",
+  "1481:input(0,0,E)",
+  "2118:switch_actor(hai_lo)",
+  "2133:input(0,1,-)",
+  "2138:input(0,0,E)",
+  "2203:input(0,0,E)",
+  "2226:switch_actor(ti_sao)",
+  "2242:input(0,-1,-)",
+  "2246:input(0,0,E)"
+ ]
+}

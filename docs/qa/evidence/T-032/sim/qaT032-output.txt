@@ -1,0 +1,11 @@
+ĐẠT  [A-T031-interleave] giữa=[] cuối=["ut_ren:.=?","ti_sao:.-=Đi"] (T-031: ["ti_sao:.","ut_ren:.","ti_sao:-"])
+ĐẠT  [B-flush-other-noop] sau Chốt từ của p2: words=[] p1Chờ=. · cuối=["ti_sao:.-=Đi"]
+ĐẠT  [C-flush-own-only] sau Chốt từ p2: ["ut_ren:--=Không"] p1Chờ=. · cuối=["ut_ren:--=Không","ti_sao:..=Có"]
+ĐẠT  [D-third-tap-own] ngay sau tiếng 3 của p1: ["ti_sao:..-=Đâu"] p2Chờ=.- · cuối=["ti_sao:..-=Đâu","ut_ren:.-=Đi"]
+ĐẠT  [E-order-deterministic] p1 nhả trước trong hàng lệnh: ["ti_sao:.=?","ut_ren:.=?"] tick=19,19 · lặp lại hash cc8975fc=cc8975fc · p2 trước: ["ut_ren:.=?","ti_sao:.=?"]
+ĐẠT  [F-hold-other-not-blocking] từ p2 chốt sau 700 ms (p1 vẫn giữ: true)
+ĐẠT  [G-quickword-other] p1Chờ sau quickWord p2=. · cuối=["ut_ren:..=Có","ti_sao:.-=Đi"]
+ĐẠT  [H-old-save-taps] cuối=["ti_sao:.-=Đi","ut_ren:.=?"] (tiếng không rõ người gõ ghi cho người ở góc gõ) · tapsBy còn sót="ti_sao"
+ĐẠT  [I-solo-unchanged] ["ut_ren:..=Có","ut_ren:--=Không","ut_ren:.=?","ut_ren:.=?"] sentenceOpen=undefined
+INFO [J-sentence-shared] p1 im ~5 s nhưng câu vẫn mở khi p2 gõ: true; dấu hết câu: ["ti_sao:","ut_ren:","ut_ren:","ut_ren:","ut_ren:","ut_ren:/"] (p1 sentenceEnd=false)
+qaT032: ĐẠT hết

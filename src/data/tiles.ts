@@ -32,6 +32,11 @@ export const TILE_DEFS: Record<string, TileDef> = {
   i: { name: 'Cửa sắt (khóa)', frame: 5, solid: true, blocksSight: false, sound: 'iron' },
   V: { name: 'Ô thoáng 12 px', frame: 6, solid: true, blocksSight: true, sound: 'stone', crawl: true },
   _: { name: 'Rào thấp / mép mái', frame: 8, solid: true, blocksSight: false, sound: null },
+  // T-033 (chỉ bản đồ `full`, K4). `frame` tạm mượn khung có sẵn — chờ pixel-artist vẽ khung riêng.
+  // Gốc cây bãi lạch (phi lao, dứa dại, bàng = 6 điểm W4): đặc, che đèn pha/nón nhìn, KHÔNG tính là tường khi dò tiếng.
+  Y: { name: 'Gốc cây bãi lạch', frame: 2, solid: true, blocksSight: true, sound: null },
+  // Chòi gác cổng phụ (chỗ Bảy Thận đứng Đêm 30): đi được nhưng chặn nhìn — người trong chòi không nhìn ra ngoài.
+  C: { name: 'Chòi gác cổng phụ', frame: 0, solid: false, blocksSight: true, sound: null },
 };
 
 /** Ký tự dùng khi gặp ký tự lạ hoặc ngoài biên. */

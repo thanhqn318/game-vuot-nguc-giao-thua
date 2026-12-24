@@ -1,0 +1,27 @@
+{
+ "errors": [],
+ "actor": "hai_lo",
+ "haiLo": {
+  "hold": null,
+  "bubble": null,
+  "uiPanel": null
+ },
+ "logs": [
+  "init:M1 bắt đầu: 28 tháng Chạp.",
+  "debug:set_clock",
+  "debug:teleport",
+  "debug:teleport",
+  "knock:Gõ (Út Rèn): ?",
+  "knock:Gõ tường: hết câu."
+ ],
+ "cmds": [
+  "34:debug",
+  "40:debug",
+  "40:debug",
+  "59:knock_press",
+  "61:knock_tap",
+  "65:knock_press",
+  "68:knock_cancel",
+  "68:switch_actor"
+ ]
+}

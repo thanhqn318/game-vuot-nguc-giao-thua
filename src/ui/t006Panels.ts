@@ -367,7 +367,10 @@ export class T006Panels {
       this.sessionRef?.enqueue({ type: 'knock_cancel', playerId: this.localPlayerId });
     }
     if (knockOpen) {
-      const buf = state.knockState.taps.map((t) => t.kind).join('') || '—';
+      // T-032: chỉ hiện nhịp đang gõ dở của nhân vật mình (bộ đệm riêng từng người; `by` vắng = bản lưu cũ).
+      let buf = '';
+      for (const t of state.knockState.taps) if (t.by === undefined || t.by === activeId) buf += t.kind;
+      if (buf === '') buf = '—';
       const inPart1 = state.knockState.w3Stage === 'part1_waiting_confirm';
       if (inPart1 && this.w3SubStartMs < 0) {
         this.w3SubStartMs = this.sceneRef.time.now;

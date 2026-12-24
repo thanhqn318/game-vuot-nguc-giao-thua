@@ -13,6 +13,8 @@
     "preview": "node scripts/check-node.cjs && vite preview",
     "test": "node scripts/check-node.cjs && node scripts/test-all.mjs",
     "sim:test": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/runSimTests.ts",
+    "sim:paths": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/tools/runSimPaths.ts",
+    "sim:stuck": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/sim/tools/runSimStuck.ts",
     "net:test": "node scripts/check-node.cjs && node scripts/ssr-test.mjs src/net/runNetTests.ts",
     "ws:test": "node scripts/check-node.cjs && node server/signaling/local-ws.test.mjs",
     "lan": "node scripts/check-node.cjs && node scripts/lan.mjs",

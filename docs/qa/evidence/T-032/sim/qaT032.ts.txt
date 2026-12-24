@@ -1,0 +1,178 @@
+// QA T-032 (qa-tester) — N2: bộ đệm tiếng gõ + đồng hồ ngắt từ riêng từng nhân vật (online, 2 người, 2 góc gõ).
+// Chạy trong bản chép nháp của game: node scripts/ssr-test.mjs src/sim/qaT032.ts
+import { SimSession } from './session';
+import { LOCAL_PLAYER, NewGameParams, stateHash } from './state';
+import { tileCenterPx } from './level';
+
+const out: string[] = [];
+let fails = 0;
+const ok = (name: string, cond: boolean, detail: string) => {
+  if (!cond) fails++;
+  out.push(`${cond ? 'ĐẠT ' : 'HỎNG'} [${name}] ${detail}`);
+};
+const step = (s: SimSession, n: number) => { for (let i = 0; i < n; i++) s.stepOnce(); };
+const tp = (s: SimSession, a: string, tx: number, ty: number) => {
+  const p = tileCenterPx({ x: tx, y: ty });
+  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'teleport_px', actorId: a, x: p.x, y: p.y } } as any);
+};
+const mk = (seed = 31) => {
+  const params: NewGameParams = {
+    seed, mainActor: 'ti_sao', levelId: 'm1', mode: 'online',
+    players: [{ id: 'p1', name: 'A', actorId: 'ti_sao' }, { id: 'p2', name: 'B', actorId: 'ut_ren' }],
+  } as any;
+  const s = new SimSession(params);
+  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'set_clock', minutes: 12 * 60 + 30 } } as any); step(s, 1);
+  tp(s, 'ti_sao', 5, 9); tp(s, 'ut_ren', 3, 11); step(s, 1);
+  return s;
+};
+const ent = (s: SimSession) => s.state.knockState.recentWords.filter((e) => e.sender !== 'ong_ca').map((e) => `${e.sender}:${e.rawPattern}=${e.words[0]}`);
+const pend = (s: SimSession, by: string) => s.state.knockState.taps.filter((t) => t.by === by).map((t) => t.kind).join('');
+const press = (s: SimSession, pid: string) => s.enqueue({ type: 'knock_press', playerId: pid } as any);
+const rel = (s: SimSession, pid: string, ms: number) => s.enqueue({ type: 'knock_tap', playerId: pid, durationMs: ms } as any);
+const tap = (s: SimSession, pid: string, ms: number) => { press(s, pid); step(s, Math.max(1, Math.round(ms / 50))); rel(s, pid, ms); step(s, 1); };
+const flush = (s: SimSession, pid: string) => s.enqueue({ type: 'knock_flush', playerId: pid } as any);
+
+// A. Đúng kịch bản N2 của QA T-031 (evidence/T-031/sim/interleave.ts.txt)
+{
+  const s = mk();
+  press(s, 'p1'); step(s, 2); rel(s, 'p1', 100); step(s, 2);   // p1 "."
+  press(s, 'p1'); step(s, 1);                                 // p1 bắt đầu giữ (dài)
+  press(s, 'p2'); step(s, 2); rel(s, 'p2', 100); step(s, 1);  // p2 "." khi p1 đang giữ
+  const mid = ent(s);
+  step(s, 6); rel(s, 'p1', 500); step(s, 1);                  // p1 nhả "-"
+  step(s, 20);
+  const e = ent(s);
+  ok('A-T031-interleave', mid.length === 0 && e.includes('ti_sao:.-=Đi') && e.includes('ut_ren:.=?') && e.length === 2,
+    `giữa=${JSON.stringify(mid)} cuối=${JSON.stringify(e)} (T-031: ["ti_sao:.","ut_ren:.","ti_sao:-"])`);
+}
+
+// B. "Chốt từ" của p2 (p2 không có tiếng chờ) khi p1 đang gõ dở → không cắt từ của p1
+{
+  const s = mk();
+  tap(s, 'p1', 100);                    // p1 "."
+  flush(s, 'p2'); step(s, 1);
+  const afterP2Flush = { e: ent(s), p1: pend(s, 'ti_sao') };
+  tap(s, 'p1', 450);                    // p1 "-"
+  step(s, 16);
+  const e = ent(s);
+  ok('B-flush-other-noop', afterP2Flush.e.length === 0 && afterP2Flush.p1 === '.' && e.length === 1 && e[0] === 'ti_sao:.-=Đi',
+    `sau Chốt từ của p2: words=${JSON.stringify(afterP2Flush.e)} p1Chờ=${afterP2Flush.p1} · cuối=${JSON.stringify(e)}`);
+}
+
+// C. Cả hai có tiếng chờ; p2 bấm "Chốt từ" → chỉ từ của p2 chốt, của p1 vẫn chờ và chốt theo đồng hồ riêng
+{
+  const s = mk();
+  tap(s, 'p2', 450);
+  tap(s, 'p2', 450);                    // p2 "--" = Không (chưa đủ 3, đang chờ)
+  tap(s, 'p1', 100);                    // p1 "." (chờ)
+  flush(s, 'p2'); step(s, 1);
+  const e1 = ent(s);
+  const p1Left = pend(s, 'ti_sao');
+  tap(s, 'p1', 100);                    // p1 tiếp "." trong 700 ms → ".." = Có
+  step(s, 16);
+  const e2 = ent(s);
+  ok('C-flush-own-only', e1.length === 1 && e1[0] === 'ut_ren:--=Không' && p1Left === '.' && e2.length === 2 && e2[1] === 'ti_sao:..=Có',
+    `sau Chốt từ p2: ${JSON.stringify(e1)} p1Chờ=${p1Left} · cuối=${JSON.stringify(e2)}`);
+}
+
+// D. Tiếng thứ 3 chỉ chốt từ của người gõ tiếng đó
+{
+  const s = mk();
+  tap(s, 'p1', 100); tap(s, 'p2', 100); tap(s, 'p1', 100); tap(s, 'p2', 450);
+  tap(s, 'p1', 450);                    // p1 "..-" đủ 3 → chốt ngay
+  const e1 = ent(s);
+  const p2Left = pend(s, 'ut_ren');
+  step(s, 16);
+  const e2 = ent(s);
+  ok('D-third-tap-own', e1.length === 1 && e1[0] === 'ti_sao:..-=Đâu' && p2Left === '.-' && e2.length === 2 && e2[1] === 'ut_ren:.-=Đi',
+    `ngay sau tiếng 3 của p1: ${JSON.stringify(e1)} p2Chờ=${p2Left} · cuối=${JSON.stringify(e2)}`);
+}
+
+// E. Thứ tự tất định: cả hai nhả CÙNG tick → hai từ chốt cùng tick, ghi theo thứ tự tiếng đầu còn chờ; chạy lại = cùng hash
+{
+  const run = (firstPid: 'p1' | 'p2') => {
+    const s = mk();
+    const second = firstPid === 'p1' ? 'p2' : 'p1';
+    press(s, firstPid); press(s, second); step(s, 2);
+    rel(s, firstPid, 100); rel(s, second, 100); step(s, 1);
+    step(s, 16);
+    return { e: ent(s), ticks: s.state.knockState.recentWords.filter((w) => w.sender !== 'ong_ca').map((w) => w.tick), h: stateHash(s.state) };
+  };
+  const r1 = run('p1'), r1b = run('p1'), r2 = run('p2');
+  ok('E-order-deterministic',
+    r1.h === r1b.h && r1.e[0].startsWith('ti_sao') && r2.e[0].startsWith('ut_ren') && r1.ticks[0] === r1.ticks[1],
+    `p1 nhả trước trong hàng lệnh: ${JSON.stringify(r1.e)} tick=${r1.ticks} · lặp lại hash ${r1.h}=${r1b.h} · p2 trước: ${JSON.stringify(r2.e)}`);
+}
+
+// F. p1 đang GIỮ phím (chưa nhả) không treo từ của p2: từ p2 chốt đúng 700 ms
+{
+  const s = mk();
+  tap(s, 'p2', 100);
+  const t0 = s.state.tick;
+  press(s, 'p1'); step(s, 1);           // p1 giữ suốt
+  let flushedAt = -1;
+  for (let i = 0; i < 30 && flushedAt < 0; i++) { step(s, 1); if (ent(s).length) flushedAt = s.state.tick; }
+  ok('F-hold-other-not-blocking', flushedAt > 0 && (flushedAt - t0) * 50 <= 800 && ent(s)[0] === 'ut_ren:.=?',
+    `từ p2 chốt sau ${(flushedAt - t0) * 50} ms (p1 vẫn giữ: ${s.state.knockState.pressTicks?.ti_sao !== undefined})`);
+}
+
+// G. Gõ nhanh một từ (quickWord) của p2 khi p1 đang gõ dở → không cắt từ của p1
+{
+  const s = mk();
+  tap(s, 'p1', 100);
+  s.enqueue({ type: 'knock_tap', playerId: 'p2', quickWord: 'Có' } as any); step(s, 1);
+  const p1Left = pend(s, 'ti_sao');
+  tap(s, 'p1', 450);
+  step(s, 16);
+  const e = ent(s);
+  ok('G-quickword-other', p1Left === '.' && e.includes('ti_sao:.-=Đi'), `p1Chờ sau quickWord p2=${p1Left} · cuối=${JSON.stringify(e)}`);
+}
+
+// H. Bản lưu cũ (T-031): tiếng chờ không có `by`, còn `tapsBy`. Không lỗi, tự chốt; người mới gõ không trộn vào.
+{
+  const s = mk();
+  const ks = s.state.knockState as any;
+  ks.taps = [{ kind: '.', atTick: s.state.tick }, { kind: '-', atTick: s.state.tick }];
+  ks.tapsBy = 'ti_sao';
+  ks.lastTapTick = s.state.tick;
+  tap(s, 'p2', 100);
+  step(s, 20);
+  const e = ent(s);
+  ok('H-old-save-taps', s.state.knockState.taps.length === 0 && e.some((x) => x.endsWith(':.-=Đi')) && e.includes('ut_ren:.=?'),
+    `cuối=${JSON.stringify(e)} (tiếng không rõ người gõ ghi cho người ở góc gõ) · tapsBy còn sót=${JSON.stringify(ks.tapsBy)}`);
+}
+
+// I. Chơi đơn: một người gõ — W2-like: Có (..), Không (--) liên tiếp, đúng ngưỡng 700 ms
+{
+  const params: NewGameParams = { seed: 7, mainActor: 'ut_ren', levelId: 'm1', mode: 'solo', earsOn: true, players: [{ id: 'local', name: 'Bạn', actorId: 'ut_ren' }] } as any;
+  const s = new SimSession(params);
+  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'set_clock', minutes: 12 * 60 + 30 } } as any); step(s, 1);
+  tp(s, 'ut_ren', 5, 9); step(s, 1);
+  tap(s, 'local', 100); step(s, 4); tap(s, 'local', 100);     // im 250 ms → cùng từ
+  step(s, 16);
+  tap(s, 'local', 450); step(s, 4); tap(s, 'local', 450);
+  step(s, 16);
+  tap(s, 'local', 100); step(s, 14); tap(s, 'local', 100);    // im 750 ms → 2 từ
+  step(s, 40);
+  const e = ent(s);
+  ok('I-solo-unchanged', JSON.stringify(e) === JSON.stringify(['ut_ren:..=Có', 'ut_ren:--=Không', 'ut_ren:.=?', 'ut_ren:.=?']) && s.state.knockState.sentenceOpen === undefined,
+    `${JSON.stringify(e)} sentenceOpen=${s.state.knockState.sentenceOpen}`);
+}
+
+// J. Hết câu khi hai người gõ: đồng hồ hết câu là CHUNG (lastTapTick) — ghi lại để báo
+{
+  const s = mk();
+  tap(s, 'p1', 100); tap(s, 'p1', 100);
+  step(s, 16);                                  // p1 "Có" chốt
+  // p2 gõ liên tục mỗi ~1 s trong 5 s → câu của p1 không hết dù p1 im > 1500 ms
+  for (let i = 0; i < 5; i++) { tap(s, 'p2', 100); step(s, 18); }
+  const p1Entry = s.state.knockState.recentWords.find((w) => w.sender === 'ti_sao');
+  const openWhileP2 = s.state.knockState.sentenceOpen === true;
+  step(s, 40);
+  const ends = s.state.knockState.recentWords.filter((w) => w.sender !== 'ong_ca').map((w) => `${w.sender}:${w.sentenceEnd ? '/' : ''}`);
+  out.push(`INFO [J-sentence-shared] p1 im ~5 s nhưng câu vẫn mở khi p2 gõ: ${openWhileP2}; dấu hết câu: ${JSON.stringify(ends)} (p1 sentenceEnd=${p1Entry?.sentenceEnd ?? false})`);
+}
+
+console.log(out.join('\n'));
+console.log(`qaT032: ${fails === 0 ? 'ĐẠT hết' : `HỎNG ${fails}`}`);
+if (fails) process.exitCode = 1;

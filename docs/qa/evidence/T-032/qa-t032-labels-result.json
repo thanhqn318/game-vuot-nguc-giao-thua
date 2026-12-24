@@ -1,0 +1,171 @@
+{
+ "L-knock": {
+  "expectLabel": "[Giữ E] Gõ tường (. / —)",
+  "crop": [
+   6,
+   190,
+   340,
+   35
+  ],
+  "textBox": [
+   115,
+   210,
+   236,
+   218
+  ],
+  "bgBorderBox": [
+   107,
+   202,
+   243,
+   224
+  ],
+  "marginLRTB": [
+   8,
+   7,
+   8,
+   6
+  ],
+  "textInsideBg": true
+ },
+ "L-stash": {
+  "expectLabel": "[E] Chỗ giấu",
+  "crop": [
+   38,
+   158,
+   340,
+   35
+  ],
+  "textBox": [
+   178,
+   178,
+   237,
+   186
+  ],
+  "bgBorderBox": [
+   169,
+   170,
+   245,
+   192
+  ],
+  "marginLRTB": [
+   9,
+   8,
+   8,
+   6
+  ],
+  "textInsideBg": true
+ },
+ "L-vent": {
+  "expectLabel": "[E] Ô thoáng buồng nam (ra sân sau)",
+  "crop": [
+   134,
+   120,
+   340,
+   35
+  ],
+  "textBox": [
+   210,
+   140,
+   396,
+   151
+  ],
+  "bgBorderBox": [
+   203,
+   132,
+   403,
+   154
+  ],
+  "marginLRTB": [
+   7,
+   7,
+   8,
+   3
+  ],
+  "textInsideBg": true
+ },
+ "L-ophatcom": {
+  "expectLabel": "[E] Ô phát cơm (song bếp ↔ nhà ăn)",
+  "crop": [
+   422,
+   238,
+   340,
+   35
+  ],
+  "textBox": [
+   504,
+   257,
+   678,
+   266
+  ],
+  "bgBorderBox": [
+   497,
+   250,
+   685,
+   272
+  ],
+  "marginLRTB": [
+   7,
+   7,
+   7,
+   6
+  ],
+  "textInsideBg": true
+ },
+ "L-lore": {
+  "expectLabel": "[E] Hình cá khắc trên tường",
+  "crop": [
+   198,
+   190,
+   340,
+   35
+  ],
+  "textBox": [
+   295,
+   209,
+   439,
+   218
+  ],
+  "bgBorderBox": [
+   287,
+   202,
+   447,
+   224
+  ],
+  "marginLRTB": [
+   8,
+   8,
+   7,
+   6
+  ],
+  "textInsideBg": true
+ },
+ "L-W3": {
+  "expectLabel": "[E] Mở bàn gõ, nghe Ông Cả (W3)",
+  "crop": [
+   6,
+   190,
+   340,
+   35
+  ],
+  "textBox": [
+   94,
+   208,
+   257,
+   221
+  ],
+  "bgBorderBox": [
+   85,
+   202,
+   265,
+   224
+  ],
+  "marginLRTB": [
+   9,
+   8,
+   6,
+   3
+  ],
+  "textInsideBg": true
+ },
+ "errors": []
+}

@@ -1,4 +1,3 @@
-import { FOOT_HITBOX } from '../data/characters';
 import { HISTORY_DRAFT_NOTE, HISTORY_NOTES_BLOCKS } from '../data/historyNotes';
 import {
   applyMicGainDeltaToStorage,
@@ -7,9 +6,9 @@ import {
   rebindSettingKey,
   resetSettingsTab,
 } from '../data/settings';
-import { SUSPECT_INFO } from '../data/storyFull';
 import { VOICE_PARAMS } from '../data/voice';
 import { copySaveSlot, inspectSaveSlot, loadNotebookProfile, recordNotebookProgress, writeSaveSlot } from '../systems/storage';
+import { InteractKeys } from '../systems/knockKeys';
 import { finalizeThreeStepCalibration, MicLevelProcessor, defaultVoicePrefs } from '../voice/micMeter';
 import { prepareNight30File } from './interact';
 import { buildKnockPlayback, w3SubtitleIndex } from './knockSchedule';
@@ -17,93 +16,21 @@ import { summarizeH3Decisions } from './metrics';
 import { PATROL } from '../data/enemies';
 import { KNOCK_PLAYBACK, KNOCK_TIMING, W3_STORY } from '../data/puzzles';
 import { describeMicError, shouldShowSoloMicPrompt } from '../voice/micConsent';
-import { onNewDayStartFull, solveNextCellarRiddle } from './m2Features';
 import { getNight30MaskLevel, isNight30Quiet } from './night30';
-import { evaluateFullEnding, getFullNight30MaskLevel, getFullNight30MatchWarning } from './night30Full';
-import { countObstaclesOnRay, getLevel, isSolidTile, rectHitsSolid, TILE, tileCenterPx, tileCharAt, tileDefAt } from './level';
+import { countObstaclesOnRay, getLevel, isSolidTile, TILE, tileCenterPx, tileCharAt, tileDefAt } from './level';
 import { KNOCK_INPUT } from '../data/knockInput';
-import { Recording, replayRecording, SimSession } from './session';
+import { replayRecording, SimSession } from './session';
 import { fullParams, LOCAL_PLAYER, NewGameParams, SCHEMA_VERSION, soloParams, stateHash } from './state';
 import { computeSafeCeilingState, getActorZone, getMaskReductionAt } from './stealth';
-import { ActorId, HeldInput, PhaseId, SuspectId } from './types';
+import { ActorId, CommandDraft, HeldInput } from './types';
 import { canSee } from './vision';
+import { aiOrder, approx, assertNoOverlap, check, jumpPhase, makeFixture, sendInput, setClock, setPath, step, switchActor, teleport, teleportPx, testCounts, TestModule } from './tests/harness';
+import { checkReplay, ReplayExpect, ReplayFile } from './tests/replays';
+import { wallClockMs } from './tools/cli';
 
-let passed = 0;
-let failed = 0;
-
-function check(name: string, cond: boolean, detail = ''): void {
-  if (cond) {
-    passed++;
-  } else {
-    failed++;
-    console.error(`FAIL [${name}]: ${detail}`);
-  }
-}
-
-function approx(a: number, b: number, tol = 0.015): boolean {
-  return Math.abs(a - b) <= tol;
-}
-
-function makeFixture(actor: ActorId = 'ut_ren', seed = 101): SimSession {
-  const s = new SimSession(soloParams(actor, seed, 't004_fixture'));
-  return s;
-}
-
-function sendInput(s: SimSession, input: Partial<HeldInput>): void {
-  s.enqueue({
-    type: 'input',
-    playerId: LOCAL_PLAYER,
-    input: { moveX: 0, moveY: 0, sneak: false, run: false, interact: false, ...input },
-  });
-}
-
-function teleport(s: SimSession, actorId: ActorId, tx: number, ty: number): void {
-  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'teleport', actorId, tx, ty } });
-}
-
-function teleportPx(s: SimSession, actorId: ActorId, x: number, y: number): void {
-  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'teleport_px', actorId, x, y } });
-}
-
-function jumpPhase(s: SimSession, phase: PhaseId): void {
-  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'jump_phase', phase } });
-}
-
-function setClock(s: SimSession, h: number, m: number): void {
-  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'set_clock', minutes: h * 60 + m } });
-}
-
-function setPath(s: SimSession, path: string, value: unknown): void {
-  s.enqueue({ type: 'debug', playerId: LOCAL_PLAYER, op: { kind: 'set', path, value } });
-}
-
-function switchActor(s: SimSession, actorId: ActorId): void {
-  s.enqueue({ type: 'switch_actor', playerId: LOCAL_PLAYER, actorId });
-}
-
-function aiOrder(s: SimSession): void {
-  s.enqueue({ type: 'ai_order', playerId: LOCAL_PLAYER });
-}
-
-function step(s: SimSession, n: number): void {
-  for (let i = 0; i < n; i++) s.stepOnce();
-}
-
-function assertNoOverlap(s: SimSession): string | null {
-  const level = getLevel(s.state.levelId);
-  for (const a of Object.values(s.state.actors)) {
-    if (a.crawl) continue;
-    if (rectHitsSolid(level, s.state, a.x - FOOT_HITBOX.w / 2, a.y - FOOT_HITBOX.h / 2, FOOT_HITBOX.w, FOOT_HITBOX.h, false)) {
-      return `actor ${a.id} chồng vật chặn tại (${a.x.toFixed(2)}, ${a.y.toFixed(2)})`;
-    }
-  }
-  for (const e of s.state.enemies) {
-    if (rectHitsSolid(level, s.state, e.x - FOOT_HITBOX.w / 2, e.y - FOOT_HITBOX.h / 2, FOOT_HITBOX.w, FOOT_HITBOX.h, false)) {
-      return `enemy ${e.uid} chồng vật chặn tại (${e.x.toFixed(2)}, ${e.y.toFixed(2)})`;
-    }
-  }
-  return null;
-}
+/** T-035 #8: cả bộ sim:test (không kể thời gian đóng gói vite) phải chạy ≤ ngân sách này. */
+const SIM_TEST_BUDGET_SEC = 60;
+const simTestStartMs = wallClockMs();
 
 // ============================================================================
 // 1. T-002: Bản đồ M1 (67×31, ô '_' rào thấp, gác đứng postAngles, 37.6s g_m1_san)
@@ -965,12 +892,181 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
       `both=${bothHeld} p2held=${p2StillHeld} p1=${p1Flushed} entries=${JSON.stringify(eo)}`
     );
 
-    // (e) "Chốt từ" do người khác bấm (p2 ở góc kia) → từ đang chờ vẫn ghi cho p1
+    // (e) T-032: bộ đệm riêng — "Chốt từ" do p2 bấm (p2 không có tiếng chờ) KHÔNG cắt từ đang gõ dở của p1;
+    //     p1 gõ tiếp vẫn cùng một từ, "Chốt từ" của chính p1 chốt ngay và ghi cho p1.
     on.enqueue({ type: 'knock_press', playerId: 'p1' }); step(on, 2);
-    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 500 }); step(on, 1);
+    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 100 }); step(on, 1); // p1 "."
     on.enqueue({ type: 'knock_flush', playerId: 'p2' }); step(on, 1);
+    const afterOtherFlush = entries(on).length;
+    const p1StillPending = on.state.knockState.taps.filter((t) => t.by === 'ti_sao').map((t) => t.kind).join('');
+    on.enqueue({ type: 'knock_press', playerId: 'p1' }); step(on, 9);
+    on.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 450 }); step(on, 1); // p1 "-" → ".-"
+    on.enqueue({ type: 'knock_flush', playerId: 'p1' }); step(on, 1);
     const ed = entries(on);
-    check('T031-flush-attributed-to-tapper', ed.length === 4 && ed[3] === 'ti_sao:-', `entries=${JSON.stringify(ed)}`);
+    check(
+      'T032-flush-own-buffer-only',
+      afterOtherFlush === 3 && p1StillPending === '.' && ed.length === 4 && ed[3] === 'ti_sao:.-' && on.state.knockState.taps.length === 0,
+      `afterOther=${afterOtherFlush} pending=${p1StillPending} entries=${JSON.stringify(ed)}`
+    );
+  }
+
+  // T-032 (N2): bộ đệm tiếng gõ + đồng hồ ngắt từ RIÊNG từng nhân vật (GDD §5.5) — hai người gõ xen kẽ ở hai góc
+  // không cắt, không trộn từ của nhau.
+  {
+    const mkOn = () => {
+      const s = new SimSession({
+        seed: 31,
+        mainActor: 'ti_sao',
+        levelId: 'm1',
+        mode: 'online',
+        players: [
+          { id: 'p1', name: 'A', actorId: 'ti_sao' },
+          { id: 'p2', name: 'B', actorId: 'ut_ren' },
+        ],
+      });
+      setClock(s, 12, 30); step(s, 1);
+      const spot2 = tileToPx(3, 11);
+      teleportPx(s, 'ti_sao', knockSpot.x, knockSpot.y);
+      teleportPx(s, 'ut_ren', spot2.x, spot2.y); step(s, 1);
+      return s;
+    };
+    const entries = (s: SimSession) =>
+      s.state.knockState.recentWords.filter((e) => e.sender !== 'ong_ca').map((e) => `${e.sender}:${e.rawPattern}`);
+    const pending = (s: SimSession, by: ActorId) =>
+      s.state.knockState.taps.filter((t) => t.by === by).map((t) => t.kind).join('');
+    const tapBy = (s: SimSession, pid: string, holdMs: number) => {
+      s.enqueue({ type: 'knock_press', playerId: pid });
+      step(s, Math.round(holdMs / 50));
+      s.enqueue({ type: 'knock_tap', playerId: pid, durationMs: holdMs });
+      step(s, 1);
+    };
+
+    // (a) Tái hiện QA T-031 N2 (evidence/T-031/sim/interleave.ts.txt): p1 gõ "." rồi giữ để gõ "-" (định gõ "Đi");
+    //     trong lúc p1 đang giữ, p2 ở góc hầm gõ ".". Từ của p1 phải còn nguyên "Đi" (.-), p2 có từ riêng.
+    const ia = mkOn();
+    ia.enqueue({ type: 'knock_press', playerId: 'p1' }); step(ia, 2);
+    ia.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 100 }); step(ia, 2); // p1 "."
+    ia.enqueue({ type: 'knock_press', playerId: 'p1' }); step(ia, 1); // p1 bắt đầu giữ (dài)
+    ia.enqueue({ type: 'knock_press', playerId: 'p2' }); step(ia, 2);
+    ia.enqueue({ type: 'knock_tap', playerId: 'p2', durationMs: 100 }); step(ia, 1); // p2 "." khi p1 đang giữ
+    const midEntries = entries(ia).length;
+    const midP1 = pending(ia, 'ti_sao');
+    const midP2 = pending(ia, 'ut_ren');
+    step(ia, 6);
+    ia.enqueue({ type: 'knock_tap', playerId: 'p1', durationMs: 500 }); step(ia, 1); // p1 nhả "-"
+    step(ia, 20);
+    const ea = entries(ia);
+    const p1Word = ia.state.knockState.recentWords.find((e) => e.sender === 'ti_sao');
+    check(
+      'T032-online-interleave-no-cut',
+      midEntries === 0 && midP1 === '.' && midP2 === '.' &&
+        ea.length === 2 && ea[0] === 'ut_ren:.' && ea[1] === 'ti_sao:.-' && p1Word?.words[0] === 'Đi' &&
+        ia.state.knockState.taps.length === 0,
+      `mid=${midEntries} p1=${midP1} p2=${midP2} entries=${JSON.stringify(ea)} word=${p1Word?.words.join('|')}`
+    );
+
+    // (b) Gõ xen kẽ từng tiếng: p1 "." p2 "." p1 "-" p2 "." → p1 "Đi" (.-), p2 "Có" (..), không trộn.
+    const ib = mkOn();
+    tapBy(ib, 'p1', 100);
+    tapBy(ib, 'p2', 100);
+    tapBy(ib, 'p1', 450);
+    tapBy(ib, 'p2', 100);
+    const midB = entries(ib).length;
+    step(ib, 16);
+    const eb = entries(ib);
+    const wordsB = ib.state.knockState.recentWords.filter((e) => e.sender !== 'ong_ca').map((e) => e.words[0]);
+    check(
+      'T032-online-interleave-per-tap',
+      midB === 0 && eb.length === 2 && eb[0] === 'ti_sao:.-' && eb[1] === 'ut_ren:..' && wordsB[0] === 'Đi' && wordsB[1] === 'Có',
+      `mid=${midB} entries=${JSON.stringify(eb)} words=${JSON.stringify(wordsB)}`
+    );
+
+    // (c) Đủ 3 tiếng tự chốt chỉ chốt từ của người gõ tiếng thứ ba; tiếng chờ của người kia để nguyên, chốt theo
+    //     đồng hồ của họ.
+    const ic = mkOn();
+    tapBy(ic, 'p1', 100);
+    tapBy(ic, 'p1', 100);
+    tapBy(ic, 'p2', 100);
+    tapBy(ic, 'p1', 100); // p1 "..." đủ 3 tiếng → chốt ngay
+    const ec1 = entries(ic);
+    const p2Left = pending(ic, 'ut_ren');
+    step(ic, 16);
+    const ec2 = entries(ic);
+    check(
+      'T032-online-three-taps-own-word',
+      ec1.length === 1 && ec1[0] === 'ti_sao:...' && p2Left === '.' && ec2.length === 2 && ec2[1] === 'ut_ren:.',
+      `after3=${JSON.stringify(ec1)} p2Left=${p2Left} final=${JSON.stringify(ec2)}`
+    );
+  }
+
+  // T-032 (N1): giữ E ở góc gõ (bàn mở) rồi bấm đổi nhân vật (vẫn giữ E) → nhân vật mới KHÔNG tự tương tác; phải
+  // nhả E rồi bấm lại. Chạy đúng logic phím của WorldScene (systems/knockKeys.ts) trên SimSession thật, mỗi khung
+  // = 1 tick; khung bấm đổi nhân vật thì state chưa áp lệnh đổi (giống trong game).
+  {
+    const s = makeM1('ut_ren');
+    setClock(s, 12, 30); step(s, 1);
+    const nearStash = tileToPx(6, 8); // cạnh gạch lỏng (6,7), ngoài tầm góc gõ (5,9)
+    teleportPx(s, 'ut_ren', knockSpot.x, knockSpot.y);
+    teleportPx(s, 'hai_lo', nearStash.x, nearStash.y); step(s, 1);
+    const keys = new InteractKeys();
+    let boardOpen = false;
+    let nowMs = 0;
+    let lastInteract: boolean | null = null;
+    const sent: string[] = [];
+    const send = (c: CommandDraft) => {
+      sent.push(`${s.state.tick}:${c.type}${c.type === 'input' ? `(${c.input.interact ? 'E' : '-'})` : ''}`);
+      s.enqueue(c);
+    };
+    const frame = (e: boolean, switchTo?: ActorId) => {
+      if (switchTo) {
+        keys.onSwitchActor(e, send, LOCAL_PLAYER);
+        send({ type: 'switch_actor', playerId: LOCAL_PLAYER, actorId: switchTo });
+      }
+      const held = keys.frame(
+        {
+          state: s.state,
+          playerId: LOCAL_PLAYER,
+          localActor: s.state.players[LOCAL_PLAYER].actorId,
+          boardOpen,
+          nowMs,
+          padA: false,
+          send,
+          openBoard: () => {
+            boardOpen = true;
+          },
+        },
+        { moveX: 0, moveY: 0, sneak: false, run: false, interact: e }
+      );
+      if (held.interact !== lastInteract) {
+        send({ type: 'input', playerId: LOCAL_PLAYER, input: held });
+        lastInteract = held.interact;
+      }
+      s.stepOnce();
+      nowMs += 50;
+    };
+    const stashLogs = () => s.state.logs.filter((l) => l.tag === 'stash').length;
+    frame(true); frame(false); // E mở bàn gõ, nhả
+    frame(true); frame(true); frame(false); // gõ một tiếng "."
+    const knocked = s.state.knockState.taps.filter((t) => t.by === 'ut_ren').length === 1;
+    frame(true); frame(true); // bấm giữ E để gõ tiếp
+    frame(true, 'hai_lo'); // bấm 2 khi vẫn giữ E
+    const switched = () => s.state.players[LOCAL_PLAYER].actorId === 'hai_lo';
+    let autoBusy = false;
+    // Giữ E thêm 2 s (> stashMs 1,5 s): lỗi cũ làm Hai Lò bắt đầu lấy đồ ở chỗ giấu ngay khung sau khi đổi.
+    for (let i = 0; i < 40; i++) {
+      frame(true);
+      if (s.state.actors.hai_lo.busyActionId) autoBusy = true;
+    }
+    const noAuto = switched() && !autoBusy && stashLogs() === 0 && !s.state.actors.hai_lo.bag.includes('file');
+    frame(false); frame(false); // nhả E
+    frame(true); frame(true); frame(false); // bấm lại → lúc này mới tương tác (đối chứng: kịch bản đúng chỗ)
+    for (let i = 0; i < 40; i++) frame(false);
+    const tookAfterRepress = stashLogs() === 1 && s.state.actors.hai_lo.bag.includes('file');
+    check(
+      'T032-switch-holding-E-no-auto-interact',
+      boardOpen && knocked && noAuto && tookAfterRepress,
+      `board=${boardOpen} knocked=${knocked} switched=${switched()} autoBusy=${autoBusy} noAuto=${noAuto} repress=${tookAfterRepress} cmds=${sent.join(' ')}`
+    );
   }
 
   // Dạy gõ Ai/Đâu tại xưởng 12:30 (4000 ms, không đổi ganBo)
@@ -1540,227 +1636,6 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
 }
 
 // ============================================================================
-// 10. M2: Bản Đầy đủ (27-Đêm 30, 3 nghi phạm, H1/H3/H5, Khải, P7/P9/P10, W1/W2/W4, Đêm 30 đầy đủ, KT1..KT5)
-// ============================================================================
-{
-  // M2-01: Khởi tạo full 80x39, 4 nhân vật chơi được, 2 đèn pha, xoay vòng cả 3 nghi phạm
-  const seenSuspects = new Set<SuspectId>();
-  for (let s = 1; s <= 40; s++) {
-    const tmp = new SimSession(fullParams('ti_sao', s * 97));
-    seenSuspects.add(tmp.state.chiDiemId);
-  }
-  const m2 = new SimSession(fullParams('ti_sao', 2027));
-  const fullLv = getLevel('full');
-  check(
-    'M2-01-full-init-map-3suspects',
-    !m2.state.isM1 &&
-      m2.state.day === 27 &&
-      m2.state.playableActors.length === 4 &&
-      fullLv.grid[0].length === 80 &&
-      fullLv.grid.length === 39 &&
-      m2.state.searchlights.length === 1 &&
-      m2.state.coracleSpotIndex === 2 &&
-      seenSuspects.size === 3,
-    `w=${fullLv.grid[0].length} h=${fullLv.grid.length} sl=${m2.state.searchlights.length} susp=${[...seenSuspects].join(',')}`
-  );
-
-  // M2-02: H1 (11:00 ngày 27) + bẫy tin giả ngày 28 19:00 tự vạch mặt đúng chiDiemId
-  jumpPhase(m2, 'meal');
-  step(m2, 2);
-  const h1Opened = m2.state.h1State.active;
-  m2.enqueue({ type: 'h1_vote', playerId: LOCAL_PLAYER, choice: 'a' });
-  step(m2, 2);
-  switchActor(m2, 'thay_khai');
-  const realSus = m2.state.enemies.find((e) => e.kind === 'suspect' && e.suspectId === m2.state.chiDiemId)!;
-  teleportPx(m2, 'thay_khai', realSus.x, realSus.y);
-  m2.enqueue({ type: 'plant_fake_rumor', playerId: LOCAL_PLAYER, suspectId: m2.state.chiDiemId });
-  setPath(m2, 'day', 28);
-  jumpPhase(m2, 'evening');
-  setClock(m2, 19, 0);
-  step(m2, 2);
-  check(
-    'M2-02-h1-and-fake-rumor-trap',
-    h1Opened && m2.state.flags.thu_tin_gia && m2.state.flags.chi_diem_lo && m2.state.fakeClueTriggeredBy === m2.state.chiDiemId,
-    `h1=${h1Opened} lo=${m2.state.flags.chi_diem_lo} by=${m2.state.fakeClueTriggeredBy}`
-  );
-
-  // M2-03: H3 3 lựa chọn (b đúng -> loại nghi phạm sang ngày 29; b sai -> Cảnh giác +1, -15 Gắn bó)
-  const h3Right = new SimSession(fullParams('ut_ren', 3301));
-  setPath(h3Right, 'day', 28);
-  setPath(h3Right, 'cluesRead', ['clue_1']);
-  setClock(h3Right, 19, 0);
-  step(h3Right, 2);
-  h3Right.enqueue({ type: 'h3_vote', playerId: LOCAL_PLAYER, choice: 'b', suspectId: h3Right.state.chiDiemId });
-  step(h3Right, 520);
-  onNewDayStartFull(h3Right.state, 29);
-  const susRemoved = !h3Right.state.enemies.some((e) => e.kind === 'suspect' && e.suspectId === h3Right.state.chiDiemId);
-
-  const h3Wrong = new SimSession(fullParams('ut_ren', 3301));
-  setPath(h3Wrong, 'day', 28);
-  setPath(h3Wrong, 'cluesRead', ['clue_1']);
-  setClock(h3Wrong, 19, 0);
-  step(h3Wrong, 2);
-  const wrongSid = (['tu_keo', 'do_luong', 'nam_cuoi'] as SuspectId[]).find((x) => x !== h3Wrong.state.chiDiemId)!;
-  const gbBefore = h3Wrong.state.actors.ut_ren.ganBo;
-  h3Wrong.enqueue({ type: 'h3_vote', playerId: LOCAL_PLAYER, choice: 'b', suspectId: wrongSid });
-  step(h3Wrong, 520);
-  check(
-    'M2-03-h3-full-b-right-and-wrong',
-    h3Right.state.flags.chi_diem_lo && susRemoved && h3Wrong.state.canhGiac >= 1 && h3Wrong.state.actors.ut_ren.ganBo <= gbBefore - 15,
-    `rightLo=${h3Right.state.flags.chi_diem_lo} rem=${susRemoved} wrongCg=${h3Wrong.state.canhGiac}`
-  );
-
-  // M2-04: Kỹ năng Khải (giải thích -30, viết thư/P5/thông hành R5 P10), H1=c khám Trạm xá 14h P7 -> Bảy Thận P9
-  const ks = new SimSession(fullParams('thay_khai', 4401));
-  jumpPhase(ks, 'meal');
-  step(ks, 2);
-  ks.enqueue({ type: 'h1_vote', playerId: LOCAL_PLAYER, choice: 'c' });
-  step(ks, 2);
-  const dormPt = tileCenterPx({ x: 10, y: 17 });
-  teleportPx(ks, 'thay_khai', dormPt.x, dormPt.y);
-  teleportPx(ks, 'ti_sao', dormPt.x + 12, dormPt.y);
-  setPath(ks, 'actors.ti_sao.suspicion', 50);
-  step(ks, 1);
-  ks.enqueue({ type: 'khai_explain', playerId: LOCAL_PLAYER, targetActorId: 'ti_sao' });
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'letter' });
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'p5_note' });
-  setPath(ks, 'actors.thay_khai.bag', ['paper', 'potato_stamp']);
-  setPath(ks, 'actors.thay_khai.bagPayloads', [null, null]);
-  ks.enqueue({ type: 'khai_write', playerId: LOCAL_PLAYER, doc: 'fake_pass' });
-  setPath(ks, 'day', 28);
-  jumpPhase(ks, 'work_afternoon');
-  setClock(ks, 14, 5);
-  step(ks, 1);
-  ks.enqueue({ type: 'request_clinic_visit', playerId: LOCAL_PLAYER });
-  step(ks, 1);
-  const gotP7 =
-    ks.state.puzzlesSolved.P7 &&
-    ks.state.actors.thay_khai.storyItems.includes('ledger_2') &&
-    ks.state.actors.thay_khai.storyItems.includes('medicine');
-  const bt = ks.state.enemies.find((e) => e.kind === 'bay_than')!;
-  teleportPx(ks, 'thay_khai', bt.x + 8, bt.y);
-  ks.enqueue({ type: 'bay_than_action', playerId: LOCAL_PLAYER, op: 'give_medicine' });
-  step(ks, 1);
-  check(
-    'M2-04-khai-skills-clinic-p7-p9-p10',
-    ks.state.actors.ti_sao.suspicion === 20 &&
-      ks.state.actors.ti_sao.storyItems.includes('letter_written') &&
-      ks.state.actors.thay_khai.storyItems.includes('p5_note') &&
-      ks.state.puzzlesSolved.P10 &&
-      ks.state.actors.thay_khai.bag.includes('fake_pass') &&
-      gotP7 &&
-      ks.state.puzzlesSolved.P9 &&
-      ks.state.flags.giup_bay_than,
-    `sus=${ks.state.actors.ti_sao.suspicion} p10=${ks.state.puzzlesSolved.P10} p7=${gotP7} p9=${ks.state.puzzlesSolved.P9}`
-  );
-
-  // M2-05: W1 (gạch 2), W2 (2 câu đố hầm), W4 (cây 2), Đối chất ngày 29
-  const ws = new SimSession(fullParams('ti_sao', 5501));
-  const w1Wall = tileCenterPx({ x: 11, y: 20 });
-  teleportPx(ws, 'ti_sao', w1Wall.x, w1Wall.y);
-  ws.enqueue({ type: 'w1_guess_brick', playerId: LOCAL_PLAYER, brickIndex: 2 });
-  step(ws, 1);
-  const w2a = solveNextCellarRiddle(ws.state, 'Đợi');
-  const w2b = solveNextCellarRiddle(ws.state, 'Bếp');
-  setPath(ws, 'puzzlesSolved.P5', true);
-  ws.enqueue({ type: 'w4_guess_spot', playerId: LOCAL_PLAYER, spotIndex: 2 });
-  setPath(ws, 'day', 29);
-  setPath(ws, 'flags.bep_khai', true);
-  setPath(ws, 'signFishSeen', true);
-  setPath(ws, 'signWallSeen', true);
-  jumpPhase(ws, 'evening');
-  setClock(ws, 19, 10);
-  step(ws, 1);
-  ws.enqueue({ type: 'confront_start', playerId: LOCAL_PLAYER });
-  ws.enqueue({ type: 'confront_choice', playerId: LOCAL_PLAYER, choice: 'confess' });
-  step(ws, 1);
-  check(
-    'M2-05-w1-w2-w4-confront',
-    ws.state.w1Solved &&
-      ws.state.actors.ti_sao.storyItems.includes('ledger_1') &&
-      w2a &&
-      w2b &&
-      ws.state.cluesRead.includes('clue_1') &&
-      ws.state.cluesRead.includes('clue_2') &&
-      ws.state.w4Solved &&
-      ws.state.flags.bep_thu_nhan &&
-      SUSPECT_INFO[ws.state.chiDiemId].name.length > 0,
-    `w1=${ws.state.w1Solved} w2=${ws.state.cellarRiddlesSolved} w4=${ws.state.w4Solved} conf=${ws.state.flags.bep_thu_nhan}`
-  );
-
-  // M2-06: Đêm 30 đầy đủ 17 chùm pháo lẻ, liên tục 360..510, pháo thưa 510..585 báo động khi dũa -> 0:14 (60s)
-  const n30f = new SimSession(fullParams('hai_lo', 6601));
-  setPath(n30f, 'canhGiac', 1);
-  jumpPhase(n30f, 'night30');
-  step(n30f, 1);
-  setPath(n30f, 'phaseElapsedMs', 10_500);
-  step(n30f, 1);
-  const warnBeforeFirst = getFullNight30MatchWarning(n30f.state);
-  setPath(n30f, 'phaseElapsedMs', 14_000);
-  step(n30f, 1);
-  const firstBurstMask = getFullNight30MaskLevel(n30f.state);
-  setPath(n30f, 'phaseElapsedMs', 380_000);
-  step(n30f, 1);
-  // 23:55 H5 kich hoat -> bo phieu 'b' (Di truoc) de mo dong ho Dem 30
-  n30f.enqueue({ type: 'h5_vote', playerId: LOCAL_PLAYER, choice: 'b' });
-  step(n30f, 1);
-  const contMask = getFullNight30MaskLevel(n30f.state);
-  setPath(n30f, 'phaseElapsedMs', 515_000);
-  step(n30f, 1);
-  const sparseMask = getFullNight30MaskLevel(n30f.state);
-  setPath(n30f, 'actors.hai_lo.bag', ['file']);
-  const winPx = tileCenterPx({ x: 15, y: 17 });
-  teleportPx(n30f, 'hai_lo', winPx.x, winPx.y);
-  sendInput(n30f, { interact: true });
-  step(n30f, 10); // > 300ms dua ngoai nhip phao khi canhGiac=1 -> nhay 2 & alarm 0:14
-  check(
-    'M2-06-night30-full-firecrackers-sparse-alarm',
-    warnBeforeFirst &&
-      firstBurstMask === 1 &&
-      contMask === 3 &&
-      sparseMask === 0 &&
-      n30f.state.night30Phase === 'alarm' &&
-      Math.floor(n30f.state.clockMinutes) === 24 * 60 + 14 &&
-      n30f.state.night30AlarmCountdownMs > 50_000,
-    `warn=${warnBeforeFirst} m1=${firstBurstMask} cont=${contMask} sp=${sparseMask} ph=${n30f.state.night30Phase}`
-  );
-
-  // M2-07: Đánh giá kết cục KT5 / KT4 / KT2 / KT1
-  const endSt = new SimSession(fullParams('ut_ren', 7701)).state;
-  const kt4 = evaluateFullEnding(endSt);
-  endSt.flags.bep_khai = true;
-  endSt.flags.bep_thu_nhan = false;
-  endSt.flags.duong_ra = 'mai';
-  endSt.actors.ut_ren.y = 5 * 16;
-  const kt5 = evaluateFullEnding(endSt);
-  endSt.flags.bep_khai = false;
-  endSt.flags.duong_ra = 'cong_phu';
-  endSt.night30EscapedActors = ['ti_sao', 'hai_lo', 'thay_khai', 'ut_ren'];
-  endSt.actors.ti_sao.storyItems = ['ledger_1'];
-  endSt.actors.thay_khai.storyItems = ['ledger_2'];
-  endSt.flags.chi_diem_lo = true;
-  const kt2MissingLedger = evaluateFullEnding(endSt);
-  endSt.actors.hai_lo.storyItems = ['ledger_3'];
-  const kt1 = evaluateFullEnding(endSt);
-  check(
-    'M2-07-endings-KT4-KT5-KT2-KT1',
-    kt4 === 'KT4' && kt5 === 'KT5' && kt2MissingLedger === 'KT2' && kt1 === 'KT1',
-    `kt4=${kt4} kt5=${kt5} kt2=${kt2MissingLedger} kt1=${kt1}`
-  );
-
-  // M2-08: Ngày 30 nghỉ Tết montage -> tự sang night30 21:00 + replay xác định trên bản full
-  const mon = new SimSession(fullParams('ti_sao', 8801));
-  jumpPhase(mon, 'day30_montage');
-  for (let i = 0; i < 805; i++) step(mon, 1); // 40.25 s > 40 s montage
-  const repM2 = replayRecording(ks.getRecording());
-  check(
-    'M2-08-day30-montage-transition-and-replay',
-    mon.state.phase === 'night30' && mon.state.clockMinutes >= 21 * 60 && repM2.matches,
-    `phase=${mon.state.phase} clock=${mon.state.clockMinutes} rep=${repM2.matches}`
-  );
-}
-
-// ============================================================================
 // 11. M3: Lưu/Tải 3 ô, SCHEMA_VERSION, Cài đặt & Đổi phím, Trần nền ồn +6 dB, Quyền riêng tư
 // ============================================================================
 {
@@ -2164,48 +2039,59 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
 }
 
 // ============================================================================
-// 13. T-021 — Replay vàng M1a (docs/qa/replays/*.json): hồi quy tất định.
-//   Hash cuối được CHỐT ở bảng dưới (và trong file). Đổi luật sim làm lệch hash -> ca này HỎNG:
-//   xem lại thay đổi có cố ý không; nếu cố ý thì qa-tester ghi lại replay + cập nhật bảng (docs/qa/T-021.md).
-//   Không replay nào được chứa lệnh `debug` (teleport/set/setClock/jumpPhase...).
+// 13. Replay vàng (T-021, T-035 #1–#2): phát lại MỌI docs/qa/replays/*.json — so hash cuối với finalHash,
+//   kiểm trường "expect" (src/sim/tests/replays.ts) và CẤM lệnh debug (báo file + tick).
+//   Đổi luật sim làm lệch hash -> ca này HỎNG: xem lại thay đổi có cố ý không; nếu cố ý thì qa-tester ghi lại
+//   replay + cập nhật bảng chốt (docs/qa/T-021.md). Replay mới (M2) PHẢI có trường "expect" trong file.
 // ============================================================================
 {
-  const goldenFiles = import.meta.glob<Recording>('../../docs/qa/replays/*.json', { eager: true, import: 'default' });
-  const byName = new Map<string, Recording>();
+  const goldenFiles = import.meta.glob<ReplayFile>('../../docs/qa/replays/*.json', { eager: true, import: 'default' });
+  const byName = new Map<string, ReplayFile>();
   for (const [p, rec] of Object.entries(goldenFiles)) byName.set(p.slice(p.lastIndexOf('/') + 1), rec);
-  type GoldenExpect = {
-    file: string;
-    hash: string;
-    ticks: number;
-    /** Ghi từ màn tiêu đề (Enter) bằng bàn phím thật: tham số phải đúng mặc định của TitleScene. */
-    fromTitle: boolean;
-    outcome: 'success' | 'timeout';
-    escaped: ActorId[];
-    extra: (st: ReturnType<typeof replayRecording>['state']) => boolean;
-  };
-  const GOLDEN: GoldenExpect[] = [
-    {
-      file: 'm1a-kb-title-escape.json',
+  /** Ghi từ màn tiêu đề (Enter) bằng bàn phím thật: tham số phải đúng mặc định của TitleScene. */
+  const FROM_TITLE = { levelId: 'm1', mode: 'solo', seed: 2026, mainActor: 'ut_ren', earsOn: true };
+  const M1_END = { phase: 'night30_m1', night30Finished: true };
+  /**
+   * 4 replay M1a cũ (T-021) chưa có trường "expect" trong file: hash + số tick CHỐT ở đây (chống ghi đè lặng lẽ)
+   * và expect tương đương điều kiện cũ. Replay mới không cần dòng ở bảng này.
+   */
+  const LEGACY_M1: Record<string, { hash: string; ticks: number; expect: ReplayExpect }> = {
+    'm1a-kb-title-escape.json': {
       hash: 'f9797913',
       ticks: 2206,
-      fromTitle: true,
-      outcome: 'success',
-      escaped: ['hai_lo', 'ti_sao'],
       // H3 bỏ phiếu c bằng chuột -> Cảnh giác 1; Út dũa thường (giữ E từ lúc "Lặng" — L3)
-      extra: (st) => st.h3State.winningChoice === 'c' && st.canhGiac === 1 && st.actors.ut_ren.bag.includes('file') && !st.puzzlesSolved.P3,
+      expect: {
+        params: FROM_TITLE,
+        final: {
+          ...M1_END,
+          night30Outcome: 'success',
+          night30EscapedActors: { $sameSet: ['hai_lo', 'ti_sao'] },
+          'h3State.winningChoice': 'c',
+          canhGiac: 1,
+          'actors.ut_ren.bag': { $includes: ['file'] },
+          'puzzlesSolved.P3': { $truthy: false },
+        },
+      },
     },
-    {
-      file: 'm1a-kb-title-wait.json',
+    'm1a-kb-title-wait.json': {
       hash: 'cc023ada',
       ticks: 2589,
-      fromTitle: true,
-      outcome: 'timeout',
-      escaped: [],
       // Chỉ bấm T: lỡ P3/P4/P5/W3, không kẹt, AI H3 = a (Út nhận)
-      extra: (st) => !st.puzzlesSolved.P3 && !st.puzzlesSolved.P4 && !st.puzzlesSolved.W3 && st.night30BarsCut === 0 && st.h3Confessor === 'ut_ren',
+      expect: {
+        params: FROM_TITLE,
+        final: {
+          ...M1_END,
+          night30Outcome: 'timeout',
+          night30EscapedActors: [],
+          'puzzlesSolved.P3': { $truthy: false },
+          'puzzlesSolved.P4': { $truthy: false },
+          'puzzlesSolved.W3': { $truthy: false },
+          night30BarsCut: 0,
+          h3Confessor: 'ut_ren',
+        },
+      },
     },
-    {
-      file: 'm1a-script-main-p3p4w3-success.json',
+    'm1a-script-main-p3p4w3-success.json': {
       // T-030 (qa 2026-12-11): 75746489 -> 1a379c33. Chỉ do dữ liệu nhịp bước Tư Kéo (G1) lưu trong
       // knockState.recentWords (tapGapsMs 90/90/90 -> 180/180/450/180/180, rawPattern '...' -> '......', label mới).
       // Trả 3 dòng footstep* trong puzzles.ts về cũ thì hash lại đúng 75746489; kết quả/mốc không đổi (docs/qa/T-030.md).
@@ -2213,57 +2099,80 @@ function makeM1(actor: ActorId = 'ut_ren', seed = 2026): SimSession {
       // knockState.recentWords[].label. Trả riêng dòng footstepLabel về cũ thì hash lại đúng 1a379c33; kết quả/mốc không đổi (docs/qa/T-031.md).
       hash: 'c4d44927',
       ticks: 6785,
-      fromTitle: false,
-      outcome: 'success',
-      escaped: ['hai_lo', 'ti_sao'],
-      extra: (st) => Boolean(st.puzzlesSolved.P3 && st.puzzlesSolved.P4 && st.puzzlesSolved.P5 && st.puzzlesSolved.W3) && st.canhGiac === 0,
+      expect: {
+        params: { levelId: 'm1', mode: 'solo' },
+        final: {
+          ...M1_END,
+          night30Outcome: 'success',
+          night30EscapedActors: { $sameSet: ['hai_lo', 'ti_sao'] },
+          'puzzlesSolved.P3': { $truthy: true },
+          'puzzlesSolved.P4': { $truthy: true },
+          'puzzlesSolved.P5': { $truthy: true },
+          'puzzlesSolved.W3': { $truthy: true },
+          canhGiac: 0,
+        },
+      },
     },
-    {
-      file: 'm1a-script-file-dull-success.json',
+    'm1a-script-file-dull-success.json': {
       hash: '62549175',
       ticks: 5404,
-      fromTitle: false,
-      outcome: 'success',
-      escaped: ['hai_lo', 'ti_sao'],
       // Ca chống kẹt A: lộ kế hoạch -> dũa cùn 40 s vẫn thoát
-      extra: (st) => st.actors.ut_ren.bag.includes('file_dull') && st.flags.lo_ke_hoach === true,
+      expect: {
+        params: { levelId: 'm1', mode: 'solo' },
+        final: {
+          ...M1_END,
+          night30Outcome: 'success',
+          night30EscapedActors: { $sameSet: ['hai_lo', 'ti_sao'] },
+          'actors.ut_ren.bag': { $includes: ['file_dull'] },
+          'flags.lo_ke_hoach': true,
+        },
+      },
     },
-  ];
-  check('T021-golden-count', byName.size === GOLDEN.length, `files=${[...byName.keys()].join(',')}`);
-  for (const g of GOLDEN) {
-    const rec = byName.get(g.file);
-    if (!rec) {
-      check(`T021-golden-${g.file}`, false, 'thiếu file');
-      continue;
+  };
+  for (const name of Object.keys(LEGACY_M1)) {
+    if (!byName.has(name)) check(`T021-golden-${name}`, false, 'thiếu file');
+  }
+  for (const name of [...byName.keys()].sort()) {
+    const rec = byName.get(name) as ReplayFile;
+    const legacy = LEGACY_M1[name];
+    const r = checkReplay(name, rec, rec.expect ?? legacy?.expect);
+    const problems = [...r.failures];
+    if (legacy && (rec.finalHash !== legacy.hash || rec.ticks !== legacy.ticks || r.hash !== legacy.hash)) {
+      problems.push(`${name}: chốt ${legacy.hash}/${legacy.ticks} tick, file ${rec.finalHash}/${rec.ticks}, phát lại ${r.hash}`);
     }
-    const debugCmds = rec.commands.filter((c) => c.type === 'debug').length;
-    const r = replayRecording(rec);
-    const st = r.state;
-    const paramsOk =
-      rec.params.levelId === 'm1' &&
-      rec.params.mode === 'solo' &&
-      (!g.fromTitle || (rec.params.seed === 2026 && rec.params.mainActor === 'ut_ren' && rec.params.earsOn === true));
-    const escOk = JSON.stringify([...st.night30EscapedActors].sort()) === JSON.stringify([...g.escaped].sort());
-    check(
-      `T021-golden-${g.file}`,
-      rec.finalHash === g.hash &&
-        rec.ticks === g.ticks &&
-        r.hash === g.hash &&
-        r.matches &&
-        debugCmds === 0 &&
-        paramsOk &&
-        st.phase === 'night30_m1' &&
-        st.night30Finished &&
-        st.night30Outcome === g.outcome &&
-        escOk &&
-        g.extra(st),
-      `hash=${r.hash} (chốt ${g.hash}, file ${rec.finalHash}) ticks=${rec.ticks} debug=${debugCmds} params=${paramsOk} ` +
-        `phase=${st.phase} fin=${st.night30Finished} out=${st.night30Outcome} esc=${st.night30EscapedActors.join('+')} extra=${g.extra(st)}`
+    check(legacy ? `T021-golden-${name}` : `T035-replay-${name}`, problems.length === 0, problems.join(' | '));
+  }
+}
+
+// ============================================================================
+// 14. T-035 — Ca theo việc: tự nạp MỌI src/sim/tests/*.test.ts (sắp theo tên file), mỗi file xuất run().
+//   Thêm ca cho việc T-0xx = tạo src/sim/tests/t0xx.test.ts; KHÔNG cần sửa file này.
+// ============================================================================
+{
+  const suites = import.meta.glob<TestModule>('./tests/*.test.ts', { eager: true });
+  for (const path of Object.keys(suites).sort()) {
+    const name = path.slice(path.lastIndexOf('/') + 1);
+    const before = testCounts();
+    const t0 = wallClockMs();
+    try {
+      suites[path].run();
+    } catch (err) {
+      check(`suite-${name}`, false, `ném lỗi: ${String(err)}`);
+    }
+    const after = testCounts();
+    const n = after.passed + after.failed - before.passed - before.failed;
+    console.log(
+      `  [${name}] ${suites[path].title ?? ''} — ${n} ca, hỏng ${after.failed - before.failed}, ${((wallClockMs() - t0) / 1000).toFixed(1)} s`
     );
   }
 }
 
-console.log(`sim:test kết thúc — ĐẠT ${passed}/${passed + failed}, THẤT BẠI ${failed}`);
-if (failed > 0) {
-  throw new Error(`sim:test thất bại ${failed} ca kiểm thử`);
+const simTestSec = (wallClockMs() - simTestStartMs) / 1000;
+check('T035-budget-60s', simTestSec <= SIM_TEST_BUDGET_SEC, `sim:test chạy ${simTestSec.toFixed(1)} s > ${SIM_TEST_BUDGET_SEC} s`);
+const totals = testCounts();
+console.log(
+  `sim:test kết thúc — ĐẠT ${totals.passed}/${totals.passed + totals.failed}, THẤT BẠI ${totals.failed} (${simTestSec.toFixed(1)} s / ngân sách ${SIM_TEST_BUDGET_SEC} s)`
+);
+if (totals.failed > 0) {
+  throw new Error(`sim:test thất bại ${totals.failed} ca kiểm thử: ${totals.failedNames.slice(0, 10).join(', ')}`);
 }

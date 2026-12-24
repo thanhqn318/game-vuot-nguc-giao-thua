@@ -32,22 +32,11 @@ import {
   tileCenterPx,
   tileDefAt,
 } from './level';
-import {
-  applyBayThanAction,
-  applyConfrontChoice,
-  applyConfrontStart,
-  applyH1Vote,
-  applyH5Vote,
-  applyKhaiExplain,
-  applyKhaiWrite,
-  applyPlantFakeRumor,
-  applyRequestClinicVisit,
-  applyW1GuessBrick,
-  applyW4GuessSpot,
-  handleM2Skill,
-  onNewDayStartFull,
-  stepM2Features,
-} from './m2Features';
+import { applyConfrontChoice, applyConfrontStart, applyH1Vote, applyH5Vote } from './full/council';
+import { onNewDayStartFull, stepM2Features } from './full/day';
+import { applyPlantFakeRumor } from './full/informer';
+import { applyKhaiExplain, applyKhaiWrite, handleM2Skill } from './full/khai';
+import { applyBayThanAction, applyRequestClinicVisit, applyW1GuessBrick, applyW4GuessSpot } from './full/puzzles';
 import { buildH3DecisionMetric, MetricSink } from './metrics';
 import { ensureUnstuck, moveWithCollision } from './movement';
 import { isNight30Quiet, stepNight30 } from './night30';

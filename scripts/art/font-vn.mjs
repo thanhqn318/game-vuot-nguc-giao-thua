@@ -117,7 +117,12 @@ export const BASE = {
   '%': C('##...', '##..#', '...#.', '...#.', '..#..', '.#...', '.#...', '#..##', '...##'),
   '&': C('.##..', '#..#.', '#..#.', '.##..', '.#...', '#.#.#', '#..#.', '#..#.', '.##.#'),
   '…': at(14, '#.#.#'),
+  '↔': at(9, '..#...#..', '.#.....#.', '#########', '.#.....#.', '..#...#..'), // U+2194 (QA T-032 G3: "song bếp ↔ nhà ăn")
 };
+
+// Glyphs added after the first atlas release: font-test.mjs appends them at the END of the atlas so the
+// position of every older glyph never moves.
+export const LATE_GLYPHS = ['↔'];
 
 // Mark bitmaps
 const M = {

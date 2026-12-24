@@ -10,7 +10,7 @@ const at = (sec) => Math.round(sec * SR);
 // ---------------------------------------------------------------- shared building blocks
 
 /** Bandlimited additive tone with a frequency function f(t) and amplitude function a(t). */
-function tone(durSec, freqAt, ampAt, harmonics) {
+export function tone(durSec, freqAt, ampAt, harmonics) {
   const n = secToN(durSec);
   const out = new Float64Array(n);
   let ph = 0;
@@ -26,7 +26,7 @@ function tone(durSec, freqAt, ampAt, harmonics) {
 }
 
 /** Grainy drag/scrape (knuckle rubbed on wall, file teeth, chopstick on rim). */
-function scrape(r, { dur, freq, q = 1, grainRate = 70, amp = 1, rise = 0.03, fall = 0.06 }) {
+export function scrape(r, { dur, freq, q = 1, grainRate = 70, amp = 1, rise = 0.03, fall = 0.06 }) {
   const n = secToN(dur);
   const x = filter(whiteNoise(n, r), 'bandpass', freq, q);
   let g = 0;
@@ -44,7 +44,7 @@ function scrape(r, { dur, freq, q = 1, grainRate = 70, amp = 1, rise = 0.03, fal
 
 // ---------------------------------------------------------------- kẻng (prison gong: hung iron/bronze plate)
 
-function kengStrike(r, strength = 1, durSec = 1.6) {
+export function kengStrike(r, strength = 1, durSec = 1.6) {
   const f0 = 247;
   const ratios = [1, 1.48, 2.03, 2.61, 3.24, 4.13, 5.27, 6.4];
   const taus = [0.55, 0.45, 0.38, 0.3, 0.24, 0.17, 0.12, 0.08];
@@ -189,7 +189,7 @@ export function fileLoop() {
 
 // ---------------------------------------------------------------- firecrackers (pháo)
 
-function pop(r, size = 1, bright = 1) {
+export function pop(r, size = 1, bright = 1) {
   const x = new Float64Array(secToN(0.14));
   mix(x, noiseBurst(0.02, r, { tau: 0.0012, type: 'highpass', freq: 1500 }), 0, 1.0);
   mix(x, noiseBurst(0.1, r, { tau: 0.011 * size, type: 'bandpass', freq: 1300 * bright, q: 0.7 }), 0, 1.6);
@@ -284,7 +284,7 @@ export function match() {
 
 // ---------------------------------------------------------------- forge (giờ búa) & canteen (giờ cơm)
 
-function anvil(r, strength = 1, damp = 1) {
+export function anvil(r, strength = 1, damp = 1) {
   const x = modal(0.6, [
     { f: 1150 * randIn(r, 0.99, 1.01), tau: 0.22 * damp, amp: 1, phase: r() * TAU },
     { f: 2780, tau: 0.14 * damp, amp: 0.65, phase: r() * TAU },
@@ -327,7 +327,7 @@ export function forgeLoop() {
   return loopProcess(out, (x) => reverb(x, { wet: 0.15, room: 0.65, damp: 0.4, size: 0.9 }));
 }
 
-function bowlClink(r, f0, damp = 1) {
+export function bowlClink(r, f0, damp = 1) {
   const x = modal(0.4, [
     { f: f0, tau: 0.12 * damp, amp: 1, phase: r() * TAU },
     { f: f0 * 2.31, tau: 0.08 * damp, amp: 0.5, phase: r() * TAU },
